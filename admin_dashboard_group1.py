@@ -11,12 +11,23 @@ from add_user_group1 import open_add_user_popup_group1
 
 def open_admin_dashboard_group1(admin_data, switch_group_callback=None):
     """Open admin dashboard for Group 1 using shared module"""
+    # Unregistered branches to hide
+    hidden_branches = {
+        'CADIZ',
+        'BACOLOD HOMESITE',
+        'MUZON',
+        'SUBIC ZAMBALES',
+        'ISABELA NEGROS',
+        'JUBAN'
+    }
+
     create_admin_dashboard(
         admin_data=admin_data,
         group_corporations=group1_corporations,
         add_user_popup_func=open_add_user_popup_group1,
         group_name_display="Group 1",
-        switch_group_callback=switch_group_callback
+        switch_group_callback=switch_group_callback,
+        filter_branches=hidden_branches
     )
 
 
@@ -2175,6 +2186,8 @@ def _old_open_admin_dashboard_group1(admin_data):
         insertbackground=COLORS['secondary']
     )
     search_entry.pack(pady=(0, int(3 * font_scale)))
+    print(f"[DEBUG] Search entry created with search_var: {search_var}")
+    print(f"[DEBUG] Admin data group: {admin_data.get('group', 'NO GROUP')}")
 
     # Corporation dropdown section
     corp_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
@@ -2421,13 +2434,18 @@ def _old_open_admin_dashboard_group1(admin_data):
 
     def update_branch_search(*args):
         query = search_var.get().strip().lower()
+        print(f"[SEARCH] Trace fired! Query: '{query}' | Total branches: {len(branches)}")
         if query:
             filtered = [branch for branch in sorted(branches) if query in branch.lower()]
+            print(f"[SEARCH] Filtered to {len(filtered)} branches")
         else:
             filtered = sorted(branches)
+            print(f"[SEARCH] Showing all {len(branches)} branches")
         show_branch_buttons(filtered)
 
+    print(f"[SEARCH] Adding trace to search_var")
     search_var.trace_add("write", update_branch_search)
+    print(f"[SEARCH] Trace added successfully")
 
     def create_branch_button_handler(branch_name):
         """Create a handler for branch button clicks with proper loading"""

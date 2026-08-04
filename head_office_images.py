@@ -1,4 +1,4 @@
-def open_head_office_images(admin):
+def open_head_office_images(admin_window, admin_data=None):
     import tkinter as tk
     from tkinter import messagebox, filedialog, ttk
     from firebase_config import db, bucket
@@ -10,7 +10,7 @@ def open_head_office_images(admin):
     from Colors import COLORS
 
 
-    popup = tk.Toplevel(admin)
+    popup = tk.Toplevel(admin_window)
     popup.title("🏢 Head Office - Record Management System")
     popup.configure(bg="#f8fafc")
 
@@ -178,8 +178,13 @@ def open_head_office_images(admin):
                 dept = data.get("department", "").strip()
 
                 # If department is specified, only get transaction types for that department
-                if selected_dept and dept != selected_dept:
-                    continue
+                if selected_dept:
+                    # Handle renamed department mapping
+                    if selected_dept == "Compliance Department":
+                        if dept not in ["Compliance Department", "Liaison-Compliance Department"]:
+                            continue
+                    elif dept != selected_dept:
+                        continue
 
                 trans_type = data.get("transaction_type", "").strip()
                 if trans_type:
@@ -215,6 +220,18 @@ def open_head_office_images(admin):
 
         # Get departments from database
         departments = get_departments_from_db()
+
+        # Filter and rename departments - only show Accounting and Compliance
+        filtered_depts = []
+        for dept in departments:
+            if dept == 'Accounting Department' or dept == 'Compliance Department':
+                filtered_depts.append(dept)
+            elif dept == 'Liaison-Compliance Department':
+                # Rename to Compliance Department (but only if not already there)
+                if 'Compliance Department' not in filtered_depts:
+                    filtered_depts.append('Compliance Department')
+        departments = filtered_depts
+
         if not departments:
             tk.Label(
                 scroll_frame,
@@ -322,9 +339,45 @@ def open_head_office_images(admin):
             widget.destroy()
         image_refs.clear()
 
-        # Get all documents for selected department
+        # Map renamed department back to original database value
+        query_dept = selected_dept
+        if selected_dept == "Compliance Department":
+            # Could be either "Compliance Department" or "Liaison-Compliance Department" in database
+            # We'll query for both
+            try:
+                docs1 = db.collection("head_office_uploads").where("department", "==", "Compliance Department").stream()
+                docs2 = db.collection("head_office_uploads").where("department", "==", "Liaison-Compliance Department").stream()
+                all_docs_list = []
+                for doc in docs1:
+                    all_docs_list.append(doc)
+                for doc in docs2:
+                    all_docs_list.append(doc)
+            except Exception as e:
+                tk.Label(
+                    scroll_frame,
+                    text=f"❌ Error loading documents: {e}",
+                    font=("Segoe UI", get_font_size(14)),
+                    fg=COLORS['danger'],
+                    bg=COLORS['surface']
+                ).pack(pady=50)
+                return
+        else:
+            # Get all documents for selected department
+            try:
+                all_docs_list = list(db.collection("head_office_uploads").where("department", "==", selected_dept).stream())
+            except Exception as e:
+                tk.Label(
+                    scroll_frame,
+                    text=f"❌ Error loading documents: {e}",
+                    font=("Segoe UI", get_font_size(14)),
+                    fg=COLORS['danger'],
+                    bg=COLORS['surface']
+                ).pack(pady=50)
+                return
+
+        # Convert to documents list
         try:
-            docs = db.collection("head_office_uploads").where("department", "==", selected_dept).stream()
+            docs = all_docs_list
             all_documents = []
             for doc in docs:
                 data = doc.to_dict()

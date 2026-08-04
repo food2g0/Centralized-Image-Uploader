@@ -7,7 +7,7 @@ from threading import Thread
 from firebase_config import storage, db, update_head_office_index, get_head_office_custom_transactions
 from firebase_admin import firestore
 from Colors import COLORS
-from corporations import CORPORATIONS, DEPARTMENT_CONFIG
+from corporations import CORPORATIONS, DEPARTMENT_CONFIG, group1_corporations, group2_corporations, group3_corporations
 
 ALLOWED_EXTENSIONS = (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".jfif")
 MAX_FILE_SIZE = 100 * 1024 * 1024
@@ -302,7 +302,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     return corp_section
 
 
-def open_head_office_dashboard(next_user_data):
+def open_head_office_dashboard(next_user_data, admin_data=None):
 
 
     dept_manager = DepartmentTransactionManager()
@@ -311,6 +311,16 @@ def open_head_office_dashboard(next_user_data):
     user_department = next_user_data.get('department', '')
     user_role = next_user_data.get('role', '').lower()
     username = next_user_data.get('username', 'Unknown User')
+
+    # Determine admin group for corporation filtering (TEMPORARY: audit period)
+    admin_group = ''
+    if admin_data:
+        admin_group = admin_data.get('group', '').lower()
+        print(f"[HEAD OFFICE] Admin group from admin_data: {admin_group}")
+    elif next_user_data.get('group'):
+        # Also check if Head Office user has a group assignment
+        admin_group = next_user_data.get('group', '').lower()
+        print(f"[HEAD OFFICE] Admin group from user_data: {admin_group}")
 
     # Debug: Print user info
     print(f"[HEAD OFFICE] Username: {username}, Role: '{user_role}', Department: '{user_department}'")
@@ -907,8 +917,26 @@ def open_head_office_dashboard(next_user_data):
     form_canvas.pack(side="left", fill="both", expand=True)
     form_scrollbar.pack(side="right", fill="y")
 
-    # Corporation section
+    # Corporation section (TEMPORARY: audit period - filter by admin group)
     all_corporations = dept_manager.get_corporations()
+
+    # Filter corporations based on admin group if admin_data is provided
+    if admin_group:
+        if admin_group == 'group 1':
+            all_corporations = list(group1_corporations)
+            print(f"[HEAD OFFICE] Filtered to Group 1 corporations: {len(all_corporations)} items")
+        elif admin_group == 'group 2':
+            all_corporations = list(group2_corporations)
+            print(f"[HEAD OFFICE] Filtered to Group 2 corporations: {len(all_corporations)} items")
+        elif admin_group == 'group 3':
+            all_corporations = list(group3_corporations)
+            print(f"[HEAD OFFICE] Filtered to Group 3 corporations: {len(all_corporations)} items")
+        elif admin_group == 'global reliance' or admin_group == 'global reliance management and holdings corp':
+            # Global Reliance only has Palawan for uploads - no corporations to filter
+            print(f"[HEAD OFFICE] Global Reliance - no corporation filtering needed")
+        else:
+            print(f"[HEAD OFFICE] Unknown admin group: {admin_group}, showing all corporations")
+
     corp_section = create_corporation_section_alternative(form_frame, corporation_var, all_corporations)
 
     # Transaction Type section (dark theme)
@@ -1149,7 +1177,7 @@ def open_head_office_dashboard(next_user_data):
 
         selection_window = tk.Toplevel(parent_window)
         selection_window.title("Select Group - View Branch KYC")
-        selection_window.geometry("500x400")
+        selection_window.geometry("500x500")
         selection_window.resizable(False, False)
 
         # Header
@@ -1177,30 +1205,47 @@ def open_head_office_dashboard(next_user_data):
         content_frame = tk.Frame(selection_window, bg="#f8fafc")
         content_frame.pack(fill="both", expand=True, padx=30, pady=30)
 
+        from corporations import global_reliance_branches
+
         groups_data = [
             ("Group 1", "group 1", group1_corporations, "📊"),
             ("Group 2", "group 2", group2_corporations, "📈"),
-            ("Group 3", "group 3", group3_corporations, "📉")
+            ("Group 3", "group 3", group3_corporations, "📉"),
+            ("Global Reliance", "global reliance", global_reliance_branches, "🌍")
         ]
 
         def select_group_for_kyc(group_name, corporations):
+            print(f"\n[HEAD OFFICE] select_group_for_kyc called with: {group_name}")
             selection_window.destroy()
             try:
-                from shared_admin_dashboard import create_admin_dashboard
+                # Add 'group' field to liaison_data so dashboard functions work properly
+                admin_data_with_group = liaison_data.copy()
+                admin_data_with_group['group'] = group_name
+                print(f"[HEAD OFFICE] admin_data_with_group: {admin_data_with_group}")
 
-                # Create admin data with KYC filter flag
-                modified_data = liaison_data.copy()
-                modified_data['group'] = group_name
-
-                create_admin_dashboard(
-                    admin_data=modified_data,
-                    group_corporations=corporations,
-                    add_user_popup_func=lambda x: None,  # Liaison can't add users
-                    group_name_display=f"{group_name} - Liaison View",
-                    filter_transaction_type=['KYC Individual Records', 'Palawan Payout', 'Palawan Pay In', 'Palawan Sendout', 'Money Changer Buy', 'Money Changer Sell', 'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem'],
-                    switch_group_callback=None
-                )
+                # Call the exact same dashboard functions that admin logins use
+                if group_name.lower() == "group 1":
+                    print("[HEAD OFFICE] Calling open_admin_dashboard_group1")
+                    from admin_dashboard_group1 import open_admin_dashboard_group1
+                    open_admin_dashboard_group1(admin_data_with_group)
+                elif group_name.lower() == "group 2":
+                    print("[HEAD OFFICE] Calling open_admin_dashboard_group2")
+                    from admin_dashboard_group2 import open_admin_dashboard_group2
+                    open_admin_dashboard_group2(admin_data_with_group)
+                elif group_name.lower() == "group 3":
+                    print("[HEAD OFFICE] Calling open_admin_dashboard_group3")
+                    from admin_dashboard import open_admin_dashboard_group3
+                    open_admin_dashboard_group3(admin_data_with_group)
+                elif group_name.lower() == "global reliance":
+                    print("[HEAD OFFICE] Calling open_admin_dashboard_global_reliance")
+                    from admin_dashboard_global_reliance import open_admin_dashboard_global_reliance
+                    open_admin_dashboard_global_reliance(admin_data_with_group)
+                else:
+                    print(f"[HEAD OFFICE] No match for: {group_name}")
             except Exception as e:
+                print(f"[HEAD OFFICE] EXCEPTION: {e}")
+                import traceback
+                traceback.print_exc()
                 messagebox.showerror("Error", f"Failed to open group dashboard: {e}")
 
         for display_name, group_value, corporations, icon in groups_data:

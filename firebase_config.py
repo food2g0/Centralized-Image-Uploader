@@ -314,3 +314,103 @@ def make_all_existing_files_permanent(collection_name="Uploaded_Images"):
     except Exception as e:
         print(f"❌ Error: {e}")
         return 0
+
+
+# =====================================
+# ✅ HELPER FUNCTIONS FOR DASHBOARD
+# =====================================
+
+def update_branch_index(branch_name, corporation):
+    """Update the Branches_Index collection when a new image is uploaded"""
+    if not branch_name or not branch_name.strip():
+        return
+
+    branch_name = branch_name.strip()
+    try:
+        db.collection("Branches_Index").document(branch_name).update({
+            "last_updated": datetime.datetime.now(),
+            "corporations": firestore.ArrayUnion([corporation]) if corporation else []
+        })
+    except Exception as e:
+        print(f"[firebase_config] Error updating branch index: {e}")
+
+
+def get_transaction_type_names():
+    """Get list of all transaction type names from database"""
+    try:
+        types_ref = db.collection("Transaction_Types").stream()
+        return [doc.get("name") for doc in types_ref if doc.get("name")]
+    except Exception as e:
+        print(f"[firebase_config] Error getting transaction types: {e}")
+        return []
+
+
+def is_lotes_required(transaction_type):
+    """Check if a transaction type requires LOTES field"""
+    try:
+        docs = db.collection("Transaction_Types").where("name", "==", transaction_type).stream()
+        for doc in docs:
+            return doc.get("lotes_required", False)
+        return False
+    except Exception as e:
+        print(f"[firebase_config] Error checking LOTES requirement: {e}")
+        return False
+
+
+def decrement_branch_index(branch_name, corporation):
+    """Decrement branch count when image is deleted"""
+    if not branch_name or not branch_name.strip():
+        return
+
+    branch_name = branch_name.strip()
+    try:
+        db.collection("Branches_Index").document(branch_name).update({
+            "last_updated": datetime.datetime.now()
+        })
+    except Exception as e:
+        print(f"[firebase_config] Error decrementing branch index: {e}")
+
+
+def get_branches_from_index(corporations):
+    """Get all branches for given corporations from Branches_Index"""
+    try:
+        branches = []
+        docs = db.collection("Branches_Index").stream()
+        for doc in docs:
+            data = doc.to_dict()
+            if data and "corporations" in data:
+                # Check if any corporation in the list is in the document's corporations
+                if any(corp in data.get("corporations", []) for corp in corporations):
+                    branches.append(doc.id)
+        return sorted(branches)
+    except Exception as e:
+        print(f"[firebase_config] Error getting branches from index: {e}")
+        return []
+
+
+def update_head_office_index(department, transaction_type):
+    """Update Head Office index for fast lookups (TEMPORARY: audit period)"""
+    try:
+        # Create or update index entry
+        index_ref = db.collection("Head_Office_Index").document(f"{department}_{transaction_type}")
+        index_ref.set({
+            "department": department,
+            "transaction_type": transaction_type,
+            "last_updated": datetime.datetime.now()
+        }, merge=True)
+        print(f"[firebase_config] Updated Head Office index for {department} - {transaction_type}")
+    except Exception as e:
+        print(f"[firebase_config] Error updating Head Office index: {e}")
+
+
+def get_head_office_custom_transactions(department):
+    """Get custom transactions for a department from Firebase"""
+    try:
+        doc = db.collection("Head_Office_Config").document(department).get()
+        if doc.exists:
+            data = doc.to_dict()
+            return data.get("custom_transactions", [])
+        return []
+    except Exception as e:
+        print(f"[firebase_config] Error getting custom transactions for {department}: {e}")
+        return []

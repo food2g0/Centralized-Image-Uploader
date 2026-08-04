@@ -167,9 +167,12 @@ def main():
             elif group == 'group 3':
                 from admin_dashboard import open_admin_dashboard_group3
                 open_admin_dashboard_group3(next_user_data)
+            elif group == 'global reliance' or group == 'global reliance management and holdings corp':
+                from admin_dashboard_global_reliance import open_admin_dashboard_global_reliance
+                open_admin_dashboard_global_reliance(next_user_data)
             else:
-                from admin_dashboard import open_admin_dashboard
-                open_admin_dashboard(next_user_data)
+                from admin_dashboard import open_admin_dashboard_group3
+                open_admin_dashboard_group3(next_user_data)
         except Exception as admin_err:
             print(f"[login_gui.py] Error opening admin dashboard: {admin_err}")
             messagebox.showerror("Admin Dashboard Error", f"Could not open admin dashboard: {admin_err}")

@@ -1030,30 +1030,62 @@ def open_dashboard(user_data):
     tk.Label(transaction_frame, text="Select the type of transaction for these documents",
              font=("Segoe UI", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
+    # Import corporation groups to determine allowed transaction types
+    from corporations import group1_corporations, group2_corporations, group3_corporations
+
     # Fetch transaction types from Firebase (with fallback to hardcoded list)
     # BSP Audit: Restrict to specific transaction types
     AUDIT_ALLOWED_TYPES = {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem',
                             'Palawan Payout', 'Palawan Pay In', 'Palawan Sendout',
                             'Money Changer Buy', 'Money Changer Sell'}
 
+    # Group-specific transaction type filters
+    GROUP_TRANSACTION_FILTERS = {
+        'group1': {'Palawan Payout', 'Palawan Sendout', 'KYC Individual Records', 'KYC Corporate Records'},  # Group 1 now shows only Palawan + KYC like Global Reliance
+        'group2': {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem', 'Palawan Payout', 'Palawan Sendout', 'Money Changer Buy', 'Money Changer Sell', 'KYC Individual Records', 'KYC Corporate Records'},
+        'group3': {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem', 'Palawan Payout', 'Palawan Sendout', 'Money Changer Buy', 'Money Changer Sell', 'KYC Individual Records', 'KYC Corporate Records'},
+        'global_reliance': {'Palawan Payout', 'Palawan Sendout', 'KYC Individual Records', 'KYC Corporate Records'}
+    }
+
+    def get_branch_group():
+        """Determine which admin group the branch belongs to based on corporation."""
+        corp = corporation.strip().upper()
+        if corp in group1_corporations:
+            return 'group1'  # Group 1 branches show Global Reliance transactions
+        elif corp in group2_corporations:
+            return 'group2'
+        elif corp in group3_corporations:
+            return 'group3'
+        else:
+            return 'group1'  # Default to Group 1
+
     def load_transaction_types():
-        """Load transaction types from Firebase, with hardcoded fallback."""
+        """Load transaction types from Firebase, filtered by branch group."""
+        branch_group = get_branch_group()
+        group_filter = GROUP_TRANSACTION_FILTERS.get(branch_group, set())
+
         try:
             firebase_types = get_transaction_type_names()
             if firebase_types:
-                # Filter to only audit-allowed types
-                return [t for t in firebase_types if t in AUDIT_ALLOWED_TYPES]
+                # Filter based on audit or group restrictions
+                if group_filter:
+                    return [t for t in firebase_types if t in group_filter]
+                return firebase_types
         except Exception as e:
             print(f"⚠️ Could not fetch transaction types from Firebase: {e}")
 
-        # Fallback to hardcoded list - filtered to audit-allowed types only
+        # Fallback to hardcoded list - filtered by group
         full_list = ["Money Changer Buy", "Palawan Sendout", "Palawan Payout", "Money Changer Sell",
                 "Cars & Motors", "Auction Sales", "KYC Individual Records", "KYC Corporate Records",
                 "RIA In", "RIA Out", "Gcash In", "Gcash Out", "i2i In", "i2i Out",
                 "Palawan Pay In", "Palawan Pay Out", "Jewelry New", "Jewelry Renew",
                 "Jewelry Redeem", "Storage New", "Storage Renew", "Storage Redeem",
                 "Cars & Motors New", "Cars & Motors Renew", "Cars & Motors Redeem"]
-        return [t for t in full_list if t in AUDIT_ALLOWED_TYPES]
+
+        # Filter by group
+        if group_filter:
+            return [t for t in full_list if t in group_filter]
+        return full_list
 
     transaction_types = load_transaction_types()
 

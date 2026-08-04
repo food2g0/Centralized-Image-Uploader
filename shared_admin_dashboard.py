@@ -1,6 +1,6 @@
 
 
-def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None):
+def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None, branches_only=False, allow_add_user=True, filter_branches=None):
 
     import tkinter as tk
     from tkinter import messagebox, filedialog, ttk
@@ -664,26 +664,46 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     def load_branches_only():
         """Load unique branches using Branches_Index for FAST loading"""
         try:
-            # Use the optimized Branches_Index collection
-            branches_list = get_branches_from_index(list(group_corporations))
-            
-            if branches_list:
-                print(f"✅ Loaded {len(branches_list)} branches from Branches_Index")
-                return branches_list
-            
-            # Fallback to old method if index is empty
-            print("⚠️ Branches_Index empty, falling back to full scan...")
-            docs = db.collection("Uploaded_Images").where("corporations", "in", list(group_corporations)[:10]).select(["branch"]).limit(500).stream()
+            # For branches_only mode (Global Reliance), group_corporations are already branch names
+            if branches_only:
+                branches_list = sorted(list(group_corporations))
+                print(f"✅ Loaded {len(branches_list)} branches from group_corporations (branches_only mode)")
+            else:
+                # Use the optimized Branches_Index collection for corporation-based queries
+                branches_list = get_branches_from_index(list(group_corporations))
 
-            branches_set = set()
-            for doc in docs:
-                data = doc.to_dict()
-                if data and "branch" in data:
-                    branch = data.get("branch", "").strip()
-                    if branch:
-                        branches_set.add(branch)
+                if branches_list:
+                    print(f"✅ Loaded {len(branches_list)} branches from Branches_Index")
+                else:
+                    # Fallback to old method if index is empty
+                    print("⚠️ Branches_Index empty, falling back to full scan...")
+                    branches_set = set()
 
-            return sorted(list(branches_set))
+                    # Iterate through all corporations to collect branches
+                    for corp in group_corporations:
+                        try:
+                            docs = db.collection("Uploaded_Images").where("corporations", "==", corp).select(["branch"]).limit(500).stream()
+
+                            for doc in docs:
+                                data = doc.to_dict()
+                                if data and "branch" in data:
+                                    branch = data.get("branch", "").strip()
+                                    if branch:
+                                        branches_set.add(branch)
+                        except Exception as e:
+                            print(f"   Warning: Error querying {corp}: {e}")
+                            continue
+
+                    branches_list = sorted(list(branches_set))
+                    print(f"   Fallback collected {len(branches_list)} unique branches")
+
+            # Filter out branches if filter_branches is specified (case-insensitive)
+            if filter_branches:
+                hidden_lower = {b.lower().strip() for b in filter_branches}
+                branches_list = [b for b in branches_list if b.lower().strip() not in hidden_lower]
+                print(f"✅ Filtered branches: {len(branches_list)} branches after hiding {len(filter_branches)} branches")
+
+            return branches_list
 
         except Exception as e:
             messagebox.showerror("Error", f"Failed to load branches: {e}")
@@ -861,11 +881,13 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         
         return btn
 
-    # Create notification button (modern style)
-    notification_btn = create_modern_button(
-        buttons_frame, "Notifications", COLORS['accent'], show_notifications, "🔔"
-    )
-    notification_btn.pack(side="left", padx=(0, int(8 * font_scale)))
+    # Create notification button (modern style) - hide for Global Reliance
+    admin_group = admin_data.get('group', '').lower() if admin_data else ''
+    if admin_group != 'global reliance' and admin_group != 'global reliance management and holdings corp':
+        notification_btn = create_modern_button(
+            buttons_frame, "Notifications", COLORS['accent'], show_notifications, "🔔"
+        )
+        notification_btn.pack(side="left", padx=(0, int(8 * font_scale)))
 
     # Create refresh button (modern style)
     refresh_btn = create_modern_button(
@@ -2014,7 +2036,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     ("Transaction Date", file_data.get("date", ""), COLORS['muted']),
                     ("Transaction Type", file_data.get("transaction_type", ""), COLORS['muted']),
                     ("Date Uploaded", format_timestamp(file_data.get("timestamp", "")), COLORS['muted']),
-                    ("Lotes", file_data.get("palawan_reference", "N/A"), COLORS['muted']),
                 ]
 
                 for label, val, text_color in info_data:
@@ -2085,6 +2106,86 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     command=lambda data=file_data: view_full_file(data)
                 )
                 view_btn.pack()
+
+                # Rename button for editing filename
+                def rename_file(doc_id, current_filename):
+                    """Allow user to rename the uploaded file"""
+                    import os
+
+                    # Extract original file extension
+                    _, original_ext = os.path.splitext(current_filename)
+
+                    rename_window = tk.Toplevel(admin)
+                    rename_window.title("Rename File")
+                    rename_window.geometry("450x180")
+                    rename_window.resizable(False, False)
+                    rename_window.grab_set()
+
+                    tk.Label(
+                        rename_window,
+                        text="Enter new filename:",
+                        font=("Segoe UI", 10, "bold")
+                    ).pack(pady=10)
+
+                    # Show filename without extension for easier editing
+                    filename_without_ext = os.path.splitext(current_filename)[0]
+                    filename_var = tk.StringVar(value=filename_without_ext)
+                    filename_entry = tk.Entry(rename_window, textvariable=filename_var, width=40)
+                    filename_entry.pack(pady=5)
+                    filename_entry.focus()
+
+                    # Show extension info
+                    tk.Label(
+                        rename_window,
+                        text=f"Extension will be preserved: {original_ext}",
+                        font=("Segoe UI", 9),
+                        fg="#666"
+                    ).pack(pady=5)
+
+                    def save_renamed_file():
+                        new_filename = filename_var.get().strip()
+                        if not new_filename:
+                            messagebox.showwarning("Invalid", "Filename cannot be empty")
+                            return
+
+                        # Preserve the original file extension
+                        final_filename = new_filename + original_ext
+
+                        try:
+                            # Update filename in database
+                            db.collection("Uploaded_Images").document(doc_id).update({
+                                "filename": final_filename
+                            })
+                            messagebox.showinfo("Success", f"File renamed successfully to: {final_filename}")
+                            rename_window.destroy()
+                            # Refresh the display
+                            refresh_data()
+                        except Exception as e:
+                            messagebox.showerror("Error", f"Failed to rename file: {str(e)}")
+
+                    tk.Button(
+                        rename_window,
+                        text="Save",
+                        bg=COLORS['success'],
+                        fg="white",
+                        command=save_renamed_file,
+                        padx=20
+                    ).pack(pady=10)
+
+                rename_btn = tk.Button(
+                    actions_frame,
+                    text="✏️",
+                    font=("Segoe UI", get_font_size(9), "bold"),
+                    bg='#f59e0b',
+                    fg="white",
+                    bd=0,
+                    relief="flat",
+                    cursor="hand2",
+                    padx=view_btn_padding_x,
+                    pady=view_btn_padding_y,
+                    command=lambda doc_id=file_data["doc_id"], fname=file_data.get('filename', 'File'): rename_file(doc_id, fname)
+                )
+                rename_btn.pack(pady=(int(3 * font_scale), 0))
 
             # Professional navigation with shadow
             nav_shadow = tk.Frame(scroll_frame, bg='#cbd5e1')
@@ -2433,8 +2534,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     branches_canvas.bind("<Button-5>", _on_branches_mousewheel)
 
     # Initialize variables for the sidebar components
-    search_var = tk.StringVar()
-    selected_corp_var = tk.StringVar()
+    search_var = tk.StringVar(master=admin)
+    selected_corp_var = tk.StringVar(master=admin)
     selected_corp_var.set("Select Corporation")
 
     corp_list = sorted(group_corporations)
@@ -2532,6 +2633,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     ).pack(pady=(0, int(3 * font_scale)))
 
     search_width = max(20, int(25 * font_scale))
+    print(f"\n[SHARED_ADMIN] Creating search entry")
+    print(f"[SHARED_ADMIN] search_var: {search_var}")
+    print(f"[SHARED_ADMIN] admin_data group: {admin_data.get('group', 'NO GROUP')}")
     search_entry = tk.Entry(
         search_section,
         textvariable=search_var,
@@ -2544,69 +2648,75 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         insertbackground=COLORS['secondary']
     )
     search_entry.pack(pady=(0, int(3 * font_scale)))
+    print(f"[SHARED_ADMIN] Search entry created and packed")
 
-    # Corporation dropdown section
-    corp_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
-    corp_section.pack(fill="x", padx=int(15 * font_scale), pady=(0, int(8 * font_scale)))
+    # Corporation dropdown section (skip if branches_only mode)
+    if not branches_only:
+        corp_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
+        corp_section.pack(fill="x", padx=int(15 * font_scale), pady=(0, int(8 * font_scale)))
 
-    tk.Label(
-        corp_section,
-        text="Corporation:",
-        font=("Segoe UI", get_font_size(11), "bold"),
-        bg=COLORS['sidebar'],
-        fg="white"
-    ).pack(pady=(0, int(3 * font_scale)))
+        tk.Label(
+            corp_section,
+            text="Corporation:",
+            font=("Segoe UI", get_font_size(11), "bold"),
+            bg=COLORS['sidebar'],
+            fg="white"
+        ).pack(pady=(0, int(3 * font_scale)))
 
-    def on_corp_selected(*args):
-        selected_corp = selected_corp_var.get()
-        if selected_corp and selected_corp != "Select Corporation":
-            # Filter branches that have documents for this corporation
-            # This would require a more complex query, but for now we'll show all branches
-            show_branch_buttons(sorted(branches))
+        def on_corp_selected(*args):
+            selected_corp = selected_corp_var.get()
+            if selected_corp and selected_corp != "Select Corporation":
+                # Filter branches that have documents for this corporation
+                # This would require a more complex query, but for now we'll show all branches
+                show_branch_buttons(sorted(branches))
 
-    corp_dropdown = tk.OptionMenu(corp_section, selected_corp_var, *corp_list, command=lambda _: on_corp_selected())
-    dropdown_width = max(16, int(20 * font_scale))
-    corp_dropdown.config(
-        font=("Segoe UI", get_font_size(10)),
-        bg=COLORS['surface'],
-        fg=COLORS['text'],
-        activebackground=COLORS['secondary'],
-        activeforeground='white',
-        bd=1,
-        relief="solid",
-        width=dropdown_width
-    )
-    corp_dropdown["menu"].config(
-        font=("Segoe UI", get_font_size(10)),
-        bg=COLORS['surface'],
-        fg=COLORS['text'],
-        activebackground=COLORS['secondary']
-    )
-    corp_dropdown.pack(pady=(0, int(3 * font_scale)))
+        corp_dropdown = tk.OptionMenu(corp_section, selected_corp_var, *corp_list, command=lambda _: on_corp_selected())
+        dropdown_width = max(16, int(20 * font_scale))
+        corp_dropdown.config(
+            font=("Segoe UI", get_font_size(10)),
+            bg=COLORS['surface'],
+            fg=COLORS['text'],
+            activebackground=COLORS['secondary'],
+            activeforeground='white',
+            bd=1,
+            relief="solid",
+            width=dropdown_width
+        )
+        corp_dropdown["menu"].config(
+            font=("Segoe UI", get_font_size(10)),
+            bg=COLORS['surface'],
+            fg=COLORS['text'],
+            activebackground=COLORS['secondary']
+        )
+        corp_dropdown.pack(pady=(0, int(3 * font_scale)))
 
-    # Action buttons section
-    button_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
-    button_section.pack(fill="x", padx=int(15 * font_scale), pady=(int(3 * font_scale), 0))
+        # Action buttons section
+        button_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
+        button_section.pack(fill="x", padx=int(15 * font_scale), pady=(int(3 * font_scale), 0))
 
-    # Responsive action buttons
-    button_width = max(18, int(22 * font_scale))
-    action_btn_style = {
-        'font': ("Segoe UI", get_font_size(11), "bold"),
-        'bd': 0,
-        'relief': "flat",
-        'cursor': "hand2",
-        'width': button_width,
-        'pady': int(6 * font_scale)
-    }
+        # Responsive action buttons
+        button_width = max(18, int(22 * font_scale))
+        action_btn_style = {
+            'font': ("Segoe UI", get_font_size(11), "bold"),
+            'bd': 0,
+            'relief': "flat",
+            'cursor': "hand2",
+            'width': button_width,
+            'pady': int(6 * font_scale)
+        }
 
-    tk.Button(
-        button_section,
-        text="Select Corporation",
-        command=show_corporation_selector,
-        bg=COLORS['secondary'],
-        fg="white",
-        **action_btn_style
-    ).pack(pady=int(3 * font_scale), fill="x")
+        tk.Button(
+            button_section,
+            text="Select Corporation",
+            command=show_corporation_selector,
+            bg=COLORS['secondary'],
+            fg="white",
+            **action_btn_style
+        ).pack(pady=int(3 * font_scale), fill="x")
+    else:
+        # Branches only mode - action buttons section (branches will be displayed after initialization)
+        button_section = tk.Frame(bottom_container, bg=COLORS['sidebar'])
+        button_section.pack(fill="x", padx=int(15 * font_scale), pady=(int(10 * font_scale), 0))
 
     def logout():
         admin.destroy()
@@ -2659,31 +2769,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         content_frame = tk.Frame(popup, bg=COLORS['surface'])
         content_frame.pack(fill="both", expand=True, padx=int(25 * font_scale), pady=int(10 * font_scale))
 
-        # Upload button with hover effects
-        upload_btn = tk.Button(
-            content_frame,
-            text="Upload Documents",
-            font=("Segoe UI", get_font_size(12), "bold"),
-            bg=COLORS['success'],
-            fg="white",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=int(25 * font_scale),
-            pady=int(12 * font_scale),
-            command=lambda: [popup.destroy(), open_head_office_popup(admin)]
-        )
-        upload_btn.pack(pady=int(8 * font_scale), fill="x")
-
-        # Hover effects for upload button
-        def on_upload_enter(e):
-            upload_btn.config(bg='#059669')
-
-        def on_upload_leave(e):
-            upload_btn.config(bg=COLORS['success'])
-
-        upload_btn.bind("<Enter>", on_upload_enter)
-        upload_btn.bind("<Leave>", on_upload_leave)
+        # Upload button is hidden - all admins only view documents
 
         # View button with hover effects
         view_btn = tk.Button(
@@ -2697,7 +2783,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             cursor="hand2",
             padx=int(25 * font_scale),
             pady=int(12 * font_scale),
-            command=lambda: [popup.destroy(), open_head_office_images(admin)]
+            command=lambda: [popup.destroy(), open_head_office_images(admin, admin_data)]
         )
         view_btn.pack(pady=int(8 * font_scale), fill="x")
 
@@ -2770,13 +2856,13 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         return btn
     
     # Hide Add User and Logout buttons for liaison-compliance users viewing KYC
-    if not filter_transaction_type:
+    if allow_add_user:
         create_sidebar_action_btn(button_section, "Add User", "➕", COLORS['success'], '#059669', lambda: add_user_popup_func(admin))
 
     create_sidebar_action_btn(button_section, "Head Office", "🏢", '#8b5cf6', '#7c3aed', head_office_menu)
 
     # Hide Logout button for liaison-compliance users viewing KYC
-    if not filter_transaction_type:
+    if allow_add_user:
         create_sidebar_action_btn(button_section, "Logout", "🚪", COLORS['danger'], '#dc2626', logout)
 
     # Professional Footer section
@@ -2804,13 +2890,18 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
     def update_branch_search(*args):
         query = search_var.get().strip().lower()
+        print(f"[SHARED_ADMIN SEARCH] Trace fired! Query: '{query}' | Total branches: {len(branches)}")
         if query:
             filtered = [branch for branch in sorted(branches) if query in branch.lower()]
         else:
             filtered = sorted(branches)
+        print(f"[SHARED_ADMIN SEARCH] Filtered to {len(filtered)} branches")
         show_branch_buttons(filtered)
 
+    # Add trace IMMEDIATELY after function definition (before show_branch_buttons is defined)
+    print(f"[SHARED_ADMIN] About to add trace_add for search_var")
     search_var.trace_add("write", update_branch_search)
+    print(f"[SHARED_ADMIN] trace_add completed successfully")
 
     def create_branch_button_handler(branch_name):
         """Create a handler for branch button clicks with proper loading"""
