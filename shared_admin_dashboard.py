@@ -74,13 +74,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             if cache_key_pattern is None:
                 # Clear all cache
                 self.cache.clear()
-                print("[CACHE] All cache cleared")
             else:
                 # Clear matching pattern
                 keys_to_delete = [k for k in self.cache.keys() if cache_key_pattern in k]
                 for k in keys_to_delete:
                     del self.cache[k]
-                print(f"[CACHE] Cleared {len(keys_to_delete)} cache entries matching '{cache_key_pattern}'")
 
         def load_branches_ultra_optimized(self, group_corps: List[str]) -> List[str]:
             """ULTRA-OPTIMIZED: Load unique branches with absolute minimal reads"""
@@ -131,7 +129,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 # Cache for longer time since branches don't change often
                 self._cache_result(cache_key, branches_list, custom_timeout=120)  # 2 minutes cache (reduced from 1 hour)
 
-                print(f"Branch discovery - Total reads: {total_reads}, Found branches: {len(branches_list)}")
                 return branches_list
 
             except Exception as e:
@@ -352,7 +349,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             for key in expired_keys:
                 del self.cache[key]
 
-            print(f"Cleared {len(expired_keys)} expired cache entries")
 
     # Usage in your main application
     def create_optimized_admin_dashboard(admin_data):
@@ -687,16 +683,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             # For branches_only mode (Global Reliance), group_corporations are already branch names
             if branches_only:
                 branches_list = sorted(list(group_corporations))
-                print(f"✅ Loaded {len(branches_list)} branches from group_corporations (branches_only mode)")
             else:
                 # Use the optimized Branches_Index collection for corporation-based queries
                 branches_list = get_branches_from_index(list(group_corporations))
 
                 if branches_list:
-                    print(f"✅ Loaded {len(branches_list)} branches from Branches_Index")
+                    pass
                 else:
                     # Fallback to old method if index is empty
-                    print("⚠️ Branches_Index empty, falling back to full scan...")
                     branches_set = set()
 
                     # Iterate through all corporations to collect branches
@@ -711,17 +705,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                                     if branch:
                                         branches_set.add(branch)
                         except Exception as e:
-                            print(f"   Warning: Error querying {corp}: {e}")
                             continue
 
                     branches_list = sorted(list(branches_set))
-                    print(f"   Fallback collected {len(branches_list)} unique branches")
 
             # Filter out branches if filter_branches is specified (case-insensitive)
             if filter_branches:
                 hidden_lower = {b.lower().strip() for b in filter_branches}
                 branches_list = [b for b in branches_list if b.lower().strip() not in hidden_lower]
-                print(f"✅ Filtered branches: {len(branches_list)} branches after hiding {len(filter_branches)} branches")
 
             return branches_list
 
@@ -732,7 +723,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     def load_branch_data(branch_name, page_size=50, last_doc=None, start_date=None, end_date=None):
         """Load branch data with pagination and optional date filtering"""
         try:
-            print(f"[LOAD_BRANCH_DATA] Loading {branch_name} (page_size={page_size}, dates: {start_date} to {end_date})")
             query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
 
             # Try with date filters first
@@ -754,7 +744,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             except Exception as index_error:
                 # Fallback if composite index doesn't exist - load without date filters
                 if "index" in str(index_error).lower():
-                    print(f"[LOAD_BRANCH_DATA] Index not available, falling back to unfiltered load")
                     query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
                     query = query.order_by("date", direction="DESCENDING")
                     if last_doc:
@@ -776,11 +765,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     last_document = doc
 
             has_more = len(docs) == page_size
-            print(f"[LOAD_BRANCH_DATA] Loaded {len(branch_data)} records for {branch_name}, has_more={has_more}")
             return branch_data, last_document, has_more
 
         except Exception as e:
-            print(f"[LOAD_BRANCH_DATA] ERROR: {e}")
             messagebox.showerror("Error", f"Failed to load branch data for '{branch_name}': {e}")
             return [], None, False
 
@@ -800,7 +787,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     def load_corporation_data(corporation_name, page_size=50, last_doc=None, start_date=None, end_date=None):
         """Load data for a specific corporation with pagination and optional date filtering"""
         try:
-            print(f"[LOAD_CORP_DATA] Loading {corporation_name} (page_size={page_size}, dates: {start_date} to {end_date})")
             query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
 
             # Try with date filters first
@@ -822,7 +808,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             except Exception as index_error:
                 # Fallback if composite index doesn't exist - load without date filters
                 if "index" in str(index_error).lower():
-                    print(f"[LOAD_CORP_DATA] Index not available, falling back to unfiltered load")
                     query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
                     query = query.order_by("date", direction="DESCENDING")
                     if last_doc:
@@ -991,8 +976,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     def show_images(branch=None, corporation=None, force_reload=False):
         global current_loaded_data, current_context, pagination_state
 
-        print(f"\n[SHOW_IMAGES] Called with branch={branch}, corporation={corporation}, force_reload={force_reload}")
-
         # Ensure variables are properly initialized
         try:
             _ = current_context.get("type")
@@ -1069,7 +1052,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         last_doc = None
                         has_more = False
                     current_loaded_data.extend(batch_data)
-                    print(f"[LOAD_ALL] Corporation {corporation}: Batch {batch_num} loaded {len(batch_data)} records (total: {len(current_loaded_data)})")
             elif branch:
                 while has_more:
                     batch_num += 1
@@ -1081,7 +1063,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         last_doc = None
                         has_more = False
                     current_loaded_data.extend(batch_data)
-                    print(f"[LOAD_ALL] Branch {branch}: Batch {batch_num} loaded {len(batch_data)} records (total: {len(current_loaded_data)})")
 
             pagination_state["total_loaded"] = len(current_loaded_data)
             pagination_state["has_more"] = False
@@ -1517,30 +1498,20 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             ttype = trans_type_var.get().strip()
             filename = img.get("filename", "")
 
-            # Debug all records with KYC in transaction type
-            debug = "KYC" in img_type
-            if debug:
-                print(f"\n[FILTER DEBUG] Checking: {filename}")
-                print(f"  img_type='{img_type}', ttype='{ttype}'")
-                print(f"  filter_transaction_type={filter_transaction_type}")
-
             # First, check if image type is allowed by filter_transaction_type (if set)
             if filter_transaction_type:
                 if isinstance(filter_transaction_type, list):
                     # Check if image type is in the allowed list
                     if img_type not in filter_transaction_type:
-                        if debug: print(f"  REJECTED: img_type not in filter list")
                         return False
                 else:
                     # Single string - exact match
                     if img_type != filter_transaction_type:
-                        if debug: print(f"  REJECTED: img_type '{img_type}' != filter '{filter_transaction_type}'")
                         return False
 
             # Then, check if user selected a specific type in dropdown
             img_type_lower = img_type.lower()
             if ttype != "all" and img_type_lower != ttype.lower():
-                if debug: print(f"  REJECTED: dropdown filter ttype='{ttype}' != img_type_lower='{img_type_lower}'")
                 return False
 
             # Get date values from DateEntry widgets if available, otherwise from StringVars
@@ -1602,28 +1573,17 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 if img_date_str:
                     img_date = datetime.datetime.strptime(img_date_str, "%Y-%m-%d")
             except Exception as e:
-                if debug: print(f"  Date parse error: {e}")
                 pass  # img_date remains None
-
-            if debug:
-                print(f"  start_val='{start_val}', end_val='{end_val}'")
-                print(f"  start_date={start_date}, end_date={end_date}")
-                print(f"  img_date_str='{img_date_str}', img_date={img_date}")
 
             # If date filters are active but image has no valid date, exclude it
             # If no date filters, show all images regardless of date validity
             if (start_date or end_date) and img_date is None:
-                if debug: print(f"  REJECTED: No valid image date but filters are active")
                 return False
 
             if start_date and img_date and img_date < start_date:
-                if debug: print(f"  REJECTED: img_date {img_date} < start_date {start_date}")
                 return False
             if end_date and img_date and img_date > end_date:
-                if debug: print(f"  REJECTED: img_date {img_date} > end_date {end_date}")
                 return False
-
-            if debug: print(f"  ACCEPTED!")
             return True
 
         # IMPROVED FILTER APPLICATION WITH DEBOUNCING
@@ -1644,8 +1604,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 try:
                     filter_timer[0] = None  # Clear timer reference
 
-                    print(f"[APPLY FILTERS] Starting filter with {len(all_images)} total images")
-                    print(f"[APPLY FILTERS] Filter settings: type={trans_type_var.get()}, search={filename_search_var.get()}, dates={start_date_var.get()} to {end_date_var.get()}")
 
                     # Apply filters
                     filtered = []
@@ -1655,7 +1613,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                             filtered.append(img)
 
                     # Update UI
-                    print(f"[APPLY FILTERS] Filtered result: {len(filtered)} images matched")
                     filtered_images.clear()
                     filtered_images.extend(filtered)
                     current_page[0] = 0
@@ -2726,9 +2683,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     ).pack(pady=(0, int(3 * font_scale)))
 
     search_width = max(20, int(25 * font_scale))
-    print(f"\n[SHARED_ADMIN] Creating search entry")
-    print(f"[SHARED_ADMIN] search_var: {search_var}")
-    print(f"[SHARED_ADMIN] admin_data group: {admin_data.get('group', 'NO GROUP')}")
     search_entry = tk.Entry(
         search_section,
         textvariable=search_var,
@@ -2741,7 +2695,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         insertbackground=COLORS['secondary']
     )
     search_entry.pack(pady=(0, int(3 * font_scale)))
-    print(f"[SHARED_ADMIN] Search entry created and packed")
 
     # Corporation dropdown section (skip if branches_only mode)
     if not branches_only:
@@ -2983,27 +2936,21 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
     def update_branch_search(*args):
         query = search_var.get().strip().lower()
-        print(f"[SHARED_ADMIN SEARCH] Trace fired! Query: '{query}' | Total branches: {len(branches)}")
         if query:
             filtered = [branch for branch in sorted(branches) if query in branch.lower()]
         else:
             filtered = sorted(branches)
-        print(f"[SHARED_ADMIN SEARCH] Filtered to {len(filtered)} branches")
         show_branch_buttons(filtered)
 
     # Add trace IMMEDIATELY after function definition (before show_branch_buttons is defined)
-    print(f"[SHARED_ADMIN] About to add trace_add for search_var")
     search_var.trace_add("write", update_branch_search)
-    print(f"[SHARED_ADMIN] trace_add completed successfully")
 
     def create_branch_button_handler(branch_name):
         """Create a handler for branch button clicks with proper loading"""
 
         def handler():
-            print(f"\n[BRANCH CLICK] User clicked branch: {branch_name}")
             last_branch[0] = branch_name
             last_corporation[0] = None
-            print(f"[BRANCH CLICK] Calling show_images with branch={branch_name}")
             show_images(branch=branch_name)
 
         return handler
