@@ -879,10 +879,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 refresh_data._refreshing = True
                 refresh_data._last_refresh = current_time
 
-                # Clear cache to ensure fresh data
-                optimizer.clear_cache()
-
-                # Force reload current data
+                # Force reload current data (force_reload=True ensures fresh Firestore fetch)
                 if current_context.get("type") == "branch":
                     show_images(branch=current_context["value"], force_reload=True)
                 elif current_context.get("type") == "corporation":
