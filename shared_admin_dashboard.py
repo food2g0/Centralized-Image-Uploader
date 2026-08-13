@@ -599,6 +599,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     viewer_frame.pack(side="left", fill=tk.BOTH, expand=True, padx=(0, int(10 * font_scale)))
     viewer_frame.pack_propagate(False)
 
+    # Create sticky filter panel (outside scrollable area)
+    sticky_filter_frame = tk.Frame(viewer_frame, bg='#f1f5f9', relief="solid", bd=1)
+    sticky_filter_frame.pack(side="top", fill="x", padx=int(15 * font_scale), pady=(int(15 * font_scale), int(12 * font_scale)))
 
     canvas = tk.Canvas(viewer_frame, bg=COLORS['surface'], highlightthickness=0, bd=0)
 
@@ -1093,13 +1096,15 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         # Use current_loaded_data instead of images_by_branch
         all_images = current_loaded_data
 
-        # === MODERN FILTER PANEL ===
+        # === MODERN FILTER PANEL (STICKY AT TOP) ===
         filter_panel_bg = '#f1f5f9'  # Light neutral background
-        filter_padding = max(15, int(15 * font_scale))
 
-        # Main filter panel with rounded appearance
-        filter_frame = tk.Frame(scroll_frame, bg=filter_panel_bg, relief="solid", bd=1)
-        filter_frame.pack(pady=(filter_padding, int(12 * font_scale)), fill="x", padx=int(15 * font_scale))
+        # Clear previous filters from sticky panel
+        for widget in sticky_filter_frame.winfo_children():
+            widget.destroy()
+
+        # Use sticky_filter_frame (outside scroll area) instead of scroll_frame
+        filter_frame = sticky_filter_frame
 
         # Filter header with title and icon
         filter_header = tk.Frame(filter_frame, bg='#0f172a')
