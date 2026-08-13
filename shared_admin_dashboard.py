@@ -1303,43 +1303,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         )
         section3_label.pack(anchor="w", pady=(0, int(8 * font_scale)))
 
-        # Settings row
-        settings_row = tk.Frame(filter_content, bg=filter_panel_bg)
-        settings_row.pack(fill="x", pady=(0, int(10 * font_scale)))
-
-        # Load size
-        tk.Label(
-            settings_row,
-            text="Load Records:",
-            font=("Segoe UI", get_font_size(9)),
-            bg=filter_panel_bg,
-            fg='#475569',
-            width=14,
-            anchor="w"
-        ).pack(side="left", padx=(0, int(8 * font_scale)))
-
-        page_size_var = tk.StringVar(value="50")
-        page_size_options = ["25", "50", "100", "250", "500", "1000", "All"]
-
-        page_size_dropdown = ttk.Combobox(
-            settings_row,
-            textvariable=page_size_var,
-            values=page_size_options,
-            font=("Segoe UI", get_font_size(9)),
-            width=10,
-            state="readonly"
-        )
-        page_size_dropdown.pack(side="left", fill="x", expand=True, padx=(0, int(12 * font_scale)))
-
-        def on_page_size_change(*args):
-            global pagination_state
-            selected = page_size_var.get()
-            if selected == "All":
-                pagination_state["page_size"] = 10000
-            else:
-                pagination_state["page_size"] = int(selected)
-
-        page_size_var.trace_add("write", on_page_size_change)
+        # Always load all records (no page size limit)
+        pagination_state["page_size"] = 10000
 
         # Action buttons row
         buttons_row = tk.Frame(filter_content, bg=filter_panel_bg)
