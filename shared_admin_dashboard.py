@@ -1663,6 +1663,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 try:
                     filter_timer[0] = None  # Clear timer reference
 
+                    print(f"[APPLY FILTERS] Starting filter with {len(all_images)} total images")
+                    print(f"[APPLY FILTERS] Filter settings: type={trans_type_var.get()}, search={filename_search_var.get()}, dates={start_date_var.get()} to {end_date_var.get()}")
+
                     # Apply filters
                     filtered = []
 
@@ -1671,6 +1674,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                             filtered.append(img)
 
                     # Update UI
+                    print(f"[APPLY FILTERS] Filtered result: {len(filtered)} images matched")
                     filtered_images.clear()
                     filtered_images.extend(filtered)
                     current_page[0] = 0
