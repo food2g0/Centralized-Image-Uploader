@@ -1279,7 +1279,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 borderwidth=1,
                 relief="solid"
             )
-            end_date_picker.pack(side="left", fill="x", expand=True)
+            end_date_picker.pack(side="left", padx=(0, 0))
         else:
             date_entry_style = {
                 'font': ("Segoe UI", get_font_size(9)),
@@ -1294,7 +1294,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             tk.Label(filter_row2, text="To:", font=("Segoe UI", get_font_size(9)),
                      bg=filter_panel_bg, fg='#475569', width=8, anchor="w").pack(side="left", padx=(0, int(8 * font_scale)))
             tk.Entry(filter_row2, textvariable=end_date_var, width=date_width, **date_entry_style).pack(
-                side="left", fill="x", expand=True)
+                side="left", padx=(0, 0))
 
         # SECTION 3: Settings & Actions
         section3_label = tk.Label(
@@ -1734,7 +1734,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         def display_images_page():
             for widget in scroll_frame.winfo_children():
-                if widget != filter_shadow and widget != filter_frame:
+                if widget != filter_frame:
                     widget.destroy()
             image_refs.clear()
 
@@ -2540,7 +2540,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             start_date_picker.bind("<<DateEntrySelected>>", apply_filters)
             end_date_picker.bind("<<DateEntrySelected>>", apply_filters)
 
-        # Clear search button - placed on first row after search
+        # Clear search button - placed in the search row
         def clear_filename_search():
             filename_search_var.set("")
             filename_search_entry.delete(0, tk.END)
@@ -2548,48 +2548,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             filename_search_entry.config(fg=COLORS['muted'])
             apply_filters()
 
-        tk.Button(
-            left_group,
-            text="Clear",
-            font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['muted'],
-            fg="white",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=int(8 * font_scale),
-            pady=int(3 * font_scale),
-            command=clear_filename_search
-        ).pack(side="left")
-
-        # Compact filter buttons on row 2
-        tk.Button(
-            filter_row2,
-            text="Apply Filters",
-            font=("Segoe UI", get_font_size(9), "bold"),
-            bg=COLORS['secondary'],
-            fg="white",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=button_padding_x,
-            pady=button_padding_y,
-            command=apply_filters
-        ).pack(side="left", padx=(0, int(5 * font_scale)))
-
-        tk.Button(
-            filter_row2,
-            text="Download All",
-            font=("Segoe UI", get_font_size(9), "bold"),
-            bg=COLORS['warning'],
-            fg="white",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=button_padding_x,
-            pady=button_padding_y,
-            command=download_all_images
-        ).pack(side="left")
 
         # Initialize filtered images with all loaded data
         filtered_images.clear()
