@@ -626,17 +626,25 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     scroll_frame.bind("<Configure>", on_frame_configure)
 
     def _on_mousewheel(event):
-        # Handle mouse wheel scrolling for the main canvas
-        canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+        # Handle mouse wheel scrolling - works on Windows
+        try:
+            canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+        except:
+            pass
+
+    def _on_mousewheel_linux_up(event):
+        canvas.yview_scroll(-3, "units")
+
+    def _on_mousewheel_linux_down(event):
+        canvas.yview_scroll(3, "units")
 
     # Bind mouse wheel events to the canvas and related widgets
-    canvas.bind("<MouseWheel>", _on_mousewheel)  # Windows
-    canvas.bind("<Button-4>", lambda e: canvas.yview_scroll(-1, "units"))  # Linux wheel up
-    canvas.bind("<Button-5>", lambda e: canvas.yview_scroll(1, "units"))  # Linux wheel down
+    canvas.bind("<MouseWheel>", _on_mousewheel, add="+")  # Windows
+    canvas.bind("<Button-4>", _on_mousewheel_linux_up, add="+")  # Linux wheel up
+    canvas.bind("<Button-5>", _on_mousewheel_linux_down, add="+")  # Linux wheel down
 
-
-    scroll_frame.bind("<MouseWheel>", _on_mousewheel)
-    main_frame.bind("<MouseWheel>", _on_mousewheel)
+    scroll_frame.bind("<MouseWheel>", _on_mousewheel, add="+")
+    sticky_filter_frame.bind("<MouseWheel>", _on_mousewheel, add="+")
 
 
     canvas.focus_set()
@@ -646,8 +654,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         if visited is None:
             visited = set()
 
-
-        if depth > 50:  #
+        if depth > 50:
             return
 
         # Prevent cycles
@@ -657,15 +664,12 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         visited.add(widget_id)
 
         try:
-
             if widget.winfo_exists():
-                widget.bind("<MouseWheel>", _on_mousewheel)
-                widget.bind("<Button-4>", lambda e: canvas.yview_scroll(-1, "units"))
-                widget.bind("<Button-5>", lambda e: canvas.yview_scroll(1, "units"))
+                widget.bind("<MouseWheel>", _on_mousewheel, add="+")
+                widget.bind("<Button-4>", _on_mousewheel_linux_up, add="+")
+                widget.bind("<Button-5>", _on_mousewheel_linux_down, add="+")
         except (tk.TclError, RuntimeError, AttributeError):
-
             return
-
 
         try:
             children = widget.winfo_children()
