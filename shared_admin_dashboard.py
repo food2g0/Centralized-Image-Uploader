@@ -1357,20 +1357,15 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             'pady': int(6 * font_scale)
         }
 
-        # Apply Filters button
-        def apply_filters_now():
-            if current_context.get("type") and current_context.get("value"):
-                if current_context["type"] == "corporation":
-                    show_images(corporation=current_context["value"], force_reload=True)
-                elif current_context["type"] == "branch":
-                    show_images(branch=current_context["value"], force_reload=True)
+        # Apply Filters button - placeholder, will update after filter functions are defined
+        apply_filters_now = None
 
         apply_btn = tk.Button(
             buttons_row,
             text="Apply Filters",
             bg=COLORS['primary'],
             fg="white",
-            command=apply_filters_now,
+            command=lambda: apply_filters_now() if apply_filters_now else None,
             **button_style
         )
         apply_btn.pack(side="left", padx=(0, int(8 * font_scale)))
@@ -1688,18 +1683,13 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         apply_filters = create_debounced_filter()
 
-        def on_filename_search_change(*args):
-            current_search = filename_search_var.get().strip()
-            if current_search and current_search.lower() != "type filename here...":
-                apply_filters()
-            elif not current_search:
-                apply_filters()
+        # NOTE: Trace bindings removed - filtering only happens on Apply Filters button click
 
-        filename_search_var.trace_add("write", on_filename_search_change)
+        # Define the real apply_filters_now function now that apply_filters is ready
+        def _apply_filters_now_impl():
+            apply_filters()  # Call the debounced filter function
 
-        # Add trace bindings for date variables to trigger filter on change
-        start_date_var.trace_add("write", lambda *args: apply_filters())
-        end_date_var.trace_add("write", lambda *args: apply_filters())
+        apply_filters_now = _apply_filters_now_impl
 
         def download_all_images():
             if not filtered_images:
@@ -2536,9 +2526,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 loading_popup.destroy()
                 messagebox.showerror("Error", f"Failed to load more images: {e}")
 
-        if 'start_date_picker' in locals():
-            start_date_picker.bind("<<DateEntrySelected>>", apply_filters)
-            end_date_picker.bind("<<DateEntrySelected>>", apply_filters)
+        # NOTE: DateEntry bindings removed - filtering only happens on Apply Filters button click
 
         # Clear search button - placed in the search row
         def clear_filename_search():
@@ -2546,7 +2534,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             filename_search_entry.delete(0, tk.END)
             filename_search_entry.insert(0, "Type filename here...")
             filename_search_entry.config(fg=COLORS['muted'])
-            apply_filters()
 
 
         # Initialize filtered images with all loaded data
