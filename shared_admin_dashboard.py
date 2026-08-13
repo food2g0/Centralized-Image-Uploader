@@ -728,19 +728,34 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             print(f"[LOAD_BRANCH_DATA] Loading {branch_name} (page_size={page_size}, dates: {start_date} to {end_date})")
             query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
 
-            # Apply date filters if provided
-            if start_date:
-                query = query.where("date", ">=", start_date)
-            if end_date:
-                query = query.where("date", "<=", end_date)
+            # Try with date filters first
+            try:
+                # Apply date filters if provided
+                if start_date:
+                    query = query.where("date", ">=", start_date)
+                if end_date:
+                    query = query.where("date", "<=", end_date)
 
-            query = query.order_by("date", direction="DESCENDING")
+                query = query.order_by("date", direction="DESCENDING")
 
-            if last_doc:
-                query = query.start_after(last_doc)
+                if last_doc:
+                    query = query.start_after(last_doc)
 
-            query = query.limit(page_size)
-            docs = list(query.stream())
+                query = query.limit(page_size)
+                docs = list(query.stream())
+
+            except Exception as index_error:
+                # Fallback if composite index doesn't exist - load without date filters
+                if "index" in str(index_error).lower():
+                    print(f"[LOAD_BRANCH_DATA] Index not available, falling back to unfiltered load")
+                    query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
+                    query = query.order_by("date", direction="DESCENDING")
+                    if last_doc:
+                        query = query.start_after(last_doc)
+                    query = query.limit(page_size)
+                    docs = list(query.stream())
+                else:
+                    raise
 
             branch_data = []
             last_document = None
@@ -781,19 +796,34 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             print(f"[LOAD_CORP_DATA] Loading {corporation_name} (page_size={page_size}, dates: {start_date} to {end_date})")
             query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
 
-            # Apply date filters if provided
-            if start_date:
-                query = query.where("date", ">=", start_date)
-            if end_date:
-                query = query.where("date", "<=", end_date)
+            # Try with date filters first
+            try:
+                # Apply date filters if provided
+                if start_date:
+                    query = query.where("date", ">=", start_date)
+                if end_date:
+                    query = query.where("date", "<=", end_date)
 
-            query = query.order_by("date", direction="DESCENDING")
+                query = query.order_by("date", direction="DESCENDING")
 
-            if last_doc:
-                query = query.start_after(last_doc)
+                if last_doc:
+                    query = query.start_after(last_doc)
 
-            query = query.limit(page_size)
-            docs = list(query.stream())
+                query = query.limit(page_size)
+                docs = list(query.stream())
+
+            except Exception as index_error:
+                # Fallback if composite index doesn't exist - load without date filters
+                if "index" in str(index_error).lower():
+                    print(f"[LOAD_CORP_DATA] Index not available, falling back to unfiltered load")
+                    query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
+                    query = query.order_by("date", direction="DESCENDING")
+                    if last_doc:
+                        query = query.start_after(last_doc)
+                    query = query.limit(page_size)
+                    docs = list(query.stream())
+                else:
+                    raise
 
             corp_data = []
             last_document = None
