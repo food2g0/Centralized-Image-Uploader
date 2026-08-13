@@ -1238,16 +1238,26 @@ def _old_open_admin_dashboard_group1(admin_data):
             ttype = trans_type_var.get().strip().lower()
             start_val = clean_date(start_date_var.get().strip())
             end_val = clean_date(end_date_var.get().strip())
+            filename = img.get("filename", "")
+            img_type = img.get("transaction_type", "").strip().lower()
+
+            # Debug all KYC records
+            debug = "kyc" in img_type
+
+            if debug:
+                print(f"\n[ADMIN_DASHBOARD_GROUP1.PY FILTER] {filename}")
+                print(f"  img_type={img_type}, ttype={ttype}")
 
             filename_query = filename_search_var.get().strip().lower()
             if filename_query and filename_query != "type filename here...":
                 img_filename = img.get("filename", "").strip().lower()
                 if filename_query not in img_filename:
+                    if debug: print(f"  REJECTED: filename filter")
                     return False
 
             start_date = datetime.datetime.strptime(start_val, "%Y-%m-%d") if start_val else None
             end_date = datetime.datetime.strptime(end_val, "%Y-%m-%d") if end_val else None
-            
+
             # Parse image date - if invalid, only exclude if date filters are active
             img_date_str = clean_date(img.get("date", ""))
             img_date = None
@@ -1256,22 +1266,28 @@ def _old_open_admin_dashboard_group1(admin_data):
                     img_date = datetime.datetime.strptime(img_date_str, "%Y-%m-%d")
             except:
                 pass  # img_date remains None
-            
+
+            if debug:
+                print(f"  start_date={start_date}, end_date={end_date}, img_date={img_date}")
+
             # If date filters are active but image has no valid date, exclude it
             # If no date filters, show all images regardless of date validity
             if (start_date or end_date) and img_date is None:
+                if debug: print(f"  REJECTED: no valid date")
                 return False
 
-            img_type = img.get("transaction_type", "").strip().lower()
-
             if ttype != "all" and img_type != ttype:
+                if debug: print(f"  REJECTED: type mismatch")
                 return False
 
             if start_date and img_date and img_date < start_date:
+                if debug: print(f"  REJECTED: before start date")
                 return False
             if end_date and img_date and img_date > end_date:
+                if debug: print(f"  REJECTED: after end date")
                 return False
 
+            if debug: print(f"  ACCEPTED!")
             return True
 
         # IMPROVED FILTER APPLICATION WITH DEBOUNCING

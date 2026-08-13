@@ -722,14 +722,23 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             messagebox.showerror("Error", f"Failed to load branches: {e}")
             return []
 
-    def load_branch_data(branch_name, page_size=50, last_doc=None):
-        """Load branch data with pagination for better performance"""
+    def load_branch_data(branch_name, page_size=50, last_doc=None, start_date=None, end_date=None):
+        """Load branch data with pagination and optional date filtering"""
         try:
-            query = db.collection("Uploaded_Images").where("branch", "==", branch_name).order_by("timestamp", direction="DESCENDING")
-            
+            print(f"[LOAD_BRANCH_DATA] Loading {branch_name} (page_size={page_size}, dates: {start_date} to {end_date})")
+            query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
+
+            # Apply date filters if provided
+            if start_date:
+                query = query.where("date", ">=", start_date)
+            if end_date:
+                query = query.where("date", "<=", end_date)
+
+            query = query.order_by("date", direction="DESCENDING")
+
             if last_doc:
                 query = query.start_after(last_doc)
-            
+
             query = query.limit(page_size)
             docs = list(query.stream())
 
@@ -745,9 +754,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     last_document = doc
 
             has_more = len(docs) == page_size
+            print(f"[LOAD_BRANCH_DATA] Loaded {len(branch_data)} records for {branch_name}, has_more={has_more}")
             return branch_data, last_document, has_more
 
         except Exception as e:
+            print(f"[LOAD_BRANCH_DATA] ERROR: {e}")
             messagebox.showerror("Error", f"Failed to load branch data for '{branch_name}': {e}")
             return [], None, False
 
@@ -764,14 +775,23 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         thread.start()
         return thread
 
-    def load_corporation_data(corporation_name, page_size=50, last_doc=None):
-        """Load data for a specific corporation with pagination"""
+    def load_corporation_data(corporation_name, page_size=50, last_doc=None, start_date=None, end_date=None):
+        """Load data for a specific corporation with pagination and optional date filtering"""
         try:
-            query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name).order_by("timestamp", direction="DESCENDING")
-            
+            print(f"[LOAD_CORP_DATA] Loading {corporation_name} (page_size={page_size}, dates: {start_date} to {end_date})")
+            query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
+
+            # Apply date filters if provided
+            if start_date:
+                query = query.where("date", ">=", start_date)
+            if end_date:
+                query = query.where("date", "<=", end_date)
+
+            query = query.order_by("date", direction="DESCENDING")
+
             if last_doc:
                 query = query.start_after(last_doc)
-            
+
             query = query.limit(page_size)
             docs = list(query.stream())
 
@@ -937,6 +957,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     def show_images(branch=None, corporation=None, force_reload=False):
         global current_loaded_data, current_context, pagination_state
 
+        print(f"\n[SHOW_IMAGES] Called with branch={branch}, corporation={corporation}, force_reload={force_reload}")
+
         # Ensure variables are properly initialized
         try:
             _ = current_context.get("type")
@@ -982,9 +1004,23 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             # Update UI to show loading
             admin.update_idletasks()
 
+            # Extract date filters if set
+            start_date_str = start_date_var.get().strip() if 'start_date_var' in locals() else ""
+            end_date_str = end_date_var.get().strip() if 'end_date_var' in locals() else ""
+
+            start_date_param = None
+            end_date_param = None
+            try:
+                if start_date_str:
+                    start_date_param = start_date_str
+                if end_date_str:
+                    end_date_param = end_date_str
+            except:
+                pass
+
             # Load data based on selection (functions now return tuple: data, last_doc, has_more)
             if corporation:
-                data_result = load_corporation_data(corporation, page_size=pagination_state["page_size"])
+                data_result = load_corporation_data(corporation, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param)
                 if isinstance(data_result, tuple):
                     current_loaded_data = data_result[0]
                     pagination_state["last_doc"] = data_result[1]
@@ -994,7 +1030,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     pagination_state["last_doc"] = None
                     pagination_state["has_more"] = False
             elif branch:
-                data_result = load_branch_data(branch, page_size=pagination_state["page_size"])
+                data_result = load_branch_data(branch, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param)
                 if isinstance(data_result, tuple):
                     current_loaded_data = data_result[0]
                     pagination_state["last_doc"] = data_result[1]
@@ -1413,21 +1449,32 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         def matches(img):
             img_type = img.get("transaction_type", "").strip()
             ttype = trans_type_var.get().strip()
+            filename = img.get("filename", "")
+
+            # Debug all records with KYC in transaction type
+            debug = "KYC" in img_type
+            if debug:
+                print(f"\n[FILTER DEBUG] Checking: {filename}")
+                print(f"  img_type='{img_type}', ttype='{ttype}'")
+                print(f"  filter_transaction_type={filter_transaction_type}")
 
             # First, check if image type is allowed by filter_transaction_type (if set)
             if filter_transaction_type:
                 if isinstance(filter_transaction_type, list):
                     # Check if image type is in the allowed list
                     if img_type not in filter_transaction_type:
+                        if debug: print(f"  REJECTED: img_type not in filter list")
                         return False
                 else:
                     # Single string - exact match
                     if img_type != filter_transaction_type:
+                        if debug: print(f"  REJECTED: img_type '{img_type}' != filter '{filter_transaction_type}'")
                         return False
 
             # Then, check if user selected a specific type in dropdown
             img_type_lower = img_type.lower()
             if ttype != "all" and img_type_lower != ttype.lower():
+                if debug: print(f"  REJECTED: dropdown filter ttype='{ttype}' != img_type_lower='{img_type_lower}'")
                 return False
 
             # Get date values from DateEntry widgets if available, otherwise from StringVars
@@ -1488,19 +1535,29 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             try:
                 if img_date_str:
                     img_date = datetime.datetime.strptime(img_date_str, "%Y-%m-%d")
-            except:
+            except Exception as e:
+                if debug: print(f"  Date parse error: {e}")
                 pass  # img_date remains None
+
+            if debug:
+                print(f"  start_val='{start_val}', end_val='{end_val}'")
+                print(f"  start_date={start_date}, end_date={end_date}")
+                print(f"  img_date_str='{img_date_str}', img_date={img_date}")
 
             # If date filters are active but image has no valid date, exclude it
             # If no date filters, show all images regardless of date validity
             if (start_date or end_date) and img_date is None:
+                if debug: print(f"  REJECTED: No valid image date but filters are active")
                 return False
 
             if start_date and img_date and img_date < start_date:
+                if debug: print(f"  REJECTED: img_date {img_date} < start_date {start_date}")
                 return False
             if end_date and img_date and img_date > end_date:
+                if debug: print(f"  REJECTED: img_date {img_date} > end_date {end_date}")
                 return False
 
+            if debug: print(f"  ACCEPTED!")
             return True
 
         # IMPROVED FILTER APPLICATION WITH DEBOUNCING
@@ -2923,8 +2980,10 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         """Create a handler for branch button clicks with proper loading"""
 
         def handler():
+            print(f"\n[BRANCH CLICK] User clicked branch: {branch_name}")
             last_branch[0] = branch_name
             last_corporation[0] = None
+            print(f"[BRANCH CLICK] Calling show_images with branch={branch_name}")
             show_images(branch=branch_name)
 
         return handler
