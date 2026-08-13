@@ -698,14 +698,21 @@ def _old_open_admin_dashboard_group1(admin_data):
             messagebox.showerror("Error", f"Failed to load branches: {e}")
             return []
 
-    def load_branch_data(branch_name, page_size=50, last_doc=None):
-        """Load branch data with pagination for better performance"""
+    def load_branch_data(branch_name, page_size=50, last_doc=None, start_date=None, end_date=None):
+        """Load branch data with pagination and optional date filtering"""
         try:
-            query = db.collection("Uploaded_Images").where("branch", "==", branch_name).order_by("timestamp", direction="DESCENDING")
-            
+            query = db.collection("Uploaded_Images").where("branch", "==", branch_name)
+
+            if start_date:
+                query = query.where("date", ">=", start_date)
+            if end_date:
+                query = query.where("date", "<=", end_date)
+
+            query = query.order_by("date", direction="DESCENDING")
+
             if last_doc:
                 query = query.start_after(last_doc)
-            
+
             query = query.limit(page_size)
             docs = list(query.stream())
 
@@ -740,14 +747,21 @@ def _old_open_admin_dashboard_group1(admin_data):
         thread.start()
         return thread
 
-    def load_corporation_data(corporation_name, page_size=50, last_doc=None):
-        """Load data for a specific corporation with pagination"""
+    def load_corporation_data(corporation_name, page_size=50, last_doc=None, start_date=None, end_date=None):
+        """Load data for a specific corporation with pagination and optional date filtering"""
         try:
-            query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name).order_by("timestamp", direction="DESCENDING")
-            
+            query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name)
+
+            if start_date:
+                query = query.where("date", ">=", start_date)
+            if end_date:
+                query = query.where("date", "<=", end_date)
+
+            query = query.order_by("date", direction="DESCENDING")
+
             if last_doc:
                 query = query.start_after(last_doc)
-            
+
             query = query.limit(page_size)
             docs = list(query.stream())
 
