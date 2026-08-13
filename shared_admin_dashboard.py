@@ -28,7 +28,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             self.db = db
             self.bucket = bucket
             self.cache = {}
-            self.cache_timeout = 1800  # 30 minutes cache for heavy queries
+            self.cache_timeout = 300  # 5 minutes cache for heavy queries (reduced from 30min)
             self.page_size = 25
             self.max_branch_discovery = 100
 
@@ -68,6 +68,19 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 'timestamp': time.time(),
                 'timeout': timeout
             }
+
+        def clear_cache(self, cache_key_pattern: str = None):
+            """Clear cache entries. If pattern provided, clear matching keys."""
+            if cache_key_pattern is None:
+                # Clear all cache
+                self.cache.clear()
+                print("[CACHE] All cache cleared")
+            else:
+                # Clear matching pattern
+                keys_to_delete = [k for k in self.cache.keys() if cache_key_pattern in k]
+                for k in keys_to_delete:
+                    del self.cache[k]
+                print(f"[CACHE] Cleared {len(keys_to_delete)} cache entries matching '{cache_key_pattern}'")
 
         def load_branches_ultra_optimized(self, group_corps: List[str]) -> List[str]:
             """ULTRA-OPTIMIZED: Load unique branches with absolute minimal reads"""
@@ -116,7 +129,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 branches_list = sorted(list(branches_set))
 
                 # Cache for longer time since branches don't change often
-                self._cache_result(cache_key, branches_list, custom_timeout=3600)  # 1 hour cache
+                self._cache_result(cache_key, branches_list, custom_timeout=120)  # 2 minutes cache (reduced from 1 hour)
 
                 print(f"Branch discovery - Total reads: {total_reads}, Found branches: {len(branches_list)}")
                 return branches_list
@@ -238,7 +251,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     estimated_count = len(sample_docs)
 
                 # Cache count estimates for longer
-                self._cache_result(cache_key, estimated_count, custom_timeout=1800)  # 30 minutes
+                self._cache_result(cache_key, estimated_count, custom_timeout=300)  # 5 minutes (reduced from 30 minutes)
 
                 return estimated_count
 
@@ -815,6 +828,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             try:
                 refresh_data._refreshing = True
                 refresh_data._last_refresh = current_time
+
+                # Clear cache to ensure fresh data
+                optimizer.clear_cache()
 
                 # Force reload current data
                 if current_context.get("type") == "branch":
