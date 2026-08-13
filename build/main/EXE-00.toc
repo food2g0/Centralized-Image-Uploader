@@ -2,7 +2,7 @@
  False,
  False,
  True,
- 'e:\\Centralized Image '
+ 'E:\\Centralized Image '
  'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\images\\icon-windowed.ico',
  None,
  False,
@@ -55,7 +55,7 @@
    'Uploader\\build\\main\\localpycs\\pyimod04_pywin32.pyc',
    'PYMODULE'),
   ('pyiboot01_bootstrap',
-   'e:\\Centralized Image '
+   'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\loader\\pyiboot01_bootstrap.py',
    'PYSOURCE'),
   ('pyi_rth_inspect',
@@ -86,9 +86,9 @@
  [],
  False,
  False,
- 1785811934,
+ 1785814739,
  [('runw.exe',
-   'e:\\Centralized Image '
+   'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
    'EXECUTABLE')],
  'C:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\python314.dll')

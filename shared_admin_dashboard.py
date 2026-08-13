@@ -468,7 +468,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     pagination_state = {
         "last_doc": None,
         "has_more": False,
-        "page_size": 500,
+        "page_size": 50,
         "total_loaded": 0
     }
 
@@ -709,7 +709,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             messagebox.showerror("Error", f"Failed to load branches: {e}")
             return []
 
-    def load_branch_data(branch_name, page_size=500, last_doc=None):
+    def load_branch_data(branch_name, page_size=50, last_doc=None):
         """Load branch data with pagination for better performance"""
         try:
             query = db.collection("Uploaded_Images").where("branch", "==", branch_name).order_by("timestamp", direction="DESCENDING")
@@ -738,7 +738,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             messagebox.showerror("Error", f"Failed to load branch data for '{branch_name}': {e}")
             return [], None, False
 
-    def load_branch_data_threaded(branch_name, callback, page_size=500):
+    def load_branch_data_threaded(branch_name, callback, page_size=50):
         """Load branch data in background thread to keep UI responsive"""
         def _load():
             try:
@@ -751,7 +751,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         thread.start()
         return thread
 
-    def load_corporation_data(corporation_name, page_size=500, last_doc=None):
+    def load_corporation_data(corporation_name, page_size=50, last_doc=None):
         """Load data for a specific corporation with pagination"""
         try:
             query = db.collection("Uploaded_Images").where("corporations", "==", corporation_name).order_by("timestamp", direction="DESCENDING")
@@ -780,7 +780,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             messagebox.showerror("Error", f"Failed to load corporation data for '{corporation_name}': {e}")
             return [], None, False
 
-    def load_corporation_data_threaded(corporation_name, callback, page_size=500):
+    def load_corporation_data_threaded(corporation_name, callback, page_size=50):
         """Load corporation data in background thread"""
         def _load():
             try:
@@ -928,7 +928,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         except (NameError, AttributeError):
             current_loaded_data = []
             current_context = {"type": None, "value": None}
-            pagination_state = {"last_doc": None, "has_more": False, "page_size": 500, "total_loaded": 0}
+            pagination_state = {"last_doc": None, "has_more": False, "page_size": 50, "total_loaded": 0}
 
         # Determine what data we need
         if corporation:
@@ -1208,8 +1208,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg=COLORS['text']
         ).pack(side="left", padx=(int(5 * font_scale), int(3 * font_scale)))
         
-        page_size_var = tk.StringVar(value="500")
-        page_size_options = ["100", "250", "500", "1000", "2000", "5000", "All"]
+        page_size_var = tk.StringVar(value="50")
+        page_size_options = ["25", "50", "100", "250", "500", "1000", "All"]
         
         page_size_dropdown = ttk.Combobox(
             filter_row2,
