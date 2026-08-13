@@ -1086,74 +1086,84 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         # Use current_loaded_data instead of images_by_branch
         all_images = current_loaded_data
 
-        # Professional filter frame with shadow effect - Responsive Design
-        filter_padding = max(10, int(12 * font_scale))
-        
-        filter_shadow = tk.Frame(scroll_frame, bg='#cbd5e1')
-        filter_shadow.pack(pady=(filter_padding, int(8 * font_scale)), fill="x", padx=int(15 * font_scale))
-        
-        filter_frame = tk.Frame(filter_shadow, bg=COLORS['surface'], relief="flat", bd=0)
-        filter_frame.pack(fill="x", padx=(0, 2), pady=(0, 2))
-        filter_frame.columnconfigure(0, weight=1)
-        
-        # Filter header with title
-        filter_header = tk.Frame(filter_frame, bg=COLORS['surface'])
-        filter_header.pack(fill="x", padx=int(10 * font_scale), pady=(int(8 * font_scale), int(5 * font_scale)))
-        
+        # === MODERN FILTER PANEL ===
+        filter_panel_bg = '#f1f5f9'  # Light neutral background
+        filter_padding = max(15, int(15 * font_scale))
+
+        # Main filter panel with rounded appearance
+        filter_frame = tk.Frame(scroll_frame, bg=filter_panel_bg, relief="solid", bd=1)
+        filter_frame.pack(pady=(filter_padding, int(12 * font_scale)), fill="x", padx=int(15 * font_scale))
+
+        # Filter header with title and icon
+        filter_header = tk.Frame(filter_frame, bg='#0f172a')
+        filter_header.pack(fill="x")
+
         tk.Label(
             filter_header,
-            text="🔍 Filters",
+            text="   FILTERS",
             font=("Segoe UI", get_font_size(11), "bold"),
-            bg=COLORS['surface'],
-            fg=COLORS['text']
+            bg='#0f172a',
+            fg="white",
+            pady=int(8 * font_scale)
         ).pack(side="left")
 
         filename_search_var = tk.StringVar()
+        trans_type_var = tk.StringVar(value="All")
+        start_date_var = tk.StringVar()
+        end_date_var = tk.StringVar()
 
         # Determine available transaction types
         if filter_transaction_type:
-            # For filtered view (liaison users), show only the filtered types
             if isinstance(filter_transaction_type, list):
                 transaction_types = ["All"] + sorted(filter_transaction_type)
             else:
                 transaction_types = ["All", filter_transaction_type]
         else:
-            # For normal view, show all available types
             transaction_types = sorted(
                 set(img.get("transaction_type", "") for img in all_images if img.get("transaction_type")))
             transaction_types = ["All"] + transaction_types
 
-        trans_type_var = tk.StringVar(value="All")
+        # Content frame with proper padding
+        filter_content = tk.Frame(filter_frame, bg=filter_panel_bg)
+        filter_content.pack(fill="x", padx=int(15 * font_scale), pady=int(12 * font_scale))
 
-        # Single responsive filter row using grid for better control
-        filter_row1 = tk.Frame(filter_frame, bg=COLORS['surface'])
-        filter_row1.pack(fill="x", pady=(0, int(8 * font_scale)), padx=int(10 * font_scale))
+        # SECTION 1: Text Filters
+        section1_label = tk.Label(
+            filter_content,
+            text="Search & Filter",
+            font=("Segoe UI", get_font_size(10), "bold"),
+            bg=filter_panel_bg,
+            fg='#334155'
+        )
+        section1_label.pack(anchor="w", pady=(0, int(8 * font_scale)))
 
-        # Left group: Transaction Type + Search
-        left_group = tk.Frame(filter_row1, bg=COLORS['surface'])
-        left_group.pack(side="left", fill="x", expand=True)
+        # Transaction Type + Search in one row
+        filter_row1 = tk.Frame(filter_content, bg=filter_panel_bg)
+        filter_row1.pack(fill="x", pady=(0, int(12 * font_scale)))
 
         # Transaction Type
         trans_type_label = tk.Label(
-            left_group,
-            text="Transaction Type:",
+            filter_row1,
+            text="Type:",
             font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['surface'],
-            fg=COLORS['text']
+            bg=filter_panel_bg,
+            fg='#475569',
+            width=8,
+            anchor="w"
         )
-        trans_type_label.pack(side="left", padx=(0, int(3 * font_scale)))
+        trans_type_label.pack(side="left", padx=(0, int(8 * font_scale)))
 
-        trans_type_menu = tk.OptionMenu(left_group, trans_type_var, *transaction_types)
+        trans_type_menu = tk.OptionMenu(filter_row1, trans_type_var, *transaction_types)
         trans_type_menu.config(
             font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['surface'],
+            bg='white',
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
             activeforeground='white',
             bd=1,
             relief="solid",
             highlightthickness=0,
-            width=6
+            width=20
         )
         trans_type_menu["menu"].config(
             font=("Segoe UI", get_font_size(9)),
@@ -1161,20 +1171,22 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
         )
-        trans_type_menu.pack(side="left", padx=(0, int(12 * font_scale)))
+        trans_type_menu.pack(side="left", fill="x", expand=True, padx=(0, int(12 * font_scale)))
 
-        # Search Filename
-        tk.Label(
-            left_group,
-            text="🔍 Search:",
+        # Search by Filename
+        search_label = tk.Label(
+            filter_row1,
+            text="Search:",
             font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['surface'],
-            fg=COLORS['text']
-        ).pack(side="left", padx=(0, int(3 * font_scale)))
+            bg=filter_panel_bg,
+            fg='#475569',
+            width=8,
+            anchor="w"
+        )
+        search_label.pack(side="left", padx=(0, int(8 * font_scale)))
 
-        # Responsive search entry - expands with window
         filename_search_entry = tk.Entry(
-            left_group,
+            filter_row1,
             textvariable=filename_search_var,
             font=("Segoe UI", get_font_size(9)),
             bg='white',
@@ -1183,53 +1195,54 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             relief="solid",
             insertbackground=COLORS['secondary']
         )
-        filename_search_entry.pack(side="left", fill="x", expand=True, padx=(0, int(8 * font_scale)))
+        filename_search_entry.pack(side="left", fill="x", expand=True)
 
         # Placeholder text behavior
         def on_filename_focus_in(event):
-            if filename_search_entry.get() == "Type filename here...":
+            if filename_search_entry.get() == "Enter filename...":
                 filename_search_entry.delete(0, tk.END)
                 filename_search_entry.config(fg=COLORS['text'])
 
         def on_filename_focus_out(event):
             if not filename_search_entry.get():
-                filename_search_entry.insert(0, "Type filename here...")
+                filename_search_entry.insert(0, "Enter filename...")
                 filename_search_entry.config(fg=COLORS['muted'])
 
-        filename_search_entry.insert(0, "Type filename here...")
+        filename_search_entry.insert(0, "Enter filename...")
         filename_search_entry.config(fg=COLORS['muted'])
         filename_search_entry.bind("<FocusIn>", on_filename_focus_in)
         filename_search_entry.bind("<FocusOut>", on_filename_focus_out)
 
-        # Second row for date filters and buttons
-        filter_row2 = tk.Frame(filter_frame, bg=COLORS['surface'])
-        filter_row2.pack(fill="x", padx=int(10 * font_scale), pady=(0, int(8 * font_scale)))
+        # SECTION 2: Date Range
+        section2_label = tk.Label(
+            filter_content,
+            text="Date Range",
+            font=("Segoe UI", get_font_size(10), "bold"),
+            bg=filter_panel_bg,
+            fg='#334155'
+        )
+        section2_label.pack(anchor="w", pady=(0, int(8 * font_scale)))
+
+        filter_row2 = tk.Frame(filter_content, bg=filter_panel_bg)
+        filter_row2.pack(fill="x", pady=(0, int(12 * font_scale)))
 
         try:
             from tkcalendar import DateEntry
         except ImportError:
-            tk.Label(
-                filter_row2,
-                text="[tkcalendar not installed]",
-                font=("Segoe UI", get_font_size(9)),
-                fg=COLORS['danger'],
-                bg=COLORS['surface']
-            ).pack(side="left", padx=(0, int(3 * font_scale)))
             DateEntry = None
 
+        # From date
         tk.Label(
             filter_row2,
             text="From:",
             font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['surface'],
-            fg=COLORS['text']
-        ).pack(side="left", padx=(0, int(3 * font_scale)))
+            bg=filter_panel_bg,
+            fg='#475569',
+            width=8,
+            anchor="w"
+        ).pack(side="left", padx=(0, int(8 * font_scale)))
 
-        start_date_var = tk.StringVar()
-        end_date_var = tk.StringVar()
-
-        # Compact date entry width
-        date_width = 10
+        date_width = 12
 
         if 'DateEntry' in locals() and DateEntry:
             start_date_picker = DateEntry(
@@ -1243,15 +1256,17 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 borderwidth=1,
                 relief="solid"
             )
-            start_date_picker.pack(side="left", padx=(0, int(8 * font_scale)))
+            start_date_picker.pack(side="left", padx=(0, int(12 * font_scale)))
 
             tk.Label(
                 filter_row2,
                 text="To:",
                 font=("Segoe UI", get_font_size(9)),
-                bg=COLORS['surface'],
-                fg=COLORS['text']
-            ).pack(side="left", padx=(0, int(3 * font_scale)))
+                bg=filter_panel_bg,
+                fg='#475569',
+                width=8,
+                anchor="w"
+            ).pack(side="left", padx=(0, int(8 * font_scale)))
 
             end_date_picker = DateEntry(
                 filter_row2,
@@ -1264,7 +1279,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 borderwidth=1,
                 relief="solid"
             )
-            end_date_picker.pack(side="left", padx=(0, int(10 * font_scale)))
+            end_date_picker.pack(side="left", fill="x", expand=True)
         else:
             date_entry_style = {
                 'font': ("Segoe UI", get_font_size(9)),
@@ -1275,68 +1290,113 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 'insertbackground': COLORS['secondary']
             }
             tk.Entry(filter_row2, textvariable=start_date_var, width=date_width, **date_entry_style).pack(
-                side="left", padx=(0, int(8 * font_scale)))
+                side="left", padx=(0, int(12 * font_scale)))
             tk.Label(filter_row2, text="To:", font=("Segoe UI", get_font_size(9)),
-                     bg=COLORS['surface'], fg=COLORS['text']).pack(side="left", padx=(0, int(3 * font_scale)))
+                     bg=filter_panel_bg, fg='#475569', width=8, anchor="w").pack(side="left", padx=(0, int(8 * font_scale)))
             tk.Entry(filter_row2, textvariable=end_date_var, width=date_width, **date_entry_style).pack(
-                side="left", padx=(0, int(10 * font_scale)))
+                side="left", fill="x", expand=True)
 
-        # Page size selector - allows admin to control how many images to load
+        # SECTION 3: Settings & Actions
+        section3_label = tk.Label(
+            filter_content,
+            text="Settings & Actions",
+            font=("Segoe UI", get_font_size(10), "bold"),
+            bg=filter_panel_bg,
+            fg='#334155'
+        )
+        section3_label.pack(anchor="w", pady=(0, int(8 * font_scale)))
+
+        # Settings row
+        settings_row = tk.Frame(filter_content, bg=filter_panel_bg)
+        settings_row.pack(fill="x", pady=(0, int(10 * font_scale)))
+
+        # Load size
         tk.Label(
-            filter_row2,
-            text="│ Load:",
+            settings_row,
+            text="Load Records:",
             font=("Segoe UI", get_font_size(9)),
-            bg=COLORS['surface'],
-            fg=COLORS['text']
-        ).pack(side="left", padx=(int(5 * font_scale), int(3 * font_scale)))
-        
+            bg=filter_panel_bg,
+            fg='#475569',
+            width=14,
+            anchor="w"
+        ).pack(side="left", padx=(0, int(8 * font_scale)))
+
         page_size_var = tk.StringVar(value="50")
         page_size_options = ["25", "50", "100", "250", "500", "1000", "All"]
-        
+
         page_size_dropdown = ttk.Combobox(
-            filter_row2,
+            settings_row,
             textvariable=page_size_var,
             values=page_size_options,
             font=("Segoe UI", get_font_size(9)),
-            width=6,
+            width=10,
             state="readonly"
         )
-        page_size_dropdown.pack(side="left", padx=(0, int(5 * font_scale)))
-        
+        page_size_dropdown.pack(side="left", fill="x", expand=True, padx=(0, int(12 * font_scale)))
+
         def on_page_size_change(*args):
-            """Update page size when dropdown changes"""
             global pagination_state
             selected = page_size_var.get()
             if selected == "All":
-                pagination_state["page_size"] = 10000  # Large number to get all
+                pagination_state["page_size"] = 10000
             else:
                 pagination_state["page_size"] = int(selected)
-        
+
         page_size_var.trace_add("write", on_page_size_change)
-        
-        # Reload button - reloads data with the selected page size
-        def reload_with_new_size():
-            """Reload data with the currently selected page size"""
+
+        # Action buttons row
+        buttons_row = tk.Frame(filter_content, bg=filter_panel_bg)
+        buttons_row.pack(fill="x", pady=(0, 0))
+
+        button_style = {
+            'font': ("Segoe UI", get_font_size(9), "bold"),
+            'bd': 0,
+            'relief': "flat",
+            'cursor': "hand2",
+            'padx': int(12 * font_scale),
+            'pady': int(6 * font_scale)
+        }
+
+        # Apply Filters button
+        def apply_filters_now():
             if current_context.get("type") and current_context.get("value"):
                 if current_context["type"] == "corporation":
                     show_images(corporation=current_context["value"], force_reload=True)
                 elif current_context["type"] == "branch":
                     show_images(branch=current_context["value"], force_reload=True)
-        
-        reload_btn = tk.Button(
-            filter_row2,
-            text="🔄",
-            font=("Segoe UI", get_font_size(9)),
+
+        apply_btn = tk.Button(
+            buttons_row,
+            text="Apply Filters",
             bg=COLORS['primary'],
             fg="white",
-            bd=0,
-            relief="flat",
-            cursor="hand2",
-            padx=int(6 * font_scale),
-            pady=int(3 * font_scale),
-            command=reload_with_new_size
+            command=apply_filters_now,
+            **button_style
         )
-        reload_btn.pack(side="left", padx=(0, int(8 * font_scale)))
+        apply_btn.pack(side="left", padx=(0, int(8 * font_scale)))
+
+        # Reset Filters button
+        def reset_filters():
+            filename_search_var.set("")
+            trans_type_var.set("All")
+            start_date_var.set("")
+            end_date_var.set("")
+            page_size_var.set("50")
+            if current_context.get("type") and current_context.get("value"):
+                if current_context["type"] == "corporation":
+                    show_images(corporation=current_context["value"], force_reload=True)
+                elif current_context["type"] == "branch":
+                    show_images(branch=current_context["value"], force_reload=True)
+
+        reset_btn = tk.Button(
+            buttons_row,
+            text="Reset Filters",
+            bg='#94a3b8',
+            fg="white",
+            command=reset_filters,
+            **button_style
+        )
+        reset_btn.pack(side="left", padx=(0, int(8 * font_scale)))
 
         # Responsive pagination - adjust per screen size
         if screen_width >= 1920:
