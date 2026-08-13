@@ -1045,29 +1045,39 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             except:
                 pass
 
-            # Load data based on selection (functions now return tuple: data, last_doc, has_more)
+            # Load ALL data - keep fetching until no more records
+            current_loaded_data = []
+            last_doc = None
+            has_more = True
+            batch_num = 0
+
             if corporation:
-                data_result = load_corporation_data(corporation, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param)
-                if isinstance(data_result, tuple):
-                    current_loaded_data = data_result[0]
-                    pagination_state["last_doc"] = data_result[1]
-                    pagination_state["has_more"] = data_result[2]
-                else:
-                    current_loaded_data = data_result
-                    pagination_state["last_doc"] = None
-                    pagination_state["has_more"] = False
+                while has_more:
+                    batch_num += 1
+                    data_result = load_corporation_data(corporation, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param, last_doc=last_doc)
+                    if isinstance(data_result, tuple):
+                        batch_data, last_doc, has_more = data_result
+                    else:
+                        batch_data = data_result
+                        last_doc = None
+                        has_more = False
+                    current_loaded_data.extend(batch_data)
+                    print(f"[LOAD_ALL] Corporation {corporation}: Batch {batch_num} loaded {len(batch_data)} records (total: {len(current_loaded_data)})")
             elif branch:
-                data_result = load_branch_data(branch, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param)
-                if isinstance(data_result, tuple):
-                    current_loaded_data = data_result[0]
-                    pagination_state["last_doc"] = data_result[1]
-                    pagination_state["has_more"] = data_result[2]
-                else:
-                    current_loaded_data = data_result
-                    pagination_state["last_doc"] = None
-                    pagination_state["has_more"] = False
-            
+                while has_more:
+                    batch_num += 1
+                    data_result = load_branch_data(branch, page_size=pagination_state["page_size"], start_date=start_date_param, end_date=end_date_param, last_doc=last_doc)
+                    if isinstance(data_result, tuple):
+                        batch_data, last_doc, has_more = data_result
+                    else:
+                        batch_data = data_result
+                        last_doc = None
+                        has_more = False
+                    current_loaded_data.extend(batch_data)
+                    print(f"[LOAD_ALL] Branch {branch}: Batch {batch_num} loaded {len(batch_data)} records (total: {len(current_loaded_data)})")
+
             pagination_state["total_loaded"] = len(current_loaded_data)
+            pagination_state["has_more"] = False
 
             # Update current context
             current_context = {"type": context_key[0], "value": context_key[1]}
