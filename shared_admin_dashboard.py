@@ -1589,7 +1589,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 end_val = clean_date(end_date_var.get().strip())
 
             filename_query = filename_search_var.get().strip().lower()
-            if filename_query and filename_query != "type filename here...":
+            if filename_query and filename_query != "enter filename...":
                 img_filename = img.get("filename", "").strip().lower()
                 if filename_query not in img_filename:
                     return False
@@ -1733,7 +1733,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             page_images = filtered_images[start:end]
 
             # Responsive search results info
-            if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+            if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
                 search_info_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
                 search_info_frame.pack(fill="x", padx=int(20 * font_scale),
                                        pady=(int(5 * font_scale), int(8 * font_scale)),
@@ -1788,7 +1788,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 no_images_frame.pack(pady=int(30 * font_scale), padx=int(20 * font_scale), fill="x",
                                      ipady=int(30 * font_scale))
 
-                if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+                if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
                     tk.Label(
                         no_images_frame,
                         text="No files match your search",
@@ -2174,7 +2174,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 # Enhanced filename display with search highlighting
                 filename_text = file_data.get("filename", "")
                 search_query = filename_search_var.get().strip().lower()
-                if search_query and search_query != "type filename here..." and search_query in filename_text.lower():
+                if search_query and search_query != "enter filename..." and search_query in filename_text.lower():
                     filename_display = f"{filename_text}"
                     filename_color = COLORS['success']
                 else:
@@ -2532,7 +2532,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         def clear_filename_search():
             filename_search_var.set("")
             filename_search_entry.delete(0, tk.END)
-            filename_search_entry.insert(0, "Type filename here...")
+            filename_search_entry.insert(0, "Enter filename...")
             filename_search_entry.config(fg=COLORS['muted'])
 
 
