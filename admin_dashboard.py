@@ -1329,7 +1329,7 @@ def _old_open_admin_dashboard_group3(admin_data):
                 print(f"  img_type={img_type}, ttype={ttype}")
 
             filename_query = filename_search_var.get().strip().lower()
-            if filename_query and filename_query != "type filename here...":
+            if filename_query and filename_query != "enter filename...":
                 img_filename = img.get("filename", "").strip().lower()
                 if filename_query not in img_filename:
                     if debug: print(f"  REJECTED: filename filter")
@@ -1431,7 +1431,7 @@ def _old_open_admin_dashboard_group3(admin_data):
 
         def on_filename_search_change(*args):
             current_search = filename_search_var.get().strip()
-            if current_search and current_search.lower() != "type filename here...":
+            if current_search and current_search.lower() != "enter filename...":
                 apply_filters()
             elif not current_search:
                 apply_filters()
@@ -1494,7 +1494,7 @@ def _old_open_admin_dashboard_group3(admin_data):
         #     end = start + images_per_page
         #     page_images = sorted_images[start:end]
         #     # Responsive search results info
-        #     if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+        #     if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
         #         search_info_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
         #         search_info_frame.pack(fill="x", padx=int(20 * font_scale),
         #                                pady=(int(5 * font_scale), int(8 * font_scale)),
@@ -1551,7 +1551,7 @@ def _old_open_admin_dashboard_group3(admin_data):
         #         no_images_frame.pack(pady=int(30 * font_scale), padx=int(20 * font_scale), fill="x",
         #                              ipady=int(30 * font_scale))
 
-        #         if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+        #         if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
         #             tk.Label(
         #                 no_images_frame,
         #                 text="No files match your search",
@@ -1594,7 +1594,7 @@ def _old_open_admin_dashboard_group3(admin_data):
             page_images = filtered_images[start:end]
 
             # Responsive search results info
-            if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+            if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
                 search_info_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
                 search_info_frame.pack(fill="x", padx=int(20 * font_scale),
                                        pady=(int(5 * font_scale), int(8 * font_scale)),
@@ -1649,7 +1649,7 @@ def _old_open_admin_dashboard_group3(admin_data):
                 no_images_frame.pack(pady=int(30 * font_scale), padx=int(20 * font_scale), fill="x",
                                      ipady=int(30 * font_scale))
 
-                if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "type filename here...":
+                if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
                     tk.Label(
                         no_images_frame,
                         text="No files match your search",
@@ -2014,7 +2014,7 @@ def _old_open_admin_dashboard_group3(admin_data):
                 # Enhanced filename display with search highlighting
                 filename_text = file_data.get("filename", "")
                 search_query = filename_search_var.get().strip().lower()
-                if search_query and search_query != "type filename here..." and search_query in filename_text.lower():
+                if search_query and search_query != "enter filename..." and search_query in filename_text.lower():
                     filename_display = f"{filename_text}"
                     filename_color = COLORS['success']
                 else:
