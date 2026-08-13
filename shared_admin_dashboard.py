@@ -993,7 +993,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         except (NameError, AttributeError):
             current_loaded_data = []
             current_context = {"type": None, "value": None}
-            pagination_state = {"last_doc": None, "has_more": False, "page_size": 50, "total_loaded": 0}
+            pagination_state = {"last_doc": None, "has_more": False, "page_size": 10000, "total_loaded": 0}
 
         # Determine what data we need
         if corporation:
