@@ -9519,3 +9519,38 @@
 2026-08-18 09:37:55,036 - INFO - LAUNCHING MAIN APPLICATION
 2026-08-18 09:37:55,036 - INFO - ========================================
 2026-08-18 09:37:55,547 - INFO - Calling login_gui.main()
+2026-08-18 09:41:23,760 - INFO - Configuration loaded from updater.ini
+2026-08-18 09:41:23,761 - INFO - Version from config: 1.1.6
+2026-08-18 09:41:23,761 - INFO - Single instance lock acquired
+2026-08-18 09:41:23,762 - INFO - ==================================================
+2026-08-18 09:41:23,762 - INFO - VERSION STATUS DEBUG
+2026-08-18 09:41:23,762 - INFO - ==================================================
+2026-08-18 09:41:23,762 - INFO - version.txt contains: '1.1.6'
+2026-08-18 09:41:23,762 - INFO - CONFIG current_version: '1.1.6'
+2026-08-18 09:41:23,763 - INFO - updater.ini contains version: '1.1.6'
+2026-08-18 09:41:23,763 - INFO - No pending updates
+2026-08-18 09:41:23,763 - INFO - ==================================================
+2026-08-18 09:41:23,763 - INFO - Initializing application files...
+2026-08-18 09:41:23,763 - INFO - Application files initialized successfully
+2026-08-18 09:41:23,763 - INFO - ============================================================
+2026-08-18 09:41:23,763 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-18 09:41:23,763 - INFO - ============================================================
+2026-08-18 09:41:23,763 - INFO - Checking for updates using latest release...
+2026-08-18 09:41:23,763 - INFO - Fetching latest release information from GitHub...
+2026-08-18 09:41:23,764 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-18 09:41:23,764 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-18 09:41:24,376 - INFO - Request successful (Status: 200)
+2026-08-18 09:41:24,376 - INFO - Latest release: 1.1.6
+2026-08-18 09:41:24,376 - INFO - Release name: Update V 1.1.6
+2026-08-18 09:41:24,376 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-18 09:41:24,376 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-18 09:41:24,377 - INFO - Current version: 1.1.6
+2026-08-18 09:41:24,377 - INFO - Latest version: 1.1.6
+2026-08-18 09:41:24,378 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-18 09:41:24,378 - INFO - Semantic version comparison: Versions are equal
+2026-08-18 09:41:24,378 - INFO - App is up to date
+2026-08-18 09:41:24,378 - INFO - No updates needed
+2026-08-18 09:41:24,379 - INFO - ========================================
+2026-08-18 09:41:24,379 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-18 09:41:24,379 - INFO - ========================================
+2026-08-18 09:41:25,101 - INFO - Calling login_gui.main()

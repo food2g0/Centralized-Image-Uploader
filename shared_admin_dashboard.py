@@ -476,7 +476,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     current_context = {"type": None, "value": None}
     image_refs = []
     branches = set()
-    
+    current_page = [0]
+
     # Pagination state for "Load More" functionality
     pagination_state = {
         "last_doc": None,
@@ -1520,7 +1521,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         else:
             images_per_page = 8
 
-        current_page = [0]
         filtered_images = []
         selected_images = set()
 
