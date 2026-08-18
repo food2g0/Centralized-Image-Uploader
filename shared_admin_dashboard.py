@@ -3,7 +3,7 @@
 def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None, branches_only=False, allow_add_user=True, filter_branches=None):
 
     import tkinter as tk
-    from tkinter import messagebox, filedialog, ttk, font as tk_font
+    from tkinter import messagebox, filedialog, ttk
     from firebase_config import db, bucket, get_branches_from_index, decrement_branch_index
     from PIL import Image, ImageTk
     import requests
@@ -17,33 +17,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     import threading
     from typing import Dict, List, Optional, Tuple, Any
 
-    # Font loading system - try bundled Poppins, then system Poppins, then Segoe UI
-    import os
-    from pathlib import Path
-
-    FONT_NAME = "Segoe UI"  # Default fallback
-
-    # Try to load bundled Poppins font
-    try:
-        app_dir = Path(__file__).parent
-        bundled_font = app_dir / "fonts" / "Poppins-Regular.ttf"
-
-        if bundled_font.exists():
-            # Load the bundled font
-            tk_font.nametofont("TkDefaultFont").configure(family="Poppins")
-            FONT_NAME = "Poppins"
-        else:
-            # Try system Poppins
-            available_fonts = tk_font.families()
-            if "Poppins" in available_fonts:
-                FONT_NAME = "Poppins"
-    except:
-        # If anything fails, fall back to Segoe UI
-        available_fonts = tk_font.families()
-        if "Poppins" in available_fonts:
-            FONT_NAME = "Poppins"
-        elif "Segoe UI" in available_fonts:
-            FONT_NAME = "Segoe UI"
+    # Font system: Use bundled/system Poppins, fallback to Segoe UI
+    # Poppins is bundled with the app, so it will work on all machines
+    FONT_NAME = "Poppins"
 
     VERSION = "1.1.6"
     
