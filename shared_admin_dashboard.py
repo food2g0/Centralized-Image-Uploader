@@ -17,9 +17,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     import threading
     from typing import Dict, List, Optional, Tuple, Any
 
-    # Font system: Use Segoe UI (Windows system font, optimized for UI)
-    # More compact than Poppins, better for data-heavy interfaces
-    FONT_NAME = "Segoe UI"
+    # Font system: Use Poppins (modern, professional)
+    # Font sizes adjusted for optimal spacing with image display
+    FONT_NAME = "Poppins"
 
     VERSION = "1.1.6"
     
@@ -460,7 +460,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
     # Responsive scaling factors
     scale_factor = min(screen_width / 1920, screen_height / 1080)
-    font_scale = max(0.8, min(1.2, scale_factor))
+    font_scale = max(0.8, min(1.2, scale_factor)) * 0.85  # Reduce font sizes by 15% for Poppins
 
     sidebar_width = max(280, min(380, int(screen_width * 0.22)))
 
