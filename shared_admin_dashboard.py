@@ -934,6 +934,27 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 refresh_data._refreshing = True
                 refresh_data._last_refresh = current_time
 
+                # Show loading indicator on main thread
+                def show_loading():
+                    for widget in scroll_frame.winfo_children():
+                        widget.destroy()
+                    image_refs.clear()
+
+                    loading_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
+                    loading_frame.pack(pady=50, padx=20, fill="x", ipady=30)
+
+                    loading_label = tk.Label(
+                        loading_frame,
+                        text="🔄 Refreshing data...",
+                        font=(FONT_NAME, get_font_size(16), "bold"),
+                        bg=COLORS['surface'],
+                        fg=COLORS['secondary']
+                    )
+                    loading_label.pack()
+                    admin.update_idletasks()
+
+                admin.after(0, show_loading)
+
                 # Fetch data in background thread (blocking operations here)
                 new_data = []
                 context_type = current_context.get("type")
