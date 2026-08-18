@@ -934,7 +934,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 refresh_data._refreshing = True
                 refresh_data._last_refresh = current_time
 
-                # Show loading indicator on main thread
+                # Show loading indicator with animation on main thread
+                loading_label_ref = [None]
+                spinner_chars = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
+                spinner_idx = [0]
+
                 def show_loading():
                     for widget in scroll_frame.winfo_children():
                         widget.destroy()
@@ -943,15 +947,22 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     loading_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
                     loading_frame.pack(pady=50, padx=20, fill="x", ipady=30)
 
-                    loading_label = tk.Label(
+                    loading_label_ref[0] = tk.Label(
                         loading_frame,
-                        text="🔄 Refreshing data...",
+                        text=f"{spinner_chars[0]} Refreshing data...",
                         font=(FONT_NAME, get_font_size(16), "bold"),
                         bg=COLORS['surface'],
                         fg=COLORS['secondary']
                     )
-                    loading_label.pack()
+                    loading_label_ref[0].pack()
                     admin.update_idletasks()
+                    animate_spinner()
+
+                def animate_spinner():
+                    if loading_label_ref[0] and refresh_data._refreshing:
+                        spinner_idx[0] = (spinner_idx[0] + 1) % len(spinner_chars)
+                        loading_label_ref[0].config(text=f"{spinner_chars[spinner_idx[0]]} Refreshing data...")
+                        admin.after(150, animate_spinner)
 
                 admin.after(0, show_loading)
 
