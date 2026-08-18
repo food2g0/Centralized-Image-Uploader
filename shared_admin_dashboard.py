@@ -560,7 +560,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         title_row,
         text="📊",
-        font=("Segoe UI", get_font_size(24)),
+        font=("Poppins", get_font_size(24)),
         bg=COLORS['surface'],
         fg=COLORS['primary']
     ).pack(side="left", padx=(0, int(10 * font_scale)))
@@ -568,7 +568,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         title_row,
         text="Record Management System",
-        font=("Segoe UI", get_font_size(22), "bold"),
+        font=("Poppins", get_font_size(22), "bold"),
         bg=COLORS['surface'],
         fg=COLORS['text']
     ).pack(side="left")
@@ -578,7 +578,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         title_frame,
         text=subtitle_text,
-        font=("Segoe UI", get_font_size(12), "bold"),
+        font=("Poppins", get_font_size(12), "bold"),
         bg=COLORS['surface'],
         fg=COLORS['accent']
     ).pack(anchor="w", pady=(int(4 * font_scale), 0))
@@ -902,7 +902,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         btn = tk.Button(
             parent,
             text=f"{icon} {text}" if icon else text,
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=bg_color,
             fg="white",
             bd=0,
@@ -1012,7 +1012,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             loading_label = tk.Label(
                 loading_frame,
                 text=f"🔄 Loading {context_key[0]}: {context_key[1]}...",
-                font=("Segoe UI", get_font_size(16), "bold"),
+                font=("Poppins", get_font_size(16), "bold"),
                 bg=COLORS['surface'],
                 fg=COLORS['secondary']
             )
@@ -1098,7 +1098,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Label(
             filter_header,
             text="   FILTERS",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg='#0f172a',
             fg="white",
             pady=int(8 * font_scale)
@@ -1128,7 +1128,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         section1_label = tk.Label(
             filter_content,
             text="Search & Filter",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=filter_panel_bg,
             fg='#334155'
         )
@@ -1142,7 +1142,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         trans_type_label = tk.Label(
             filter_row1,
             text="Type:",
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg=filter_panel_bg,
             fg='#475569',
             width=8,
@@ -1152,7 +1152,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         trans_type_menu = tk.OptionMenu(filter_row1, trans_type_var, *transaction_types)
         trans_type_menu.config(
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg='white',
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
@@ -1163,7 +1163,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             width=20
         )
         trans_type_menu["menu"].config(
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
@@ -1174,7 +1174,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         search_label = tk.Label(
             filter_row1,
             text="Search:",
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg=filter_panel_bg,
             fg='#475569',
             width=8,
@@ -1185,7 +1185,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         filename_search_entry = tk.Entry(
             filter_row1,
             textvariable=filename_search_var,
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg='white',
             fg=COLORS['text'],
             bd=1,
@@ -1214,7 +1214,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         section2_label = tk.Label(
             filter_content,
             text="Date Range",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=filter_panel_bg,
             fg='#334155'
         )
@@ -1232,7 +1232,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Label(
             filter_row2,
             text="From:",
-            font=("Segoe UI", get_font_size(9)),
+            font=("Poppins", get_font_size(9)),
             bg=filter_panel_bg,
             fg='#475569',
             width=8,
@@ -1245,7 +1245,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             start_date_picker = DateEntry(
                 filter_row2,
                 textvariable=start_date_var,
-                font=("Segoe UI", get_font_size(9)),
+                font=("Poppins", get_font_size(9)),
                 width=date_width,
                 date_pattern='yyyy-mm-dd',
                 background=COLORS['secondary'],
@@ -1258,7 +1258,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             tk.Label(
                 filter_row2,
                 text="To:",
-                font=("Segoe UI", get_font_size(9)),
+                font=("Poppins", get_font_size(9)),
                 bg=filter_panel_bg,
                 fg='#475569',
                 width=8,
@@ -1268,7 +1268,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             end_date_picker = DateEntry(
                 filter_row2,
                 textvariable=end_date_var,
-                font=("Segoe UI", get_font_size(9)),
+                font=("Poppins", get_font_size(9)),
                 width=date_width,
                 date_pattern='yyyy-mm-dd',
                 background=COLORS['secondary'],
@@ -1279,7 +1279,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             end_date_picker.pack(side="left", padx=(0, 0))
         else:
             date_entry_style = {
-                'font': ("Segoe UI", get_font_size(9)),
+                'font': ("Poppins", get_font_size(9)),
                 'bg': 'white',
                 'fg': COLORS['text'],
                 'bd': 1,
@@ -1288,7 +1288,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             }
             tk.Entry(filter_row2, textvariable=start_date_var, width=date_width, **date_entry_style).pack(
                 side="left", padx=(0, int(12 * font_scale)))
-            tk.Label(filter_row2, text="To:", font=("Segoe UI", get_font_size(9)),
+            tk.Label(filter_row2, text="To:", font=("Poppins", get_font_size(9)),
                      bg=filter_panel_bg, fg='#475569', width=8, anchor="w").pack(side="left", padx=(0, int(8 * font_scale)))
             tk.Entry(filter_row2, textvariable=end_date_var, width=date_width, **date_entry_style).pack(
                 side="left", padx=(0, 0))
@@ -1297,7 +1297,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         section3_label = tk.Label(
             filter_content,
             text="Settings & Actions",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=filter_panel_bg,
             fg='#334155'
         )
@@ -1311,7 +1311,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         buttons_row.pack(fill="x", pady=(0, 0))
 
         button_style = {
-            'font': ("Segoe UI", get_font_size(9), "bold"),
+            'font': ("Poppins", get_font_size(9), "bold"),
             'bd': 0,
             'relief': "flat",
             'cursor': "hand2",
@@ -1374,7 +1374,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         button_padding_y = max(4, int(5 * font_scale))
 
         button_style = {
-            'font': ("Segoe UI", get_font_size(9), "bold"),
+            'font': ("Poppins", get_font_size(9), "bold"),
             'bd': 0,
             'relief': "flat",
             'cursor': "hand2",
@@ -1687,7 +1687,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 tk.Label(
                     search_info_frame,
                     text=f"Search results for '{search_query}': {results_count} files found",
-                    font=("Segoe UI", get_font_size(11), "bold"),
+                    font=("Poppins", get_font_size(11), "bold"),
                     bg=COLORS['surface'],
                     fg=COLORS['secondary']
                 ).pack(padx=int(10 * font_scale), pady=int(5 * font_scale))
@@ -1716,7 +1716,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 command=on_select_all,
                 bg=COLORS['surface'],
                 fg=COLORS['text'],
-                font=("Segoe UI", get_font_size(11), "bold"),
+                font=("Poppins", get_font_size(11), "bold"),
                 activebackground=COLORS['surface'],
                 activeforeground=COLORS['secondary'],
                 selectcolor=COLORS['secondary'],
@@ -1734,14 +1734,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         no_images_frame,
                         text="No files match your search",
-                        font=("Segoe UI", get_font_size(16), "bold"),
+                        font=("Poppins", get_font_size(16), "bold"),
                         fg=COLORS['muted'],
                         bg=COLORS['surface']
                     ).pack()
                     tk.Label(
                         no_images_frame,
                         text=f"No files found with filename containing: '{filename_search_var.get().strip()}'",
-                        font=("Segoe UI", get_font_size(12)),
+                        font=("Poppins", get_font_size(12)),
                         fg=COLORS['muted'],
                         bg=COLORS['surface']
                     ).pack(pady=(int(5 * font_scale), 0))
@@ -1749,14 +1749,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         no_images_frame,
                         text="No files found",
-                        font=("Segoe UI", get_font_size(16), "bold"),
+                        font=("Poppins", get_font_size(16), "bold"),
                         fg=COLORS['muted'],
                         bg=COLORS['surface']
                     ).pack()
                     tk.Label(
                         no_images_frame,
                         text="Try adjusting your filters or select a different branch",
-                        font=("Segoe UI", get_font_size(12)),
+                        font=("Poppins", get_font_size(12)),
                         fg=COLORS['muted'],
                         bg=COLORS['surface']
                     ).pack(pady=(int(5 * font_scale), 0))
@@ -1843,7 +1843,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                                             padx=int(20 * font_scale), ipady=int(8 * font_scale))
 
                             zoom_btn_style = {
-                                'font': ("Segoe UI", get_font_size(10), "bold"),
+                                'font': ("Poppins", get_font_size(10), "bold"),
                                 'bd': 0,
                                 'relief': "flat",
                                 'cursor': "hand2",
@@ -1872,10 +1872,10 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                             render_image()
                         else:
                             tk.Label(top, text="Failed to load image", bg=COLORS['background'], fg=COLORS['danger'],
-                                     font=("Segoe UI", get_font_size(12))).pack(pady=50)
+                                     font=("Poppins", get_font_size(12))).pack(pady=50)
                     except Exception as e:
                         tk.Label(top, text=f"Failed to load image: {e}", bg=COLORS['background'], fg=COLORS['danger'],
-                                 font=("Segoe UI", get_font_size(12))).pack(pady=50)
+                                 font=("Poppins", get_font_size(12))).pack(pady=50)
                 else:
                     # Handle non-image files (PDF, DOCX, etc.)
                     info_frame = tk.Frame(top, bg=COLORS['background'])
@@ -1887,7 +1887,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         info_frame,
                         text=icon,
-                        font=("Segoe UI", get_font_size(48)),
+                        font=("Poppins", get_font_size(48)),
                         bg=COLORS['background'],
                         fg=COLORS['secondary']
                     ).pack(pady=(0, int(20 * font_scale)))
@@ -1895,7 +1895,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         info_frame,
                         text=file_type,
-                        font=("Segoe UI", get_font_size(18), "bold"),
+                        font=("Poppins", get_font_size(18), "bold"),
                         bg=COLORS['background'],
                         fg=COLORS['text']
                     ).pack(pady=(0, int(10 * font_scale)))
@@ -1903,7 +1903,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         info_frame,
                         text=filename,
-                        font=("Segoe UI", get_font_size(14)),
+                        font=("Poppins", get_font_size(14)),
                         bg=COLORS['background'],
                         fg=COLORS['muted'],
                         wraplength=int(400 * font_scale)
@@ -1931,7 +1931,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Button(
                         info_frame,
                         text="Download File",
-                        font=("Segoe UI", get_font_size(12), "bold"),
+                        font=("Poppins", get_font_size(12), "bold"),
                         bg=COLORS['success'],
                         fg="white",
                         bd=0,
@@ -1949,7 +1949,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         details_frame,
                         text="File Details",
-                        font=("Segoe UI", get_font_size(14), "bold"),
+                        font=("Poppins", get_font_size(14), "bold"),
                         bg=COLORS['surface'],
                         fg=COLORS['text']
                     ).pack(pady=(0, int(10 * font_scale)))
@@ -1970,7 +1970,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         tk.Label(
                             detail_row,
                             text=f"{label}:",
-                            font=("Segoe UI", get_font_size(11), "bold"),
+                            font=("Poppins", get_font_size(11), "bold"),
                             bg=COLORS['surface'],
                             fg=COLORS['text'],
                             width=18,
@@ -1980,7 +1980,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         tk.Label(
                             detail_row,
                             text=str(value),
-                            font=("Segoe UI", get_font_size(11)),
+                            font=("Poppins", get_font_size(11)),
                             bg=COLORS['surface'],
                             fg=COLORS['muted'],
                             anchor="w",
@@ -2031,7 +2031,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 # Create a simple icon display
                 img_label.config(
                     text=f"{icon}\n{file_type}",
-                    font=("Segoe UI", get_font_size(12), "bold"),
+                    font=("Poppins", get_font_size(12), "bold"),
                     fg=COLORS['secondary'],
                     bg=COLORS['surface'],
                     justify="center",
@@ -2096,7 +2096,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     card_frame,
                     bg=COLORS['surface'],
                     text="Loading...",
-                    font=("Segoe UI", get_font_size(11)),
+                    font=("Poppins", get_font_size(11)),
                     fg=COLORS['muted'],
                     width=img_width,
                     height=img_height,
@@ -2141,7 +2141,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         row,
                         text=f"{label}:",
-                        font=("Segoe UI", get_font_size(10), "bold"),
+                        font=("Poppins", get_font_size(10), "bold"),
                         bg=COLORS['surface'],
                         fg=COLORS['text'],
                         width=label_width,
@@ -2153,7 +2153,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         row,
                         text=val,
-                        font=("Segoe UI", get_font_size(10),
+                        font=("Poppins", get_font_size(10),
                               "bold" if label == "File" and text_color == COLORS['success'] else "normal"),
                         bg=COLORS['surface'],
                         fg=text_color,
@@ -2174,7 +2174,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     command=lambda doc_id=file_data["doc_id"], var=select_var: on_select(doc_id, var),
                     bg=COLORS['surface'],
                     fg=COLORS['text'],
-                    font=("Segoe UI", get_font_size(10), "bold"),
+                    font=("Poppins", get_font_size(10), "bold"),
                     activebackground=COLORS['surface'],
                     activeforeground=COLORS['secondary'],
                     selectcolor=COLORS['secondary'],
@@ -2190,7 +2190,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 view_btn = tk.Button(
                     actions_frame,
                     text="View",
-                    font=("Segoe UI", get_font_size(9), "bold"),
+                    font=("Poppins", get_font_size(9), "bold"),
                     bg=COLORS['accent'],
                     fg="white",
                     bd=0,
@@ -2219,7 +2219,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         rename_window,
                         text="Enter new filename:",
-                        font=("Segoe UI", 10, "bold")
+                        font=("Poppins", 10, "bold")
                     ).pack(pady=10)
 
                     # Show filename without extension for easier editing
@@ -2233,7 +2233,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     tk.Label(
                         rename_window,
                         text=f"Extension will be preserved: {original_ext}",
-                        font=("Segoe UI", 9),
+                        font=("Poppins", 9),
                         fg="#666"
                     ).pack(pady=5)
 
@@ -2270,7 +2270,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 rename_btn = tk.Button(
                     actions_frame,
                     text="✏️",
-                    font=("Segoe UI", get_font_size(9), "bold"),
+                    font=("Poppins", get_font_size(9), "bold"),
                     bg='#f59e0b',
                     fg="white",
                     bd=0,
@@ -2290,7 +2290,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             nav_frame.pack(fill="x", padx=(0, 2), pady=(0, 2), ipady=int(12 * font_scale))
 
             nav_btn_style = {
-                'font': ("Segoe UI", get_font_size(10), "bold"),
+                'font': ("Poppins", get_font_size(10), "bold"),
                 'bd': 0,
                 'relief': "flat",
                 'cursor': "hand2",
@@ -2322,7 +2322,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 text=f"Page ",
                 bg=COLORS['surface'],
                 fg=COLORS['muted'],
-                font=("Segoe UI", get_font_size(10))
+                font=("Poppins", get_font_size(10))
             ).pack(side="left")
             
             tk.Label(
@@ -2330,7 +2330,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 text=f"{current_page[0] + 1}",
                 bg=COLORS['surface'],
                 fg=COLORS['primary'],
-                font=("Segoe UI", get_font_size(12), "bold")
+                font=("Poppins", get_font_size(12), "bold")
             ).pack(side="left")
             
             tk.Label(
@@ -2338,7 +2338,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 text=f" of {total_pages}",
                 bg=COLORS['surface'],
                 fg=COLORS['muted'],
-                font=("Segoe UI", get_font_size(10))
+                font=("Poppins", get_font_size(10))
             ).pack(side="left")
 
             # Next button with modern style
@@ -2362,7 +2362,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     text=f"📥 Load More ({pagination_state['total_loaded']} loaded)",
                     bg=COLORS['success'],
                     fg="white",
-                    font=("Segoe UI", get_font_size(10), "bold"),
+                    font=("Poppins", get_font_size(10), "bold"),
                     bd=0,
                     relief="flat",
                     cursor="hand2",
@@ -2379,7 +2379,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                      (f" (more available)" if pagination_state["has_more"] else " (all loaded)"),
                 bg=COLORS['surface'],
                 fg=COLORS['muted'],
-                font=("Segoe UI", get_font_size(9))
+                font=("Poppins", get_font_size(9))
             ).pack(side="right", padx=int(15 * font_scale))
 
         def go_page(direction):
@@ -2411,7 +2411,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             tk.Label(
                 loading_popup,
                 text="🔄 Loading more images...",
-                font=("Segoe UI", 12, "bold"),
+                font=("Poppins", 12, "bold"),
                 bg=COLORS['surface'],
                 fg=COLORS['secondary']
             ).pack(expand=True)
@@ -2520,7 +2520,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         brand_frame,
         text="📁",
-        font=("Segoe UI", get_font_size(20)),
+        font=("Poppins", get_font_size(20)),
         bg='#1e293b',
         fg=COLORS['accent']
     ).pack()
@@ -2528,7 +2528,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         sidebar_header,
         text="RMS Admin",
-        font=("Segoe UI", get_font_size(16), "bold"),
+        font=("Poppins", get_font_size(16), "bold"),
         bg='#1e293b',
         fg="white"
     ).pack(pady=(0, int(2 * font_scale)))
@@ -2536,7 +2536,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         sidebar_header,
         text=group_name,
-        font=("Segoe UI", get_font_size(13), "bold"),
+        font=("Poppins", get_font_size(13), "bold"),
         bg='#1e293b',
         fg=COLORS['accent']
     ).pack(pady=(int(2 * font_scale), 0))
@@ -2612,7 +2612,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Label(
             header_frame,
             text="Choose a Corporation",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg=COLORS['secondary'],
             fg="white"
         ).pack(pady=int(15 * font_scale))
@@ -2625,7 +2625,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         corp_dropdown = tk.OptionMenu(content_frame, corp_var, *corp_list)
         dropdown_width = max(20, int(25 * font_scale))
         corp_dropdown.config(
-            font=("Segoe UI", get_font_size(11)),
+            font=("Poppins", get_font_size(11)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
@@ -2635,7 +2635,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             width=dropdown_width
         )
         corp_dropdown["menu"].config(
-            font=("Segoe UI", get_font_size(11)),
+            font=("Poppins", get_font_size(11)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
@@ -2655,7 +2655,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Button(
             content_frame,
             text="Show Files",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=COLORS['success'],
             fg="white",
             bd=0,
@@ -2677,7 +2677,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         search_section,
         text="Search Branch:",
-        font=("Segoe UI", get_font_size(11), "bold"),
+        font=("Poppins", get_font_size(11), "bold"),
         bg=COLORS['sidebar'],
         fg="white"
     ).pack(pady=(0, int(3 * font_scale)))
@@ -2686,7 +2686,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     search_entry = tk.Entry(
         search_section,
         textvariable=search_var,
-        font=("Segoe UI", get_font_size(11)),
+        font=("Poppins", get_font_size(11)),
         bg=COLORS['surface'],
         fg=COLORS['text'],
         bd=1,
@@ -2704,7 +2704,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Label(
             corp_section,
             text="Corporation:",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=COLORS['sidebar'],
             fg="white"
         ).pack(pady=(0, int(3 * font_scale)))
@@ -2719,7 +2719,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         corp_dropdown = tk.OptionMenu(corp_section, selected_corp_var, *corp_list, command=lambda _: on_corp_selected())
         dropdown_width = max(16, int(20 * font_scale))
         corp_dropdown.config(
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
@@ -2729,7 +2729,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             width=dropdown_width
         )
         corp_dropdown["menu"].config(
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
@@ -2743,7 +2743,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         # Responsive action buttons
         button_width = max(18, int(22 * font_scale))
         action_btn_style = {
-            'font': ("Segoe UI", get_font_size(11), "bold"),
+            'font': ("Poppins", get_font_size(11), "bold"),
             'bd': 0,
             'relief': "flat",
             'cursor': "hand2",
@@ -2806,7 +2806,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         tk.Label(
             header_frame,
             text="Head Office Options",
-            font=("Segoe UI", get_font_size(16), "bold"),
+            font=("Poppins", get_font_size(16), "bold"),
             bg=COLORS['sidebar'],
             fg="white"
         ).pack(expand=True)
@@ -2821,7 +2821,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         view_btn = tk.Button(
             content_frame,
             text="View Documents",
-            font=("Segoe UI", get_font_size(12), "bold"),
+            font=("Poppins", get_font_size(12), "bold"),
             bg=COLORS['secondary'],
             fg="white",
             bd=0,
@@ -2847,7 +2847,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         close_btn = tk.Button(
             content_frame,
             text="Close",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -2878,7 +2878,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         btn = tk.Button(
             parent,
             text=f"{icon}  {text}",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=bg_color,
             fg="white",
             bd=0,
@@ -2921,7 +2921,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         footer_section,
         text="© 2026 RMS",
-        font=("Segoe UI", get_font_size(9)),
+        font=("Poppins", get_font_size(9)),
         fg="#64748b",
         bg=COLORS['sidebar']
     ).pack()
@@ -2929,7 +2929,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     tk.Label(
         footer_section,
         text="by IT Department",
-        font=("Segoe UI", get_font_size(9)),
+        font=("Poppins", get_font_size(9)),
         fg=COLORS['accent'],
         bg=COLORS['sidebar']
     ).pack()
@@ -2963,7 +2963,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         # Modern branch button style with rounded corners feel
         branch_btn_style = {
-            'font': ("Segoe UI", get_font_size(10)),
+            'font': ("Poppins", get_font_size(10)),
             'bg': '#334155',
             'fg': "#e2e8f0",
             'bd': 0,
