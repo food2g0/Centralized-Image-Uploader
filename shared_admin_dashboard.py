@@ -481,6 +481,26 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         "total_loaded": 0
     }
 
+    # Transaction type color scheme (for better visual organization)
+    TRANSACTION_COLORS = {
+        'KYC Individual Records': '#3b82f6',      # Blue
+        'KYC Corporate Records': '#1d4ed8',       # Dark Blue
+        'Jewelry Renew': '#f59e0b',                # Amber/Gold
+        'Jewelry New': '#fbbf24',                  # Light Gold
+        'Jewelry Redeem': '#d97706',               # Dark Gold
+        'Palawan Payout': '#10b981',               # Green
+        'Palawan Sendout': '#34d399',              # Light Green
+        'Money Changer Buy': '#8b5cf6',            # Purple
+        'Money Changer Sell': '#a78bfa',           # Light Purple
+    }
+
+    # Stats tracking
+    stats_data = {
+        'total_records': 0,
+        'filtered_records': 0,
+        'selected_records': 0
+    }
+
 
     style = ttk.Style()
     style.theme_use('clam')
@@ -595,9 +615,34 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     viewer_frame.pack(side="left", fill=tk.BOTH, expand=True, padx=(0, int(10 * font_scale)))
     viewer_frame.pack_propagate(False)
 
+    # Dashboard stats cards (display overview)
+    stats_frame = tk.Frame(viewer_frame, bg=COLORS['surface'])
+    stats_frame.pack(side="top", fill="x", padx=int(15 * font_scale), pady=(int(15 * font_scale), int(8 * font_scale)))
+
+    stats_labels = {}
+
+    def create_stat_card(parent, label_text, initial_value="0"):
+        """Create a stat card widget"""
+        card = tk.Frame(parent, bg='#e0e7ff', relief="solid", bd=1)
+        card.pack(side="left", padx=int(5 * font_scale), fill="both", expand=True)
+
+        label = tk.Label(card, text=label_text, font=("Poppins", get_font_size(9)),
+                        bg='#e0e7ff', fg='#4f46e5')
+        label.pack(pady=(int(5 * font_scale), 0))
+
+        value = tk.Label(card, text=initial_value, font=("Poppins", get_font_size(14), "bold"),
+                        bg='#e0e7ff', fg='#4f46e5')
+        value.pack(pady=(0, int(5 * font_scale)))
+
+        return value
+
+    stats_labels['total'] = create_stat_card(stats_frame, "Total Records", "0")
+    stats_labels['filtered'] = create_stat_card(stats_frame, "Filtered", "0")
+    stats_labels['selected'] = create_stat_card(stats_frame, "Selected", "0")
+
     # Create sticky filter panel (outside scrollable area)
     sticky_filter_frame = tk.Frame(viewer_frame, bg='#f1f5f9', relief="solid", bd=1)
-    sticky_filter_frame.pack(side="top", fill="x", padx=int(15 * font_scale), pady=(int(15 * font_scale), int(12 * font_scale)))
+    sticky_filter_frame.pack(side="top", fill="x", padx=int(15 * font_scale), pady=(int(8 * font_scale), int(12 * font_scale)))
 
     canvas = tk.Canvas(viewer_frame, bg=COLORS['surface'], highlightthickness=0, bd=0)
 
@@ -1066,6 +1111,10 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
             pagination_state["total_loaded"] = len(current_loaded_data)
             pagination_state["has_more"] = False
+
+            # Update stats display
+            stats_data['total_records'] = len(current_loaded_data)
+            stats_labels['total'].config(text=str(len(current_loaded_data)))
 
             # Update current context
             current_context = {"type": context_key[0], "value": context_key[1]}
@@ -3057,6 +3106,18 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         except Exception as e:
             messagebox.showerror("Error", f"Cleanup failed: {e}")
+
+    # Keyboard shortcuts
+    def on_key_press(event):
+        """Handle keyboard shortcuts"""
+        if event.state & 0x4:  # Ctrl key
+            if event.keysym == 'f':  # Ctrl+F - Focus search
+                pass  # Search focus would go here
+            elif event.keysym == 'r':  # Ctrl+Shift+R - Reset filters
+                pass  # Reset filters would go here
+
+    admin.bind("<Control-f>", on_key_press)
+    admin.bind("<Control-r>", on_key_press)
 
     # Bind cleanup to window close event
     def on_closing():
