@@ -3225,12 +3225,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         }
 
         for branch in show_list:
-            # Count records for this branch
-            branch_count = sum(1 for img in current_loaded_data if img.get("branch", "") == branch)
-
             btn = tk.Button(
                 branches_frame,
-                text=f"  📂  {branch} ({branch_count})",
+                text=f"  📂  {branch}",
                 command=create_branch_button_handler(branch),
                 **branch_btn_style
             )
