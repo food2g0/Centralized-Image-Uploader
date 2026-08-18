@@ -1464,6 +1464,23 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         filtered_images = []
         selected_images = set()
 
+        # Create floating toolbar for bulk actions (appears at bottom when items selected)
+        floating_toolbar = tk.Frame(admin, bg='#1e293b', relief="solid", bd=1)
+        floating_toolbar.pack(side="bottom", fill="x", padx=int(20 * font_scale), pady=int(15 * font_scale))
+        floating_toolbar.pack_forget()  # Hidden by default
+
+        toolbar_inner = tk.Frame(floating_toolbar, bg='#1e293b')
+        toolbar_inner.pack(fill="both", expand=True, padx=int(15 * font_scale), pady=int(10 * font_scale))
+
+        selection_label = tk.Label(
+            toolbar_inner,
+            text="0 items selected",
+            font=("Poppins", get_font_size(11), "bold"),
+            bg='#1e293b',
+            fg='#fbbf24'
+        )
+        selection_label.pack(side="left", padx=(0, int(20 * font_scale)))
+
         # Compact button styling
         button_padding_x = max(8, int(10 * font_scale))
         button_padding_y = max(4, int(5 * font_scale))
@@ -1491,16 +1508,58 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg="white",
             **button_style
         )
+
+        # Toolbar buttons (will be wired up after functions are defined)
+        export_toolbar_btn = tk.Button(
+            toolbar_inner,
+            text="📊 Export CSV",
+            bg=COLORS['secondary'],
+            fg="white",
+            **button_style
+        )
+        export_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
+
+        delete_toolbar_btn = tk.Button(
+            toolbar_inner,
+            text="🗑️ Delete",
+            bg=COLORS['danger'],
+            fg="white",
+            **button_style
+        )
+        delete_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
+
+        select_all_toolbar_btn = tk.Button(
+            toolbar_inner,
+            text="☑️ Select All",
+            bg=COLORS['primary'],
+            fg="white",
+            **button_style
+        )
+        select_all_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
+
+        clear_selection_btn = tk.Button(
+            toolbar_inner,
+            text="✕ Clear",
+            bg='#64748b',
+            fg="white",
+            **button_style
+        )
+        clear_selection_btn.pack(side="left", padx=int(5 * font_scale))
+
         download_selected_btn.pack_forget()
         delete_selected_btn.pack_forget()
 
         def update_selected_buttons():
+            count = len(selected_images)
             if selected_images:
                 download_selected_btn.pack(side="left", padx=5)
                 delete_selected_btn.pack(side="left", padx=5)
+                floating_toolbar.pack(side="bottom", fill="x", padx=int(20 * font_scale), pady=int(15 * font_scale))
+                selection_label.config(text=f"{count} item{'s' if count != 1 else ''} selected")
             else:
                 download_selected_btn.pack_forget()
                 delete_selected_btn.pack_forget()
+                floating_toolbar.pack_forget()
 
         def on_select(doc_id, var):
             if var.get():
@@ -1584,6 +1643,56 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         download_selected_btn.config(command=download_selected_images)
         delete_selected_btn.config(command=delete_selected_images)
+
+        # Wire up toolbar button commands (defined later in the flow)
+        delete_toolbar_btn.config(command=delete_selected_images)
+
+        def export_to_csv():
+            if not selected_images:
+                messagebox.showinfo("No Selection", "No items selected for export.")
+                return
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".csv",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+            )
+            if not file_path:
+                return
+
+            import csv
+            try:
+                with open(file_path, 'w', newline='', encoding='utf-8') as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["Filename", "Branch", "Date", "Transaction Type", "Uploaded By", "Upload Timestamp"])
+                    for img in filtered_images:
+                        if img["doc_id"] in selected_images:
+                            writer.writerow([
+                                img.get("filename", ""),
+                                img.get("branch", ""),
+                                img.get("date", ""),
+                                img.get("transaction_type", ""),
+                                img.get("uploaded_by", ""),
+                                img.get("timestamp", "")
+                            ])
+                messagebox.showinfo("Export Complete", f"Exported {len(selected_images)} records to {file_path}")
+            except Exception as e:
+                messagebox.showerror("Export Error", f"Failed to export: {str(e)}")
+
+        export_toolbar_btn.config(command=export_to_csv)
+
+        def clear_all_selections():
+            selected_images.clear()
+            update_selected_buttons()
+            display_images_page()
+
+        clear_selection_btn.config(command=clear_all_selections)
+
+        def select_all_filtered():
+            for img in filtered_images:
+                selected_images.add(img["doc_id"])
+            update_selected_buttons()
+            display_images_page()
+
+        select_all_toolbar_btn.config(command=select_all_filtered)
 
         def clean_date(date_str):
             return date_str.strip().replace("–", "-").replace("—", "-")
