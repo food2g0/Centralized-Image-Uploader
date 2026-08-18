@@ -1907,22 +1907,44 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     fg=COLORS['secondary']
                 ).pack(padx=int(10 * font_scale), pady=int(5 * font_scale))
 
-            # Responsive select all
-            select_all_var = tk.BooleanVar(
-                value=all(img["doc_id"] in selected_images for img in page_images) and len(page_images) > 0)
-
-            def on_select_all():
-                if select_all_var.get():
-                    for img in page_images:
-                        selected_images.add(img["doc_id"])
-                else:
-                    for img in page_images:
-                        selected_images.discard(img["doc_id"])
-                update_selected_buttons()
-                display_images_page()
-
-            # Removed: select_all_frame - functionality available in floating toolbar
+            # Removed: select_all_var and on_select_all - functionality available in floating toolbar
             # Users can now use "Select All" button in the floating toolbar instead
+
+            # Show selected items preview
+            if selected_images:
+                selected_preview_frame = tk.Frame(scroll_frame, bg='#4f46e5', relief="flat", bd=1)
+                selected_preview_frame.pack(padx=int(20 * font_scale), pady=(int(10 * font_scale), int(15 * font_scale)), fill="x")
+
+                preview_content = tk.Frame(selected_preview_frame, bg='#4f46e5')
+                preview_content.pack(fill="both", expand=True, padx=int(15 * font_scale), pady=int(12 * font_scale))
+
+                tk.Label(
+                    preview_content,
+                    text=f"📌 {len(selected_images)} Item{'s' if len(selected_images) != 1 else ''} Selected",
+                    font=(FONT_NAME, get_font_size(12), "bold"),
+                    bg='#4f46e5',
+                    fg='white'
+                ).pack(anchor="w", pady=(0, int(8 * font_scale)))
+
+                # Show selected file names
+                selected_files = [img.get("filename", "Unknown") for img in filtered_images if img["doc_id"] in selected_images]
+                for filename in selected_files[:5]:  # Show first 5
+                    tk.Label(
+                        preview_content,
+                        text=f"  ✓ {filename}",
+                        font=(FONT_NAME, get_font_size(9)),
+                        bg='#4f46e5',
+                        fg='#e0e7ff'
+                    ).pack(anchor="w")
+
+                if len(selected_files) > 5:
+                    tk.Label(
+                        preview_content,
+                        text=f"  ... and {len(selected_files) - 5} more",
+                        font=(FONT_NAME, get_font_size(9)),
+                        bg='#4f46e5',
+                        fg='#a5b4fc'
+                    ).pack(anchor="w")
 
             if not page_images:
                 no_images_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
@@ -2253,9 +2275,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             # Professional file cards with hover effects
             for file_data in page_images:
                 card_padding = max(18, int(22 * font_scale))
-                
-                # Card container with shadow effect
-                card_shadow = tk.Frame(scroll_frame, bg='#cbd5e1', relief="flat")
+
+                # Card container with selection indicator
+                is_selected = file_data["doc_id"] in selected_images
+                shadow_bg = '#4f46e5' if is_selected else '#cbd5e1'  # Blue if selected
+                card_shadow = tk.Frame(scroll_frame, bg=shadow_bg, relief="flat")
                 card_shadow.pack(padx=int(22 * font_scale), pady=(int(6 * font_scale), int(10 * font_scale)), fill="x")
                 
                 card_frame = tk.Frame(
