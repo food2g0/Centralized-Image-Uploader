@@ -1,4 +1,4 @@
-"""
+﻿"""
 One-time Migration Script: Seed Transaction_Types Collection
 =============================================================
 This script creates the initial Transaction_Types collection in Firebase

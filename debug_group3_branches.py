@@ -1,4 +1,4 @@
-"""
+﻿"""
 Debug what branches are loaded for Group 3
 """
 

@@ -1,4 +1,4 @@
-
+﻿
 
 def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None, branches_only=False, allow_add_user=True, filter_branches=None):
 

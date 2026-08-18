@@ -1,4 +1,4 @@
-"""
+﻿"""
 Admin Dashboard Group 2
 ========================
 This file uses the shared_admin_dashboard module.

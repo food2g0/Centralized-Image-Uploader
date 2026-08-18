@@ -1,4 +1,4 @@
-"""
+﻿"""
 Script to extract all branches from Group 1's corporations in the database
 Run this to get the list of branches that Group 1 actually has access to
 """

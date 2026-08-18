@@ -1,4 +1,4 @@
-"""
+﻿"""
 Test the fallback branch loading method
 """
 

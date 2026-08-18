@@ -1,4 +1,4 @@
-# auth.py
+﻿# auth.py
 
 from firebase_config import db
 

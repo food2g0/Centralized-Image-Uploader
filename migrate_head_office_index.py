@@ -1,4 +1,4 @@
-"""
+﻿"""
 One-time Migration Script: Create Head_Office_Index Collection
 ===============================================================
 This script reads all existing head_office_uploads and creates a lightweight

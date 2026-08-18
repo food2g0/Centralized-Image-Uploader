@@ -1,4 +1,4 @@
-"""
+﻿"""
 Super Admin Dashboard
 =====================
 Manage transaction types, system settings, and admin functions.
@@ -60,7 +60,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         header_left,
         text="🔐 Super Admin Dashboard",
-        font=("Segoe UI", get_font_size(20), "bold"),
+        font=("Poppins", get_font_size(20), "bold"),
         bg='#7c3aed',
         fg="white"
     ).pack(anchor="w")
@@ -68,7 +68,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         header_left,
         text="System Configuration & Management",
-        font=("Segoe UI", get_font_size(11)),
+        font=("Poppins", get_font_size(11)),
         bg='#7c3aed',
         fg="#e9d5ff"
     ).pack(anchor="w", pady=(2, 0))
@@ -79,7 +79,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         header_right,
         text=f"👤 {username}",
-        font=("Segoe UI", get_font_size(12), "bold"),
+        font=("Poppins", get_font_size(12), "bold"),
         bg='#7c3aed',
         fg="white"
     ).pack(anchor="e")
@@ -87,7 +87,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         header_right,
         text="Super Administrator",
-        font=("Segoe UI", get_font_size(10)),
+        font=("Poppins", get_font_size(10)),
         bg='#7c3aed',
         fg="#e9d5ff"
     ).pack(anchor="e")
@@ -104,7 +104,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         sidebar,
         text="📋 Menu",
-        font=("Segoe UI", get_font_size(14), "bold"),
+        font=("Poppins", get_font_size(14), "bold"),
         bg=COLORS['surface'],
         fg=COLORS['text']
     ).pack(pady=(20, 15), padx=15, anchor="w")
@@ -159,7 +159,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             header_frame,
             text="📑 Transaction Types Management",
-            font=("Segoe UI", get_font_size(16), "bold"),
+            font=("Poppins", get_font_size(16), "bold"),
             bg="#f1f5f9",
             fg=COLORS['text']
         ).pack(side="left", padx=20, pady=15)
@@ -168,7 +168,7 @@ def open_super_admin_dashboard(admin_data):
         add_btn = tk.Button(
             header_frame,
             text="➕ Add New Type",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg='#7c3aed',
             fg="white",
             bd=0,
@@ -183,7 +183,7 @@ def open_super_admin_dashboard(admin_data):
         refresh_btn = tk.Button(
             header_frame,
             text="🔄 Refresh",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=COLORS['secondary'],
             fg="white",
             bd=0,
@@ -202,7 +202,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             info_frame,
             text="💡 Transaction types are automatically synced to all branches without app updates.",
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['muted']
         ).pack(side="left")
@@ -211,7 +211,7 @@ def open_super_admin_dashboard(admin_data):
         count_label = tk.Label(
             info_frame,
             text="Loading...",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         )
@@ -229,14 +229,14 @@ def open_super_admin_dashboard(admin_data):
             fieldbackground="white",
             background="white",
             foreground=COLORS['text'],
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             rowheight=35
         )
         style.configure(
             "Trans.Treeview.Heading",
             background="#e5e7eb",
             foreground=COLORS['text'],
-            font=("Segoe UI", get_font_size(10), "bold")
+            font=("Poppins", get_font_size(10), "bold")
         )
         style.map("Trans.Treeview", background=[("selected", COLORS['secondary'])])
         
@@ -370,7 +370,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             header,
             text="➕ Add New Transaction Type",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg='#7c3aed',
             fg="white"
         ).pack(pady=12, padx=20, anchor="w")
@@ -383,14 +383,14 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             form,
             text="Transaction Type Name:",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(anchor="w", pady=(10, 5))
         
         name_entry = tk.Entry(
             form,
-            font=("Segoe UI", get_font_size(11)),
+            font=("Poppins", get_font_size(11)),
             relief="solid",
             bd=1,
             bg="white"
@@ -404,7 +404,7 @@ def open_super_admin_dashboard(admin_data):
             form,
             text="Require Lotes field when uploading",
             variable=lotes_var,
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['surface'],
@@ -433,7 +433,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Button(
             btn_frame,
             text="Cancel",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -447,7 +447,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Button(
             btn_frame,
             text="✅ Save",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg='#7c3aed',
             fg="white",
             bd=0,
@@ -481,7 +481,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             header,
             text="✏️ Edit Transaction Type",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg='#7c3aed',
             fg="white"
         ).pack(pady=12, padx=20, anchor="w")
@@ -494,14 +494,14 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             form,
             text="Transaction Type Name:",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(anchor="w", pady=(10, 5))
         
         name_entry = tk.Entry(
             form,
-            font=("Segoe UI", get_font_size(11)),
+            font=("Poppins", get_font_size(11)),
             relief="solid",
             bd=1,
             bg="white"
@@ -517,7 +517,7 @@ def open_super_admin_dashboard(admin_data):
             form,
             text="Require Lotes field when uploading",
             variable=lotes_var,
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['surface'],
@@ -531,7 +531,7 @@ def open_super_admin_dashboard(admin_data):
             form,
             text="Active (appears in branch dropdowns)",
             variable=active_var,
-            font=("Segoe UI", get_font_size(10)),
+            font=("Poppins", get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['surface'],
@@ -566,7 +566,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Button(
             btn_frame,
             text="Cancel",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -580,7 +580,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Button(
             btn_frame,
             text="✅ Save Changes",
-            font=("Segoe UI", get_font_size(10), "bold"),
+            font=("Poppins", get_font_size(10), "bold"),
             bg='#7c3aed',
             fg="white",
             bd=0,
@@ -611,7 +611,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(
             page_header,
             text="🏢 Head Office Transaction Types",
-            font=("Segoe UI", get_font_size(16), "bold"),
+            font=("Poppins", get_font_size(16), "bold"),
             bg="#f1f5f9",
             fg=COLORS['text']
         ).pack(side="left", padx=20, pady=15)
@@ -621,14 +621,14 @@ def open_super_admin_dashboard(admin_data):
         dept_row.pack(fill="x", padx=20, pady=(10, 0))
 
         tk.Label(dept_row, text="Department:",
-                 font=("Segoe UI", get_font_size(11), "bold"),
+                 font=("Poppins", get_font_size(11), "bold"),
                  bg=COLORS['surface'], fg=COLORS['text']).pack(side="left", padx=(0, 10))
 
         dept_var = tk.StringVar()
         departments = list(DEPARTMENT_CONFIG.keys())
         dept_combo = ttk.Combobox(dept_row, textvariable=dept_var,
                                   values=departments, state="readonly",
-                                  font=("Segoe UI", get_font_size(10)), width=35)
+                                  font=("Poppins", get_font_size(10)), width=35)
         dept_combo.pack(side="left")
         if departments:
             dept_combo.current(0)
@@ -637,7 +637,7 @@ def open_super_admin_dashboard(admin_data):
         tk.Label(content_frame,
                  text="💡 Built-in types (from corporations.py) are shown in grey and cannot be deleted. "
                       "Custom types added here appear in green.",
-                 font=("Segoe UI", get_font_size(9)),
+                 font=("Poppins", get_font_size(9)),
                  bg=COLORS['surface'], fg=COLORS['muted'],
                  wraplength=700, justify="left").pack(anchor="w", padx=20, pady=(8, 0))
 
@@ -649,10 +649,10 @@ def open_super_admin_dashboard(admin_data):
         ho_style.configure("HO.Treeview",
                            fieldbackground="white", background="white",
                            foreground=COLORS['text'],
-                           font=("Segoe UI", get_font_size(10)), rowheight=32)
+                           font=("Poppins", get_font_size(10)), rowheight=32)
         ho_style.configure("HO.Treeview.Heading",
                            background="#e5e7eb", foreground=COLORS['text'],
-                           font=("Segoe UI", get_font_size(10), "bold"))
+                           font=("Poppins", get_font_size(10), "bold"))
         ho_style.map("HO.Treeview", background=[("selected", '#7c3aed')])
 
         ho_tree = ttk.Treeview(ho_table_frame,
@@ -673,7 +673,7 @@ def open_super_admin_dashboard(admin_data):
         ho_scrollbar.pack(side="right", fill="y")
 
         ho_count_label = tk.Label(content_frame, text="",
-                                  font=("Segoe UI", get_font_size(10)),
+                                  font=("Poppins", get_font_size(10)),
                                   bg=COLORS['surface'], fg=COLORS['muted'])
         ho_count_label.pack(anchor="w", padx=20)
 
@@ -742,17 +742,17 @@ def open_super_admin_dashboard(admin_data):
             hdr.pack(fill="x")
             hdr.pack_propagate(False)
             tk.Label(hdr, text=f"➕ Add to {dept.replace(' Department', '')}",
-                     font=("Segoe UI", get_font_size(13), "bold"),
+                     font=("Poppins", get_font_size(13), "bold"),
                      bg='#7c3aed', fg="white").pack(pady=12, padx=20, anchor="w")
 
             frm = tk.Frame(dialog, bg=COLORS['surface'])
             frm.pack(fill="both", expand=True, padx=20, pady=15)
 
             tk.Label(frm, text="Transaction Type Name:",
-                     font=("Segoe UI", get_font_size(11), "bold"),
+                     font=("Poppins", get_font_size(11), "bold"),
                      bg=COLORS['surface'], fg=COLORS['text']).pack(anchor="w", pady=(0, 5))
 
-            entry = tk.Entry(frm, font=("Segoe UI", get_font_size(11)),
+            entry = tk.Entry(frm, font=("Poppins", get_font_size(11)),
                              relief="solid", bd=1, bg="white")
             entry.pack(fill="x", ipady=8)
             entry.focus()
@@ -773,25 +773,25 @@ def open_super_admin_dashboard(admin_data):
                     messagebox.showerror("Error", msg, parent=dialog)
 
             tk.Button(btn_row, text="Cancel",
-                      font=("Segoe UI", get_font_size(10), "bold"),
+                      font=("Poppins", get_font_size(10), "bold"),
                       bg=COLORS['muted'], fg="white", bd=0, relief="flat",
                       cursor="hand2", padx=20, pady=8,
                       command=dialog.destroy).pack(side="left")
             tk.Button(btn_row, text="✅ Save",
-                      font=("Segoe UI", get_font_size(10), "bold"),
+                      font=("Poppins", get_font_size(10), "bold"),
                       bg='#7c3aed', fg="white", bd=0, relief="flat",
                       cursor="hand2", padx=25, pady=8,
                       command=do_save).pack(side="right")
             dialog.bind("<Return>", lambda e: do_save())
 
         tk.Button(toolbar, text="➕ Add Transaction Type",
-                  font=("Segoe UI", get_font_size(10), "bold"),
+                  font=("Poppins", get_font_size(10), "bold"),
                   bg='#7c3aed', fg="white", bd=0, relief="flat",
                   cursor="hand2", padx=15, pady=8,
                   command=show_add_ho_dialog).pack(side="left")
 
         tk.Button(toolbar, text="🔄 Refresh",
-                  font=("Segoe UI", get_font_size(10), "bold"),
+                  font=("Poppins", get_font_size(10), "bold"),
                   bg=COLORS['secondary'], fg="white", bd=0, relief="flat",
                   cursor="hand2", padx=15, pady=8,
                   command=refresh_ho_table).pack(side="left", padx=(10, 0))
@@ -807,7 +807,7 @@ def open_super_admin_dashboard(admin_data):
         btn = tk.Button(
             parent,
             text=text,
-            font=("Segoe UI", get_font_size(11)),
+            font=("Poppins", get_font_size(11)),
             bg=bg,
             fg=fg,
             bd=0,
@@ -844,7 +844,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         sidebar,
         text="System Info",
-        font=("Segoe UI", get_font_size(10), "bold"),
+        font=("Poppins", get_font_size(10), "bold"),
         bg=COLORS['surface'],
         fg=COLORS['muted']
     ).pack(padx=15, anchor="w")
@@ -852,7 +852,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Label(
         sidebar,
         text="Version: 1.0.0",
-        font=("Segoe UI", get_font_size(9)),
+        font=("Poppins", get_font_size(9)),
         bg=COLORS['surface'],
         fg=COLORS['muted']
     ).pack(padx=15, pady=(5, 0), anchor="w")
@@ -871,7 +871,7 @@ def open_super_admin_dashboard(admin_data):
     tk.Button(
         logout_frame,
         text="🚪 Logout",
-        font=("Segoe UI", get_font_size(10), "bold"),
+        font=("Poppins", get_font_size(10), "bold"),
         bg=COLORS['danger'],
         fg="white",
         bd=0,

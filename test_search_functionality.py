@@ -1,4 +1,4 @@
-"""
+﻿"""
 Test that search functionality works for branches
 """
 

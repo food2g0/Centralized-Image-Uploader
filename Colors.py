@@ -1,4 +1,4 @@
-COLORS = {
+﻿COLORS = {
     # Modern Professional Color Palette
     'primary': '#3b82f6',        # Vibrant blue
     'primary_hover': '#2563eb',

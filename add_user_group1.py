@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
 from firebase_config import db
@@ -31,13 +31,13 @@ def open_add_user_popup_group1(parent):
 
     style = ttk.Style()
     style.theme_use('clam')
-    style.configure("TButton", font=("Segoe UI", 10), padding=6)
-    style.configure("TLabel", font=("Segoe UI", 10))
+    style.configure("TButton", font=("Poppins", 10), padding=6)
+    style.configure("TLabel", font=("Poppins", 10))
     style.configure("TEntry", padding=4)
     style.configure("TCombobox", padding=4)
 
     # Title label
-    title_label = ttk.Label(popup, text="Add New User", font=("Segoe UI", 14, "bold"))
+    title_label = ttk.Label(popup, text="Add New User", font=("Poppins", 14, "bold"))
     title_label.pack(pady=10)
 
     form_frame = ttk.Frame(popup, padding=10)

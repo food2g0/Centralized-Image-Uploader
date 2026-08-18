@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import os
 import time
@@ -212,7 +212,7 @@ def create_modern_button(parent, text, command, bg_color, hover_color=None, widt
         command=command,
         bg=bg_color,
         fg='white',
-        font=('Segoe UI', 10, 'bold'),
+        font=('Poppins', 10, 'bold'),
         relief='flat',
         cursor='hand2',
         padx=20,
@@ -257,7 +257,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     corp_label = tk.Label(
         corp_section,
         text="Corporation (Type to search)",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -273,7 +273,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     search_entry = tk.Entry(
         search_frame,
         textvariable=search_var,
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         relief='solid',
         bd=1
     )
@@ -283,7 +283,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     results_frame = tk.Frame(search_frame, bg=COLORS['white'])
     results_listbox = tk.Listbox(
         results_frame,
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         height=6,
         relief='solid',
         bd=1
@@ -296,7 +296,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     selected_label = tk.Label(
         selected_frame,
         text="No corporation selected",
-        font=('Segoe UI', 10, 'bold'),
+        font=('Poppins', 10, 'bold'),
         bg=COLORS['success'],
         fg='white',
         pady=8
@@ -359,7 +359,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
         command=clear_selection,
         bg=COLORS['warning'],
         fg='white',
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         relief='flat',
         cursor='hand2'
     )
@@ -406,7 +406,7 @@ def delete_document(doc_id, file_url, file_name, callback, paginator=None):
             progress_label = tk.Label(
                 progress_window,
                 text=f"Deleting {file_name[:30]}...",
-                font=('Segoe UI', 10),
+                font=('Poppins', 10),
                 bg=COLORS['light'],
                 fg=COLORS['text']
             )
@@ -481,7 +481,7 @@ def create_pagination_controls(parent, paginator, load_callback):
     page_info_label = tk.Label(
         info_frame,
         text="",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         bg=COLORS['white'],
         fg=COLORS['text']
     )
@@ -553,19 +553,19 @@ def create_pagination_controls(parent, paginator, load_callback):
     page_frame.pack(side='left', padx=10)
 
     tk.Label(
-        page_frame, text="Page", font=('Segoe UI', 9),
+        page_frame, text="Page", font=('Poppins', 9),
         bg=COLORS['white'], fg=COLORS['text']
     ).pack(side='left')
 
     page_entry = tk.Entry(
-        page_frame, width=4, font=('Segoe UI', 9),
+        page_frame, width=4, font=('Poppins', 9),
         relief='solid', bd=1, justify='center'
     )
     page_entry.pack(side='left', padx=(5, 0))
     page_entry.bind('<Return>', on_page_entry)
 
     page_total_label = tk.Label(
-        page_frame, text="", font=('Segoe UI', 9),
+        page_frame, text="", font=('Poppins', 9),
         bg=COLORS['white'], fg=COLORS['text']
     )
     page_total_label.pack(side='left', padx=(5, 0))
@@ -630,7 +630,7 @@ def view_uploaded_documents():
     header_label = tk.Label(
         header_frame,
         text=f"Cash Management - Document Browser v{VERSION} (Optimized)",
-        font=('Segoe UI', 16, 'bold'),
+        font=('Poppins', 16, 'bold'),
         bg=COLORS['primary'],
         fg='white',
         pady=15
@@ -644,7 +644,7 @@ def view_uploaded_documents():
     tk.Label(
         filter_frame,
         text="🔍 Filters & Search",
-        font=('Segoe UI', 12, 'bold'),
+        font=('Poppins', 12, 'bold'),
         bg=COLORS['white'],
         fg=COLORS['text']
     ).pack(anchor='w', padx=15, pady=(15, 10))
@@ -656,12 +656,12 @@ def view_uploaded_documents():
     corp_frame = tk.Frame(filters_container, bg=COLORS['white'])
     corp_frame.pack(side='left', fill='x', expand=True, padx=(0, 10))
 
-    tk.Label(corp_frame, text="Corporation:", font=('Segoe UI', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
+    tk.Label(corp_frame, text="Corporation:", font=('Poppins', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
     corp_filter_var = tk.StringVar()
     corp_filter_dropdown = ttk.Combobox(
         corp_frame,
         textvariable=corp_filter_var,
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         state="readonly",
         values=["All"] + CashManagementTransactionManager.get_corporations()
     )
@@ -672,12 +672,12 @@ def view_uploaded_documents():
     trans_frame = tk.Frame(filters_container, bg=COLORS['white'])
     trans_frame.pack(side='left', fill='x', expand=True, padx=(5, 10))
 
-    tk.Label(trans_frame, text="Transaction Type:", font=('Segoe UI', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
+    tk.Label(trans_frame, text="Transaction Type:", font=('Poppins', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
     trans_filter_var = tk.StringVar()
     trans_filter_dropdown = ttk.Combobox(
         trans_frame,
         textvariable=trans_filter_var,
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         state="readonly",
         values=["All"] + CashManagementTransactionManager.get_transactions()
     )
@@ -688,12 +688,12 @@ def view_uploaded_documents():
     date_frame = tk.Frame(filters_container, bg=COLORS['white'])
     date_frame.pack(side='left', fill='x', expand=True, padx=(5, 0))
 
-    tk.Label(date_frame, text="Date Range:", font=('Segoe UI', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
+    tk.Label(date_frame, text="Date Range:", font=('Poppins', 9, 'bold'), bg=COLORS['white']).pack(anchor='w')
     date_filter_var = tk.StringVar()
     date_filter_dropdown = ttk.Combobox(
         date_frame,
         textvariable=date_filter_var,
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         state="readonly",
         values=["All", "Today", "Last 7 Days", "Last 30 Days", "This Month"]
     )
@@ -743,7 +743,7 @@ def view_uploaded_documents():
         tk.Label(
             headers_frame,
             text=header,
-            font=('Segoe UI', 10, 'bold'),
+            font=('Poppins', 10, 'bold'),
             bg=COLORS['primary'],
             fg='white',
             anchor='w',
@@ -781,7 +781,7 @@ def view_uploaded_documents():
     status_label = tk.Label(
         status_frame,
         text="Loading documents...",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         bg=COLORS['light'],
         fg=COLORS['text']
     )
@@ -883,7 +883,7 @@ def view_uploaded_documents():
                 no_docs_label = tk.Label(
                     docs_list_frame,
                     text="No documents found matching the current filters.\nTry adjusting your search criteria or check if documents have been uploaded.",
-                    font=('Segoe UI', 12),
+                    font=('Poppins', 12),
                     bg=COLORS['white'],
                     fg=COLORS['text_light'],
                     justify='center'
@@ -903,7 +903,7 @@ def view_uploaded_documents():
                 no_docs_label = tk.Label(
                     docs_list_frame,
                     text="Error loading documents for this page.\nPlease try refreshing or contact support.",
-                    font=('Segoe UI', 12),
+                    font=('Poppins', 12),
                     bg=COLORS['white'],
                     fg=COLORS['danger'],
                     justify='center'
@@ -939,7 +939,7 @@ def view_uploaded_documents():
                 name_label = tk.Label(
                     doc_frame,
                     text=f"📄 {display_name}",
-                    font=('Segoe UI', 9),
+                    font=('Poppins', 9),
                     bg=doc_frame['bg'],
                     fg=COLORS['text'],
                     anchor='w',
@@ -955,7 +955,7 @@ def view_uploaded_documents():
                 corp_label = tk.Label(
                     doc_frame,
                     text=display_corp,
-                    font=('Segoe UI', 9),
+                    font=('Poppins', 9),
                     bg=doc_frame['bg'],
                     fg=COLORS['text'],
                     anchor='w',
@@ -971,7 +971,7 @@ def view_uploaded_documents():
                 trans_label = tk.Label(
                     doc_frame,
                     text=display_trans,
-                    font=('Segoe UI', 9),
+                    font=('Poppins', 9),
                     bg=doc_frame['bg'],
                     fg=COLORS['text'],
                     anchor='w',
@@ -986,7 +986,7 @@ def view_uploaded_documents():
                 date_label = tk.Label(
                     doc_frame,
                     text=upload_date,
-                    font=('Segoe UI', 9),
+                    font=('Poppins', 9),
                     bg=doc_frame['bg'],
                     fg=COLORS['text'],
                     anchor='w',
@@ -1002,7 +1002,7 @@ def view_uploaded_documents():
                 uploader_label = tk.Label(
                     doc_frame,
                     text=display_uploader,
-                    font=('Segoe UI', 9),
+                    font=('Poppins', 9),
                     bg=doc_frame['bg'],
                     fg=COLORS['text'],
                     anchor='w',
@@ -1028,7 +1028,7 @@ def view_uploaded_documents():
                     command=lambda url=file_url, name=file_name: open_document(url, name),
                     bg=COLORS['primary'],
                     fg='white',
-                    font=('Segoe UI', 8, 'bold'),
+                    font=('Poppins', 8, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=6,
@@ -1043,7 +1043,7 @@ def view_uploaded_documents():
                     command=lambda url=file_url, name=file_name: download_document(url, name),
                     bg=COLORS['success'],
                     fg='white',
-                    font=('Segoe UI', 8, 'bold'),
+                    font=('Poppins', 8, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=5,
@@ -1060,7 +1060,7 @@ def view_uploaded_documents():
                     ),
                     bg=COLORS['danger'],
                     fg='white',
-                    font=('Segoe UI', 8, 'bold'),
+                    font=('Poppins', 8, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=5,
@@ -1170,7 +1170,7 @@ def open_cash_management(next_user_data):
             no_files_label = tk.Label(
                 file_list_frame,
                 text="No files selected\nClick 'Add Files' to select documents",
-                font=('Segoe UI', 10),
+                font=('Poppins', 10),
                 bg=COLORS['light'],
                 fg=COLORS['text_light'],
                 justify='center'
@@ -1220,7 +1220,7 @@ def open_cash_management(next_user_data):
             name_label = tk.Label(
                 info_frame,
                 text=f"{display_name}",
-                font=('Segoe UI', 9, 'bold'),
+                font=('Poppins', 9, 'bold'),
                 bg=COLORS['white'],
                 fg=status_color,
                 anchor='w'
@@ -1230,7 +1230,7 @@ def open_cash_management(next_user_data):
             size_label = tk.Label(
                 info_frame,
                 text=f"{format_file_size(file_info['size'])} • {file_info['status'].title()}",
-                font=('Segoe UI', 8),
+                font=('Poppins', 8),
                 bg=COLORS['white'],
                 fg=COLORS['text_light'],
                 anchor='w'
@@ -1244,7 +1244,7 @@ def open_cash_management(next_user_data):
                     command=lambda idx=i: remove_file(idx),
                     bg=COLORS['danger'],
                     fg='white',
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Poppins', 10, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=2,
@@ -1514,7 +1514,7 @@ def open_cash_management(next_user_data):
     header_label = tk.Label(
         header_frame,
         text=f"Cash Management - Document Upload v{VERSION}",
-        font=('Segoe UI', 16, 'bold'),
+        font=('Poppins', 16, 'bold'),
         bg=COLORS['primary'],
         fg='white',
         pady=15
@@ -1528,7 +1528,7 @@ def open_cash_management(next_user_data):
     version_label = tk.Label(
         version_info_frame,
         text=f"Version {VERSION} - {VERSION_DATE} | User: {username} ({user_role}) | Features: Upload, View (Paginated), Delete, Optimized Firebase",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=COLORS['light'],
         fg=COLORS['text'],
         pady=8
@@ -1570,7 +1570,7 @@ def open_cash_management(next_user_data):
     trans_label = tk.Label(
         trans_section,
         text="Cash Management Transaction Type",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -1583,7 +1583,7 @@ def open_cash_management(next_user_data):
         trans_section,
         textvariable=transaction_type_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=cash_transactions
     )
     transaction_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -1595,7 +1595,7 @@ def open_cash_management(next_user_data):
     sub_category_label = tk.Label(
         sub_category_section,
         text="Sub-Category",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -1606,7 +1606,7 @@ def open_cash_management(next_user_data):
         sub_category_section,
         textvariable=sub_category_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=[]
     )
     sub_category_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -1618,7 +1618,7 @@ def open_cash_management(next_user_data):
     tk.Label(
         uploaded_by_section,
         text="Uploaded By",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -1627,7 +1627,7 @@ def open_cash_management(next_user_data):
     uploaded_by_entry = tk.Entry(
         uploaded_by_section,
         textvariable=uploaded_by_var,
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         relief='solid',
         bd=1,
         bg=COLORS['white'],
@@ -1656,7 +1656,7 @@ def open_cash_management(next_user_data):
     helper_label = tk.Label(
         uploaded_by_section,
         text="Enter the name of the person uploading these documents",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'
@@ -1673,7 +1673,7 @@ def open_cash_management(next_user_data):
     tk.Label(
         file_header_frame,
         text="Document Files",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -1682,7 +1682,7 @@ def open_cash_management(next_user_data):
     files_info_label = tk.Label(
         file_header_frame,
         text="0 files selected",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='e'
@@ -1724,7 +1724,7 @@ def open_cash_management(next_user_data):
     formats_label = tk.Label(
         file_section,
         text="Supported: PDF, JPG, PNG, GIF, BMP, WebP, JPEG (Max 100MB per file)",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'
@@ -1738,7 +1738,7 @@ def open_cash_management(next_user_data):
     tk.Label(
         progress_section,
         text="Upload Progress",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -1755,7 +1755,7 @@ def open_cash_management(next_user_data):
     status_label = tk.Label(
         progress_section,
         text="Ready to upload",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'

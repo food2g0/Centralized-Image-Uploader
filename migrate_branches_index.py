@@ -1,4 +1,4 @@
-"""
+﻿"""
 One-time Migration Script: Create Branches_Index Collection
 ============================================================
 This script reads all existing uploads and creates a lightweight

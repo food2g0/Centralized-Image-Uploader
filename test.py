@@ -1,4 +1,4 @@
-def open_head_office_popup(parent_admin):
+﻿def open_head_office_popup(parent_admin):
     import tkinter as tk
     from tkinter import messagebox, ttk
     from firebase_config import db
@@ -58,7 +58,7 @@ def open_head_office_popup(parent_admin):
     tk.Label(
         header_inner,
         text="🏢 Head Office Dashboard",
-        font=("Segoe UI", get_font_size(18), "bold"),
+        font=("Poppins", get_font_size(18), "bold"),
         bg=colors['primary'],
         fg="white"
     ).pack(side="left", pady=int(15 * font_scale))
@@ -67,7 +67,7 @@ def open_head_office_popup(parent_admin):
     close_btn = tk.Button(
         header_inner,
         text="✕",
-        font=("Segoe UI", get_font_size(16), "bold"),
+        font=("Poppins", get_font_size(16), "bold"),
         bg=colors['danger'],
         fg="white",
         bd=0,
@@ -93,7 +93,7 @@ def open_head_office_popup(parent_admin):
                     background=colors['muted'], 
                     foreground="white", 
                     padding=[int(12 * font_scale), int(8 * font_scale)],
-                    font=("Segoe UI", get_font_size(11), "bold"))
+                    font=("Poppins", get_font_size(11), "bold"))
     style.map('Custom.TNotebook.Tab',
               background=[('selected', colors['secondary']), ('active', colors['accent'])],
               foreground=[('selected', 'white'), ('active', 'white')])
@@ -127,7 +127,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             user_header,
             text="👥 Manage System Users",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg=colors['secondary'],
             fg="white"
         ).pack(pady=int(15 * font_scale))
@@ -183,7 +183,7 @@ def open_head_office_popup(parent_admin):
                     tk.Label(
                         info_frame,
                         text=f"👤 {user_data.get('username', 'Unknown')}",
-                        font=("Segoe UI", get_font_size(12), "bold"),
+                        font=("Poppins", get_font_size(12), "bold"),
                         bg=colors['surface'],
                         fg=colors['text']
                     ).pack(anchor="w")
@@ -192,7 +192,7 @@ def open_head_office_popup(parent_admin):
                     tk.Label(
                         info_frame,
                         text=f"🏢 Group: {user_data.get('group', 'Unknown')}",
-                        font=("Segoe UI", get_font_size(10)),
+                        font=("Poppins", get_font_size(10)),
                         bg=colors['surface'],
                         fg=colors['muted']
                     ).pack(anchor="w")
@@ -201,7 +201,7 @@ def open_head_office_popup(parent_admin):
                     tk.Label(
                         info_frame,
                         text=f"📍 Branch: {user_data.get('branch', 'Unknown')}",
-                        font=("Segoe UI", get_font_size(10)),
+                        font=("Poppins", get_font_size(10)),
                         bg=colors['surface'],
                         fg=colors['muted']
                     ).pack(anchor="w")
@@ -226,7 +226,7 @@ def open_head_office_popup(parent_admin):
                     tk.Button(
                         actions_frame,
                         text="🗑️ Delete",
-                        font=("Segoe UI", get_font_size(9), "bold"),
+                        font=("Poppins", get_font_size(9), "bold"),
                         bg=colors['danger'],
                         fg="white",
                         bd=0,
@@ -243,7 +243,7 @@ def open_head_office_popup(parent_admin):
                     tk.Label(
                         user_scroll_frame,
                         text="👤 No users found",
-                        font=("Segoe UI", get_font_size(14), "bold"),
+                        font=("Poppins", get_font_size(14), "bold"),
                         bg=colors['surface'],
                         fg=colors['muted']
                     ).pack(pady=int(50 * font_scale))
@@ -252,7 +252,7 @@ def open_head_office_popup(parent_admin):
                 tk.Label(
                     user_scroll_frame,
                     text=f"❌ Error loading users: {str(e)}",
-                    font=("Segoe UI", get_font_size(12)),
+                    font=("Poppins", get_font_size(12)),
                     bg=colors['surface'],
                     fg=colors['danger']
                 ).pack(pady=int(50 * font_scale))
@@ -264,7 +264,7 @@ def open_head_office_popup(parent_admin):
         tk.Button(
             action_frame,
             text="🔄 Refresh Users",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=colors['secondary'],
             fg="white",
             bd=0,
@@ -288,7 +288,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             stats_header,
             text="📊 System Overview & Statistics",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg=colors['accent'],
             fg="white"
         ).pack(pady=int(15 * font_scale))
@@ -306,7 +306,7 @@ def open_head_office_popup(parent_admin):
             tk.Label(
                 card,
                 text=icon,
-                font=("Segoe UI", get_font_size(24)),
+                font=("Poppins", get_font_size(24)),
                 bg=color,
                 fg="white"
             ).pack(pady=(int(10 * font_scale), int(5 * font_scale)))
@@ -314,7 +314,7 @@ def open_head_office_popup(parent_admin):
             tk.Label(
                 card,
                 text=str(value),
-                font=("Segoe UI", get_font_size(20), "bold"),
+                font=("Poppins", get_font_size(20), "bold"),
                 bg=color,
                 fg="white"
             ).pack()
@@ -322,7 +322,7 @@ def open_head_office_popup(parent_admin):
             tk.Label(
                 card,
                 text=title,
-                font=("Segoe UI", get_font_size(12), "bold"),
+                font=("Poppins", get_font_size(12), "bold"),
                 bg=color,
                 fg="white"
             ).pack(pady=(int(5 * font_scale), int(10 * font_scale)))
@@ -363,7 +363,7 @@ def open_head_office_popup(parent_admin):
                 tk.Label(
                     info_frame,
                     text="📋 System Information",
-                    font=("Segoe UI", get_font_size(14), "bold"),
+                    font=("Poppins", get_font_size(14), "bold"),
                     bg=colors['surface'],
                     fg=colors['text']
                 ).pack(pady=(int(10 * font_scale), int(15 * font_scale)))
@@ -374,7 +374,7 @@ def open_head_office_popup(parent_admin):
                 tk.Label(
                     info_frame,
                     text=f"🕒 Last Updated: {current_time}",
-                    font=("Segoe UI", get_font_size(11)),
+                    font=("Poppins", get_font_size(11)),
                     bg=colors['surface'],
                     fg=colors['muted']
                 ).pack()
@@ -383,7 +383,7 @@ def open_head_office_popup(parent_admin):
                 tk.Label(
                     stats_content,
                     text=f"❌ Error loading statistics: {str(e)}",
-                    font=("Segoe UI", get_font_size(12)),
+                    font=("Poppins", get_font_size(12)),
                     bg=colors['surface'],
                     fg=colors['danger']
                 ).pack(pady=int(50 * font_scale))
@@ -395,7 +395,7 @@ def open_head_office_popup(parent_admin):
         tk.Button(
             stats_frame,
             text="🔄 Refresh Statistics",
-            font=("Segoe UI", get_font_size(11), "bold"),
+            font=("Poppins", get_font_size(11), "bold"),
             bg=colors['accent'],
             fg="white",
             bd=0,
@@ -416,7 +416,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             branch_header,
             text="🏢 Branch Activity Overview",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg=colors['warning'],
             fg="white"
         ).pack(pady=int(15 * font_scale))
@@ -428,7 +428,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             branch_content,
             text="🚧 Branch overview functionality coming soon...",
-            font=("Segoe UI", get_font_size(16), "bold"),
+            font=("Poppins", get_font_size(16), "bold"),
             bg=colors['surface'],
             fg=colors['muted']
         ).pack(pady=int(100 * font_scale))
@@ -443,7 +443,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             settings_header,
             text="⚙️ System Settings",
-            font=("Segoe UI", get_font_size(14), "bold"),
+            font=("Poppins", get_font_size(14), "bold"),
             bg=colors['muted'],
             fg="white"
         ).pack(pady=int(15 * font_scale))
@@ -455,7 +455,7 @@ def open_head_office_popup(parent_admin):
         tk.Label(
             settings_content,
             text="⚙️ System settings will be available here...",
-            font=("Segoe UI", get_font_size(16), "bold"),
+            font=("Poppins", get_font_size(16), "bold"),
             bg=colors['surface'],
             fg=colors['muted']
         ).pack(pady=int(100 * font_scale))

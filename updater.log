@@ -8396,3 +8396,496 @@
 2026-08-13 14:00:18,607 - INFO - LAUNCHING MAIN APPLICATION
 2026-08-13 14:00:18,608 - INFO - ========================================
 2026-08-13 14:00:19,092 - INFO - Calling login_gui.main()
+2026-08-13 14:05:39,628 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:05:39,628 - INFO - Version from config: 1.1.6
+2026-08-13 14:05:39,629 - INFO - Single instance lock acquired
+2026-08-13 14:05:39,629 - INFO - ==================================================
+2026-08-13 14:05:39,629 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:05:39,629 - INFO - ==================================================
+2026-08-13 14:05:39,630 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:05:39,630 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:05:39,630 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:05:39,630 - INFO - No pending updates
+2026-08-13 14:05:39,630 - INFO - ==================================================
+2026-08-13 14:05:39,630 - INFO - Initializing application files...
+2026-08-13 14:05:39,631 - INFO - Application files initialized successfully
+2026-08-13 14:05:39,631 - INFO - ============================================================
+2026-08-13 14:05:39,631 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:05:39,631 - INFO - ============================================================
+2026-08-13 14:05:39,631 - INFO - Checking for updates using latest release...
+2026-08-13 14:05:39,631 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:05:39,631 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:05:39,631 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:05:40,211 - INFO - Request successful (Status: 200)
+2026-08-13 14:05:40,212 - INFO - Latest release: 1.1.6
+2026-08-13 14:05:40,212 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:05:40,212 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:05:40,212 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:05:40,213 - INFO - Current version: 1.1.6
+2026-08-13 14:05:40,213 - INFO - Latest version: 1.1.6
+2026-08-13 14:05:40,213 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:05:40,213 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:05:40,213 - INFO - App is up to date
+2026-08-13 14:05:40,214 - INFO - No updates needed
+2026-08-13 14:05:40,214 - INFO - ========================================
+2026-08-13 14:05:40,214 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:05:40,214 - INFO - ========================================
+2026-08-13 14:05:40,725 - INFO - Calling login_gui.main()
+2026-08-13 14:30:34,169 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:30:34,169 - INFO - Version from config: 1.1.6
+2026-08-13 14:30:34,170 - INFO - Single instance lock acquired
+2026-08-13 14:30:34,170 - INFO - ==================================================
+2026-08-13 14:30:34,170 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:30:34,170 - INFO - ==================================================
+2026-08-13 14:30:34,170 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:30:34,170 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:30:34,171 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:30:34,171 - INFO - No pending updates
+2026-08-13 14:30:34,171 - INFO - ==================================================
+2026-08-13 14:30:34,171 - INFO - Initializing application files...
+2026-08-13 14:30:34,171 - INFO - Application files initialized successfully
+2026-08-13 14:30:34,171 - INFO - ============================================================
+2026-08-13 14:30:34,172 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:30:34,172 - INFO - ============================================================
+2026-08-13 14:30:34,172 - INFO - Checking for updates using latest release...
+2026-08-13 14:30:34,172 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:30:34,172 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:30:34,172 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:30:34,750 - INFO - Request successful (Status: 200)
+2026-08-13 14:30:34,750 - INFO - Latest release: 1.1.6
+2026-08-13 14:30:34,750 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:30:34,750 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:30:34,750 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:30:34,751 - INFO - Current version: 1.1.6
+2026-08-13 14:30:34,751 - INFO - Latest version: 1.1.6
+2026-08-13 14:30:34,751 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:30:34,751 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:30:34,751 - INFO - App is up to date
+2026-08-13 14:30:34,751 - INFO - No updates needed
+2026-08-13 14:30:34,751 - INFO - ========================================
+2026-08-13 14:30:34,751 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:30:34,751 - INFO - ========================================
+2026-08-13 14:30:35,271 - INFO - Calling login_gui.main()
+2026-08-13 14:41:16,291 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:41:16,291 - INFO - Version from config: 1.1.6
+2026-08-13 14:41:16,292 - INFO - Single instance lock acquired
+2026-08-13 14:41:16,292 - INFO - ==================================================
+2026-08-13 14:41:16,292 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:41:16,292 - INFO - ==================================================
+2026-08-13 14:41:16,293 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:41:16,293 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:41:16,293 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:41:16,293 - INFO - No pending updates
+2026-08-13 14:41:16,293 - INFO - ==================================================
+2026-08-13 14:41:16,294 - INFO - Initializing application files...
+2026-08-13 14:41:16,294 - INFO - Application files initialized successfully
+2026-08-13 14:41:16,294 - INFO - ============================================================
+2026-08-13 14:41:16,294 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:41:16,294 - INFO - ============================================================
+2026-08-13 14:41:16,294 - INFO - Checking for updates using latest release...
+2026-08-13 14:41:16,294 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:41:16,295 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:41:16,295 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:41:16,979 - INFO - Request successful (Status: 200)
+2026-08-13 14:41:16,980 - INFO - Latest release: 1.1.6
+2026-08-13 14:41:16,980 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:41:16,981 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:41:16,981 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:41:16,982 - INFO - Current version: 1.1.6
+2026-08-13 14:41:16,983 - INFO - Latest version: 1.1.6
+2026-08-13 14:41:16,983 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:41:16,983 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:41:16,983 - INFO - App is up to date
+2026-08-13 14:41:16,983 - INFO - No updates needed
+2026-08-13 14:41:16,983 - INFO - ========================================
+2026-08-13 14:41:16,983 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:41:16,984 - INFO - ========================================
+2026-08-13 14:41:17,905 - INFO - Calling login_gui.main()
+2026-08-13 14:45:53,374 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:45:53,374 - INFO - Version from config: 1.1.6
+2026-08-13 14:45:53,374 - WARNING - Another instance is running: [Errno 13] Permission denied
+2026-08-13 14:46:29,292 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:46:29,293 - INFO - Version from config: 1.1.6
+2026-08-13 14:46:29,294 - INFO - Single instance lock acquired
+2026-08-13 14:46:29,294 - INFO - ==================================================
+2026-08-13 14:46:29,294 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:46:29,294 - INFO - ==================================================
+2026-08-13 14:46:29,294 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:46:29,295 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:46:29,295 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:46:29,295 - INFO - No pending updates
+2026-08-13 14:46:29,295 - INFO - ==================================================
+2026-08-13 14:46:29,295 - INFO - Initializing application files...
+2026-08-13 14:46:29,296 - INFO - Application files initialized successfully
+2026-08-13 14:46:29,296 - INFO - ============================================================
+2026-08-13 14:46:29,296 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:46:29,296 - INFO - ============================================================
+2026-08-13 14:46:29,296 - INFO - Checking for updates using latest release...
+2026-08-13 14:46:29,297 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:46:29,297 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:46:29,297 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:46:29,865 - INFO - Request successful (Status: 200)
+2026-08-13 14:46:29,866 - INFO - Latest release: 1.1.6
+2026-08-13 14:46:29,866 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:46:29,866 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:46:29,866 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:46:29,867 - INFO - Current version: 1.1.6
+2026-08-13 14:46:29,867 - INFO - Latest version: 1.1.6
+2026-08-13 14:46:29,867 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:46:29,867 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:46:29,867 - INFO - App is up to date
+2026-08-13 14:46:29,867 - INFO - No updates needed
+2026-08-13 14:46:29,867 - INFO - ========================================
+2026-08-13 14:46:29,867 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:46:29,867 - INFO - ========================================
+2026-08-13 14:46:30,423 - INFO - Calling login_gui.main()
+2026-08-13 14:54:18,309 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:54:18,310 - INFO - Version from config: 1.1.6
+2026-08-13 14:54:18,310 - INFO - Single instance lock acquired
+2026-08-13 14:54:18,311 - INFO - ==================================================
+2026-08-13 14:54:18,311 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:54:18,311 - INFO - ==================================================
+2026-08-13 14:54:18,311 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:54:18,311 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:54:18,311 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:54:18,311 - INFO - No pending updates
+2026-08-13 14:54:18,312 - INFO - ==================================================
+2026-08-13 14:54:18,312 - INFO - Initializing application files...
+2026-08-13 14:54:18,312 - INFO - Application files initialized successfully
+2026-08-13 14:54:18,312 - INFO - ============================================================
+2026-08-13 14:54:18,312 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:54:18,312 - INFO - ============================================================
+2026-08-13 14:54:18,312 - INFO - Checking for updates using latest release...
+2026-08-13 14:54:18,313 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:54:18,313 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:54:18,313 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:54:18,900 - INFO - Request successful (Status: 200)
+2026-08-13 14:54:18,900 - INFO - Latest release: 1.1.6
+2026-08-13 14:54:18,900 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:54:18,901 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:54:18,901 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:54:18,902 - INFO - Current version: 1.1.6
+2026-08-13 14:54:18,902 - INFO - Latest version: 1.1.6
+2026-08-13 14:54:18,902 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:54:18,902 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:54:18,902 - INFO - App is up to date
+2026-08-13 14:54:18,902 - INFO - No updates needed
+2026-08-13 14:54:18,902 - INFO - ========================================
+2026-08-13 14:54:18,903 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:54:18,903 - INFO - ========================================
+2026-08-13 14:54:19,383 - INFO - Calling login_gui.main()
+2026-08-13 14:59:34,786 - INFO - Configuration loaded from updater.ini
+2026-08-13 14:59:34,786 - INFO - Version from config: 1.1.6
+2026-08-13 14:59:34,787 - INFO - Single instance lock acquired
+2026-08-13 14:59:34,787 - INFO - ==================================================
+2026-08-13 14:59:34,788 - INFO - VERSION STATUS DEBUG
+2026-08-13 14:59:34,788 - INFO - ==================================================
+2026-08-13 14:59:34,788 - INFO - version.txt contains: '1.1.6'
+2026-08-13 14:59:34,788 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 14:59:34,788 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 14:59:34,788 - INFO - No pending updates
+2026-08-13 14:59:34,789 - INFO - ==================================================
+2026-08-13 14:59:34,789 - INFO - Initializing application files...
+2026-08-13 14:59:34,789 - INFO - Application files initialized successfully
+2026-08-13 14:59:34,789 - INFO - ============================================================
+2026-08-13 14:59:34,789 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 14:59:34,789 - INFO - ============================================================
+2026-08-13 14:59:34,789 - INFO - Checking for updates using latest release...
+2026-08-13 14:59:34,789 - INFO - Fetching latest release information from GitHub...
+2026-08-13 14:59:34,789 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 14:59:34,790 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 14:59:35,382 - INFO - Request successful (Status: 200)
+2026-08-13 14:59:35,382 - INFO - Latest release: 1.1.6
+2026-08-13 14:59:35,382 - INFO - Release name: Update V 1.1.6
+2026-08-13 14:59:35,382 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 14:59:35,382 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 14:59:35,383 - INFO - Current version: 1.1.6
+2026-08-13 14:59:35,383 - INFO - Latest version: 1.1.6
+2026-08-13 14:59:35,383 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 14:59:35,384 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 14:59:35,384 - INFO - App is up to date
+2026-08-13 14:59:35,384 - INFO - No updates needed
+2026-08-13 14:59:35,384 - INFO - ========================================
+2026-08-13 14:59:35,384 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 14:59:35,384 - INFO - ========================================
+2026-08-13 14:59:35,852 - INFO - Calling login_gui.main()
+2026-08-13 15:04:48,141 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:04:48,141 - INFO - Version from config: 1.1.6
+2026-08-13 15:04:48,142 - INFO - Single instance lock acquired
+2026-08-13 15:04:48,142 - INFO - ==================================================
+2026-08-13 15:04:48,143 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:04:48,143 - INFO - ==================================================
+2026-08-13 15:04:48,143 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:04:48,143 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:04:48,143 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:04:48,144 - INFO - No pending updates
+2026-08-13 15:04:48,144 - INFO - ==================================================
+2026-08-13 15:04:48,144 - INFO - Initializing application files...
+2026-08-13 15:04:48,144 - INFO - Application files initialized successfully
+2026-08-13 15:04:48,144 - INFO - ============================================================
+2026-08-13 15:04:48,144 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:04:48,144 - INFO - ============================================================
+2026-08-13 15:04:48,144 - INFO - Checking for updates using latest release...
+2026-08-13 15:04:48,144 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:04:48,145 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:04:48,145 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:04:48,724 - INFO - Request successful (Status: 200)
+2026-08-13 15:04:48,724 - INFO - Latest release: 1.1.6
+2026-08-13 15:04:48,724 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:04:48,724 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:04:48,724 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:04:48,727 - INFO - Current version: 1.1.6
+2026-08-13 15:04:48,727 - INFO - Latest version: 1.1.6
+2026-08-13 15:04:48,727 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:04:48,727 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:04:48,727 - INFO - App is up to date
+2026-08-13 15:04:48,727 - INFO - No updates needed
+2026-08-13 15:04:48,727 - INFO - ========================================
+2026-08-13 15:04:48,727 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:04:48,727 - INFO - ========================================
+2026-08-13 15:04:49,249 - INFO - Calling login_gui.main()
+2026-08-13 15:10:20,657 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:10:20,657 - INFO - Version from config: 1.1.6
+2026-08-13 15:10:20,658 - INFO - Single instance lock acquired
+2026-08-13 15:10:20,658 - INFO - ==================================================
+2026-08-13 15:10:20,659 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:10:20,659 - INFO - ==================================================
+2026-08-13 15:10:20,659 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:10:20,659 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:10:20,660 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:10:20,660 - INFO - No pending updates
+2026-08-13 15:10:20,660 - INFO - ==================================================
+2026-08-13 15:10:20,660 - INFO - Initializing application files...
+2026-08-13 15:10:20,660 - INFO - Application files initialized successfully
+2026-08-13 15:10:20,661 - INFO - ============================================================
+2026-08-13 15:10:20,661 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:10:20,661 - INFO - ============================================================
+2026-08-13 15:10:20,661 - INFO - Checking for updates using latest release...
+2026-08-13 15:10:20,661 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:10:20,661 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:10:20,661 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:10:21,265 - INFO - Request successful (Status: 200)
+2026-08-13 15:10:21,266 - INFO - Latest release: 1.1.6
+2026-08-13 15:10:21,266 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:10:21,266 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:10:21,266 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:10:21,267 - INFO - Current version: 1.1.6
+2026-08-13 15:10:21,267 - INFO - Latest version: 1.1.6
+2026-08-13 15:10:21,267 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:10:21,267 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:10:21,267 - INFO - App is up to date
+2026-08-13 15:10:21,267 - INFO - No updates needed
+2026-08-13 15:10:21,267 - INFO - ========================================
+2026-08-13 15:10:21,267 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:10:21,267 - INFO - ========================================
+2026-08-13 15:10:21,758 - INFO - Calling login_gui.main()
+2026-08-13 15:14:11,662 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:14:11,662 - INFO - Version from config: 1.1.6
+2026-08-13 15:14:11,662 - INFO - Single instance lock acquired
+2026-08-13 15:14:11,663 - INFO - ==================================================
+2026-08-13 15:14:11,663 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:14:11,663 - INFO - ==================================================
+2026-08-13 15:14:11,663 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:14:11,663 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:14:11,663 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:14:11,664 - INFO - No pending updates
+2026-08-13 15:14:11,664 - INFO - ==================================================
+2026-08-13 15:14:11,664 - INFO - Initializing application files...
+2026-08-13 15:14:11,664 - INFO - Application files initialized successfully
+2026-08-13 15:14:11,664 - INFO - ============================================================
+2026-08-13 15:14:11,664 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:14:11,664 - INFO - ============================================================
+2026-08-13 15:14:11,664 - INFO - Checking for updates using latest release...
+2026-08-13 15:14:11,664 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:14:11,664 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:14:11,664 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:14:12,296 - INFO - Request successful (Status: 200)
+2026-08-13 15:14:12,296 - INFO - Latest release: 1.1.6
+2026-08-13 15:14:12,296 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:14:12,296 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:14:12,296 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:14:12,297 - INFO - Current version: 1.1.6
+2026-08-13 15:14:12,297 - INFO - Latest version: 1.1.6
+2026-08-13 15:14:12,297 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:14:12,297 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:14:12,298 - INFO - App is up to date
+2026-08-13 15:14:12,298 - INFO - No updates needed
+2026-08-13 15:14:12,298 - INFO - ========================================
+2026-08-13 15:14:12,298 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:14:12,298 - INFO - ========================================
+2026-08-13 15:14:12,894 - INFO - Calling login_gui.main()
+2026-08-13 15:17:30,895 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:17:30,895 - INFO - Version from config: 1.1.6
+2026-08-13 15:17:30,896 - INFO - Single instance lock acquired
+2026-08-13 15:17:30,896 - INFO - ==================================================
+2026-08-13 15:17:30,897 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:17:30,897 - INFO - ==================================================
+2026-08-13 15:17:30,897 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:17:30,897 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:17:30,898 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:17:30,898 - INFO - No pending updates
+2026-08-13 15:17:30,898 - INFO - ==================================================
+2026-08-13 15:17:30,898 - INFO - Initializing application files...
+2026-08-13 15:17:30,898 - INFO - Application files initialized successfully
+2026-08-13 15:17:30,898 - INFO - ============================================================
+2026-08-13 15:17:30,898 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:17:30,898 - INFO - ============================================================
+2026-08-13 15:17:30,899 - INFO - Checking for updates using latest release...
+2026-08-13 15:17:30,899 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:17:30,899 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:17:30,899 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:17:31,483 - INFO - Request successful (Status: 200)
+2026-08-13 15:17:31,483 - INFO - Latest release: 1.1.6
+2026-08-13 15:17:31,483 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:17:31,483 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:17:31,483 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:17:31,484 - INFO - Current version: 1.1.6
+2026-08-13 15:17:31,484 - INFO - Latest version: 1.1.6
+2026-08-13 15:17:31,485 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:17:31,485 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:17:31,485 - INFO - App is up to date
+2026-08-13 15:17:31,485 - INFO - No updates needed
+2026-08-13 15:17:31,485 - INFO - ========================================
+2026-08-13 15:17:31,485 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:17:31,485 - INFO - ========================================
+2026-08-13 15:17:31,968 - INFO - Calling login_gui.main()
+2026-08-13 15:35:18,706 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:35:18,706 - INFO - Version from config: 1.1.6
+2026-08-13 15:35:18,708 - INFO - Single instance lock acquired
+2026-08-13 15:35:18,708 - INFO - ==================================================
+2026-08-13 15:35:18,709 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:35:18,709 - INFO - ==================================================
+2026-08-13 15:35:18,709 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:35:18,709 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:35:18,710 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:35:18,711 - INFO - No pending updates
+2026-08-13 15:35:18,711 - INFO - ==================================================
+2026-08-13 15:35:18,711 - INFO - Initializing application files...
+2026-08-13 15:35:18,713 - INFO - Application files initialized successfully
+2026-08-13 15:35:18,714 - INFO - ============================================================
+2026-08-13 15:35:18,715 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:35:18,716 - INFO - ============================================================
+2026-08-13 15:35:18,716 - INFO - Checking for updates using latest release...
+2026-08-13 15:35:18,717 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:35:18,717 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:35:18,717 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:35:19,357 - INFO - Request successful (Status: 200)
+2026-08-13 15:35:19,357 - INFO - Latest release: 1.1.6
+2026-08-13 15:35:19,357 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:35:19,357 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:35:19,357 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:35:19,358 - INFO - Current version: 1.1.6
+2026-08-13 15:35:19,358 - INFO - Latest version: 1.1.6
+2026-08-13 15:35:19,359 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:35:19,359 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:35:19,360 - INFO - App is up to date
+2026-08-13 15:35:19,360 - INFO - No updates needed
+2026-08-13 15:35:19,360 - INFO - ========================================
+2026-08-13 15:35:19,361 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:35:19,361 - INFO - ========================================
+2026-08-13 15:35:19,882 - INFO - Calling login_gui.main()
+2026-08-13 15:35:33,024 - INFO - Configuration loaded from updater.ini
+2026-08-13 15:35:33,024 - INFO - Version from config: 1.1.6
+2026-08-13 15:35:33,025 - INFO - Single instance lock acquired
+2026-08-13 15:35:33,025 - INFO - ==================================================
+2026-08-13 15:35:33,026 - INFO - VERSION STATUS DEBUG
+2026-08-13 15:35:33,026 - INFO - ==================================================
+2026-08-13 15:35:33,026 - INFO - version.txt contains: '1.1.6'
+2026-08-13 15:35:33,026 - INFO - CONFIG current_version: '1.1.6'
+2026-08-13 15:35:33,026 - INFO - updater.ini contains version: '1.1.6'
+2026-08-13 15:35:33,027 - INFO - No pending updates
+2026-08-13 15:35:33,027 - INFO - ==================================================
+2026-08-13 15:35:33,027 - INFO - Initializing application files...
+2026-08-13 15:35:33,027 - INFO - Application files initialized successfully
+2026-08-13 15:35:33,027 - INFO - ============================================================
+2026-08-13 15:35:33,027 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-13 15:35:33,027 - INFO - ============================================================
+2026-08-13 15:35:33,027 - INFO - Checking for updates using latest release...
+2026-08-13 15:35:33,028 - INFO - Fetching latest release information from GitHub...
+2026-08-13 15:35:33,028 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-13 15:35:33,028 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-13 15:35:33,357 - INFO - Request successful (Status: 200)
+2026-08-13 15:35:33,357 - INFO - Latest release: 1.1.6
+2026-08-13 15:35:33,357 - INFO - Release name: Update V 1.1.6
+2026-08-13 15:35:33,357 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-13 15:35:33,358 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-13 15:35:33,359 - INFO - Current version: 1.1.6
+2026-08-13 15:35:33,359 - INFO - Latest version: 1.1.6
+2026-08-13 15:35:33,359 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-13 15:35:33,360 - INFO - Semantic version comparison: Versions are equal
+2026-08-13 15:35:33,360 - INFO - App is up to date
+2026-08-13 15:35:33,360 - INFO - No updates needed
+2026-08-13 15:35:33,360 - INFO - ========================================
+2026-08-13 15:35:33,360 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-13 15:35:33,360 - INFO - ========================================
+2026-08-13 15:35:33,848 - INFO - Calling login_gui.main()
+2026-08-18 08:26:51,588 - INFO - Configuration loaded from updater.ini
+2026-08-18 08:26:51,703 - INFO - Version from config: 1.1.6
+2026-08-18 08:26:51,705 - INFO - Single instance lock acquired
+2026-08-18 08:26:51,706 - INFO - ==================================================
+2026-08-18 08:26:51,706 - INFO - VERSION STATUS DEBUG
+2026-08-18 08:26:51,706 - INFO - ==================================================
+2026-08-18 08:26:51,706 - INFO - version.txt contains: '1.1.6'
+2026-08-18 08:26:51,706 - INFO - CONFIG current_version: '1.1.6'
+2026-08-18 08:26:51,707 - INFO - updater.ini contains version: '1.1.6'
+2026-08-18 08:26:51,707 - INFO - No pending updates
+2026-08-18 08:26:51,707 - INFO - ==================================================
+2026-08-18 08:26:51,707 - INFO - Initializing application files...
+2026-08-18 08:26:51,708 - INFO - Application files initialized successfully
+2026-08-18 08:26:51,708 - INFO - ============================================================
+2026-08-18 08:26:51,708 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-18 08:26:51,708 - INFO - ============================================================
+2026-08-18 08:26:51,708 - INFO - Checking for updates using latest release...
+2026-08-18 08:26:51,708 - INFO - Fetching latest release information from GitHub...
+2026-08-18 08:26:51,709 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-18 08:26:51,709 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-18 08:26:52,370 - INFO - Request successful (Status: 200)
+2026-08-18 08:26:52,370 - INFO - Latest release: 1.1.6
+2026-08-18 08:26:52,371 - INFO - Release name: Update V 1.1.6
+2026-08-18 08:26:52,371 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-18 08:26:52,371 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-18 08:26:52,372 - INFO - Current version: 1.1.6
+2026-08-18 08:26:52,372 - INFO - Latest version: 1.1.6
+2026-08-18 08:26:52,372 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-18 08:26:52,379 - INFO - Semantic version comparison: Versions are equal
+2026-08-18 08:26:52,379 - INFO - App is up to date
+2026-08-18 08:26:52,379 - INFO - No updates needed
+2026-08-18 08:26:52,380 - INFO - ========================================
+2026-08-18 08:26:52,380 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-18 08:26:52,380 - INFO - ========================================
+2026-08-18 08:26:55,620 - INFO - Calling login_gui.main()
+2026-08-18 08:30:01,748 - INFO - Configuration loaded from updater.ini
+2026-08-18 08:30:01,748 - INFO - Version from config: 1.1.6
+2026-08-18 08:30:01,749 - INFO - Single instance lock acquired
+2026-08-18 08:30:01,749 - INFO - ==================================================
+2026-08-18 08:30:01,749 - INFO - VERSION STATUS DEBUG
+2026-08-18 08:30:01,749 - INFO - ==================================================
+2026-08-18 08:30:01,749 - INFO - version.txt contains: '1.1.6'
+2026-08-18 08:30:01,749 - INFO - CONFIG current_version: '1.1.6'
+2026-08-18 08:30:01,750 - INFO - updater.ini contains version: '1.1.6'
+2026-08-18 08:30:01,750 - INFO - No pending updates
+2026-08-18 08:30:01,750 - INFO - ==================================================
+2026-08-18 08:30:01,750 - INFO - Initializing application files...
+2026-08-18 08:30:01,750 - INFO - Application files initialized successfully
+2026-08-18 08:30:01,750 - INFO - ============================================================
+2026-08-18 08:30:01,751 - INFO - RMS LATEST RELEASE UPDATER STARTING
+2026-08-18 08:30:01,751 - INFO - ============================================================
+2026-08-18 08:30:01,751 - INFO - Checking for updates using latest release...
+2026-08-18 08:30:01,751 - INFO - Fetching latest release information from GitHub...
+2026-08-18 08:30:01,751 - INFO - API URL: https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest
+2026-08-18 08:30:01,751 - INFO - Attempting to connect to https://api.github.com/repos/food2g0/Centralized-Image-Uploader/releases/latest (attempt 1/3)
+2026-08-18 08:30:02,350 - INFO - Request successful (Status: 200)
+2026-08-18 08:30:02,350 - INFO - Latest release: 1.1.6
+2026-08-18 08:30:02,350 - INFO - Release name: Update V 1.1.6
+2026-08-18 08:30:02,351 - INFO - Published: 2026-04-22T09:56:09Z
+2026-08-18 08:30:02,351 - INFO - Download URL: https://github.com/food2g0/Centralized-Image-Uploader/releases/download/v1.1.6/installer.exe
+2026-08-18 08:30:02,352 - INFO - Current version: 1.1.6
+2026-08-18 08:30:02,352 - INFO - Latest version: 1.1.6
+2026-08-18 08:30:02,352 - INFO - Comparing versions: '1.1.6' vs '1.1.6'
+2026-08-18 08:30:02,352 - INFO - Semantic version comparison: Versions are equal
+2026-08-18 08:30:02,352 - INFO - App is up to date
+2026-08-18 08:30:02,352 - INFO - No updates needed
+2026-08-18 08:30:02,352 - INFO - ========================================
+2026-08-18 08:30:02,352 - INFO - LAUNCHING MAIN APPLICATION
+2026-08-18 08:30:02,352 - INFO - ========================================
+2026-08-18 08:30:02,827 - INFO - Calling login_gui.main()

@@ -1,4 +1,4 @@
-def open_head_office_images(admin_window, admin_data=None):
+﻿def open_head_office_images(admin_window, admin_data=None):
     import tkinter as tk
     from tkinter import messagebox, filedialog, ttk
     from firebase_config import db, bucket
@@ -74,7 +74,7 @@ def open_head_office_images(admin_window, admin_data=None):
     tk.Label(
         title_frame,
         text=header_text,
-        font=("Segoe UI", get_font_size(16 if is_small_screen else 20), "bold"),
+        font=("Poppins", get_font_size(16 if is_small_screen else 20), "bold"),
         bg=COLORS['surface'],
         fg=COLORS['text']
     ).pack(anchor="w")
@@ -95,7 +95,7 @@ def open_head_office_images(admin_window, admin_data=None):
     refresh_btn = tk.Button(
         refresh_frame,
         text="🔄 Refresh" if is_small_screen else "🔄 Refresh",
-        font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold"),
+        font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold"),
         bg=COLORS['secondary'],
         fg="white",
         bd=0,
@@ -213,7 +213,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Label(
             dept_selection_frame,
             text=instruction_text,
-            font=("Segoe UI", get_font_size(12 if is_small_screen else 14), "bold"),
+            font=("Poppins", get_font_size(12 if is_small_screen else 14), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(pady=8 if is_small_screen else 10)
@@ -236,7 +236,7 @@ def open_head_office_images(admin_window, admin_data=None):
             tk.Label(
                 scroll_frame,
                 text="❌ No departments found in database",
-                font=("Segoe UI", get_font_size(14)),
+                font=("Poppins", get_font_size(14)),
                 fg=COLORS['danger'],
                 bg=COLORS['surface']
             ).pack(pady=50)
@@ -248,7 +248,7 @@ def open_head_office_images(admin_window, admin_data=None):
         dept_menu = tk.OptionMenu(dept_selection_frame, dept_var, *departments)
         dropdown_width = 15 if is_small_screen else 20
         dept_menu.config(
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 12)),
+            font=("Poppins", get_font_size(10 if is_small_screen else 12)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
@@ -258,7 +258,7 @@ def open_head_office_images(admin_window, admin_data=None):
             width=dropdown_width
         )
         dept_menu["menu"].config(
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 11)),
+            font=("Poppins", get_font_size(10 if is_small_screen else 11)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
@@ -279,7 +279,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Button(
             dept_selection_frame,
             text=button_text,
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 12), "bold"),
+            font=("Poppins", get_font_size(10 if is_small_screen else 12), "bold"),
             bg=COLORS['secondary'],
             fg="white",
             bd=0,
@@ -356,7 +356,7 @@ def open_head_office_images(admin_window, admin_data=None):
                 tk.Label(
                     scroll_frame,
                     text=f"❌ Error loading documents: {e}",
-                    font=("Segoe UI", get_font_size(14)),
+                    font=("Poppins", get_font_size(14)),
                     fg=COLORS['danger'],
                     bg=COLORS['surface']
                 ).pack(pady=50)
@@ -369,7 +369,7 @@ def open_head_office_images(admin_window, admin_data=None):
                 tk.Label(
                     scroll_frame,
                     text=f"❌ Error loading documents: {e}",
-                    font=("Segoe UI", get_font_size(14)),
+                    font=("Poppins", get_font_size(14)),
                     fg=COLORS['danger'],
                     bg=COLORS['surface']
                 ).pack(pady=50)
@@ -387,7 +387,7 @@ def open_head_office_images(admin_window, admin_data=None):
             tk.Label(
                 scroll_frame,
                 text=f"❌ Error loading documents: {e}",
-                font=("Segoe UI", get_font_size(14)),
+                font=("Poppins", get_font_size(14)),
                 fg=COLORS['danger'],
                 bg=COLORS['surface']
             ).pack(pady=50)
@@ -397,7 +397,7 @@ def open_head_office_images(admin_window, admin_data=None):
             tk.Label(
                 scroll_frame,
                 text=f"📁 No documents found for {selected_dept}",
-                font=("Segoe UI", get_font_size(14)),
+                font=("Poppins", get_font_size(14)),
                 fg=COLORS['muted'],
                 bg=COLORS['surface']
             ).pack(pady=50)
@@ -418,7 +418,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Button(
             row1_frame,
             text=back_text,
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10), "bold"),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -434,7 +434,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Label(
             row1_frame,
             text=dept_text,
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 12), "bold"),
+            font=("Poppins", get_font_size(10 if is_small_screen else 12), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=(0, 15 if is_small_screen else 20))
@@ -447,7 +447,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Label(
             row1_frame,
             text="📋 Type:",
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold"),
+            font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=(0, 5))
@@ -455,7 +455,7 @@ def open_head_office_images(admin_window, admin_data=None):
         trans_type_menu = tk.OptionMenu(row1_frame, trans_type_var, *transaction_types)
         menu_width = 12 if is_small_screen else 15
         trans_type_menu.config(
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10)),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary'],
@@ -465,7 +465,7 @@ def open_head_office_images(admin_window, admin_data=None):
             width=menu_width
         )
         trans_type_menu["menu"].config(
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10)),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             activebackground=COLORS['secondary']
@@ -476,7 +476,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Label(
             row1_frame,
             text="🔍 Search:",
-            font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold"),
+            font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=(0, 5))
@@ -487,7 +487,7 @@ def open_head_office_images(admin_window, admin_data=None):
         filename_search_entry = tk.Entry(
             row1_frame,
             textvariable=filename_search_var,
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10)),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             bd=1,
@@ -527,7 +527,7 @@ def open_head_office_images(admin_window, admin_data=None):
         tk.Button(
             row1_frame,
             text=clear_text,
-            font=("Segoe UI", get_font_size(8 if is_small_screen else 9), "bold"),
+            font=("Poppins", get_font_size(8 if is_small_screen else 9), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -557,7 +557,7 @@ def open_head_office_images(admin_window, admin_data=None):
             text=download_text,
             bg=COLORS['success'],
             fg="white",
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10), "bold"),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10), "bold"),
             bd=0,
             relief="flat",
             cursor="hand2",
@@ -569,7 +569,7 @@ def open_head_office_images(admin_window, admin_data=None):
             text=delete_text,
             bg=COLORS['danger'],
             fg="white",
-            font=("Segoe UI", get_font_size(9 if is_small_screen else 10), "bold"),
+            font=("Poppins", get_font_size(9 if is_small_screen else 10), "bold"),
             bd=0,
             relief="flat",
             cursor="hand2",
@@ -730,7 +730,7 @@ def open_head_office_images(admin_window, admin_data=None):
                 tk.Label(
                     search_info_frame,
                     text=search_text,
-                    font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold"),
+                    font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold"),
                     bg=COLORS['surface'],
                     fg=COLORS['secondary']
                 ).pack(padx=8 if is_small_screen else 10, pady=4 if is_small_screen else 5)
@@ -762,7 +762,7 @@ def open_head_office_images(admin_window, admin_data=None):
                     command=on_select_all,
                     bg=COLORS['surface'],
                     fg=COLORS['text'],
-                    font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold"),
+                    font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold"),
                     activebackground=COLORS['surface'],
                     activeforeground=COLORS['secondary'],
                     selectcolor=COLORS['secondary'],
@@ -783,14 +783,14 @@ def open_head_office_images(admin_window, admin_data=None):
                 tk.Label(
                     no_docs_frame,
                     text="📁 No documents found",
-                    font=("Segoe UI", get_font_size(14 if is_small_screen else 16), "bold"),
+                    font=("Poppins", get_font_size(14 if is_small_screen else 16), "bold"),
                     fg=COLORS['muted'],
                     bg=COLORS['surface']
                 ).pack()
                 tk.Label(
                     no_docs_frame,
                     text="Try adjusting your filters",
-                    font=("Segoe UI", get_font_size(10 if is_small_screen else 12)),
+                    font=("Poppins", get_font_size(10 if is_small_screen else 12)),
                     fg=COLORS['muted'],
                     bg=COLORS['surface']
                 ).pack(pady=(5, 0))
@@ -832,7 +832,7 @@ def open_head_office_images(admin_window, admin_data=None):
                     pdf_icon_label = tk.Label(
                         top_section,
                         text="📄",
-                        font=("Segoe UI", get_font_size(20), "bold"),
+                        font=("Poppins", get_font_size(20), "bold"),
                         bg=COLORS['surface'],
                         fg=COLORS['danger'],
                         width=4,
@@ -852,7 +852,7 @@ def open_head_office_images(admin_window, admin_data=None):
                         filename_display = filename_text
 
                     tk.Label(basic_info_frame, text=filename_display,
-                             font=("Segoe UI", get_font_size(11), "bold"),
+                             font=("Poppins", get_font_size(11), "bold"),
                              bg=COLORS['surface'], fg=COLORS['text'],
                              anchor="w").pack(anchor="w", fill="x")
 
@@ -860,14 +860,14 @@ def open_head_office_images(admin_window, admin_data=None):
                     dept_text = doc.get("department", "")[:15] + "..." if len(
                         doc.get("department", "")) > 15 else doc.get("department", "")
                     tk.Label(basic_info_frame, text=f"🏢 {dept_text}",
-                             font=("Segoe UI", get_font_size(9)),
+                             font=("Poppins", get_font_size(9)),
                              bg=COLORS['surface'], fg=COLORS['muted'],
                              anchor="w").pack(anchor="w", fill="x")
 
                     trans_type = doc.get("transaction_type", "")[:20] + "..." if len(
                         doc.get("transaction_type", "")) > 20 else doc.get("transaction_type", "")
                     tk.Label(basic_info_frame, text=f"💼 {trans_type}",
-                             font=("Segoe UI", get_font_size(9)),
+                             font=("Poppins", get_font_size(9)),
                              bg=COLORS['surface'], fg=COLORS['muted'],
                              anchor="w").pack(anchor="w", fill="x")
 
@@ -880,13 +880,13 @@ def open_head_office_images(admin_window, admin_data=None):
                     tk.Checkbutton(actions_frame, text="Select", variable=select_var,
                                    command=lambda doc_id=doc["doc_id"], var=select_var: on_select(doc_id, var),
                                    bg=COLORS['surface'], fg=COLORS['text'],
-                                   font=("Segoe UI", get_font_size(9), "bold"),
+                                   font=("Poppins", get_font_size(9), "bold"),
                                    activebackground=COLORS['surface'], selectcolor=COLORS['secondary'],
                                    bd=0, highlightthickness=0).pack(side="left")
 
                     # View button on right
                     tk.Button(actions_frame,
-                              text="👁️ View", font=("Segoe UI", get_font_size(9), "bold"),
+                              text="👁️ View", font=("Poppins", get_font_size(9), "bold"),
                               bg=COLORS['accent'], fg="white",
                               bd=0, relief="flat", cursor="hand2", padx=10, pady=4,
                               command=lambda data=doc: view_pdf(data)).pack(side="right")
@@ -896,7 +896,7 @@ def open_head_office_images(admin_window, admin_data=None):
                         doc.get("uploaded_by", "")) > 15 else doc.get("uploaded_by", "")
                     upload_info = f"👤 {uploaded_by} • ⏰ {format_timestamp(doc.get('timestamp', ''))}"
                     tk.Label(actions_frame, text=upload_info,
-                             font=("Segoe UI", get_font_size(8)),
+                             font=("Poppins", get_font_size(8)),
                              bg=COLORS['surface'], fg=COLORS['muted']).pack(side="left", padx=(20, 0))
 
                 else:
@@ -907,7 +907,7 @@ def open_head_office_images(admin_window, admin_data=None):
                     pdf_icon_label = tk.Label(
                         card_frame,
                         text="📄\nPDF",
-                        font=("Segoe UI", get_font_size(16), "bold"),
+                        font=("Poppins", get_font_size(16), "bold"),
                         bg=COLORS['surface'],
                         fg=COLORS['danger'],
                         width=10,
@@ -943,9 +943,9 @@ def open_head_office_images(admin_window, admin_data=None):
                         row = tk.Frame(info_frame, bg=COLORS['surface'])
                         row.pack(anchor="w", pady=3, fill="x")
 
-                        tk.Label(row, text=f"{label}:", font=("Segoe UI", 10, "bold"),
+                        tk.Label(row, text=f"{label}:", font=("Poppins", 10, "bold"),
                                  bg=COLORS['surface'], fg=COLORS['text'], width=18, anchor="w").pack(side="left")
-                        tk.Label(row, text=val, font=("Segoe UI", 10, "bold" if "⭐" in str(val) else "normal"),
+                        tk.Label(row, text=val, font=("Poppins", 10, "bold" if "⭐" in str(val) else "normal"),
                                  bg=COLORS['surface'], fg=text_color, anchor="w", wraplength=400).pack(side="left")
 
                     # Actions
@@ -955,12 +955,12 @@ def open_head_office_images(admin_window, admin_data=None):
                     select_var = tk.BooleanVar(value=doc["doc_id"] in selected_documents)
                     tk.Checkbutton(actions_frame, text="Select", variable=select_var,
                                    command=lambda doc_id=doc["doc_id"], var=select_var: on_select(doc_id, var),
-                                   bg=COLORS['surface'], fg=COLORS['text'], font=("Segoe UI", 10, "bold"),
+                                   bg=COLORS['surface'], fg=COLORS['text'], font=("Poppins", 10, "bold"),
                                    activebackground=COLORS['surface'], selectcolor=COLORS['secondary'],
                                    bd=0, highlightthickness=0).pack(pady=(0, 5))
 
                     tk.Button(actions_frame,
-                              text="👁️ View PDF", font=("Segoe UI", 9, "bold"), bg=COLORS['accent'], fg="white",
+                              text="👁️ View PDF", font=("Poppins", 9, "bold"), bg=COLORS['accent'], fg="white",
                               bd=0, relief="flat", cursor="hand2", padx=12, pady=6,
                               command=lambda data=doc: view_pdf(data)).pack()
 
@@ -979,7 +979,7 @@ def open_head_office_images(admin_window, admin_data=None):
             prev_btn = tk.Button(nav_frame, text=prev_text,
                                  state="normal" if current_page[0] > 0 else "disabled",
                                  bg=COLORS['secondary'] if current_page[0] > 0 else COLORS['primary'],
-                                 fg="white", font=("Segoe UI", get_font_size(9 if is_small_screen else 10), "bold"),
+                                 fg="white", font=("Poppins", get_font_size(9 if is_small_screen else 10), "bold"),
                                  bd=0, relief="flat",
                                  cursor="hand2", padx=12 if is_small_screen else 20,
                                  pady=6 if is_small_screen else 8,
@@ -992,7 +992,7 @@ def open_head_office_images(admin_window, admin_data=None):
             tk.Label(nav_frame,
                      text=page_text,
                      bg=COLORS['surface'], fg=COLORS['text'],
-                     font=("Segoe UI", get_font_size(10 if is_small_screen else 11), "bold")).pack(side="left",
+                     font=("Poppins", get_font_size(10 if is_small_screen else 11), "bold")).pack(side="left",
                                                                                                    padx=10 if is_small_screen else 20)
 
       
@@ -1000,7 +1000,7 @@ def open_head_office_images(admin_window, admin_data=None):
             next_btn = tk.Button(nav_frame, text=next_text,
                                  state="normal" if end < len(filtered_documents) else "disabled",
                                  bg=COLORS['secondary'] if end < len(filtered_documents) else COLORS['primary'],
-                                 fg="white", font=("Segoe UI", get_font_size(9 if is_small_screen else 10), "bold"),
+                                 fg="white", font=("Poppins", get_font_size(9 if is_small_screen else 10), "bold"),
                                  bd=0, relief="flat",
                                  cursor="hand2", padx=12 if is_small_screen else 20,
                                  pady=6 if is_small_screen else 8,

@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import os
 import time
@@ -70,7 +70,7 @@ def create_modern_button(parent, text, command, bg_color, hover_color=None, widt
         command=command,
         bg=bg_color,
         fg='white',
-        font=('Segoe UI', 10, 'bold'),
+        font=('Poppins', 10, 'bold'),
         relief='flat',
         cursor='hand2',
         padx=20,
@@ -164,7 +164,7 @@ def open_head_office_popup(parent_admin):
             no_files_label = tk.Label(
                 file_list_frame,
                 text="📂 No files selected\nClick 'Add Files' to select documents",
-                font=('Segoe UI', 10),
+                font=('Poppins', 10),
                 bg=COLORS['light'],
                 fg=COLORS['text_light'],
                 justify='center'
@@ -219,7 +219,7 @@ def open_head_office_popup(parent_admin):
             name_label = tk.Label(
                 info_frame,
                 text=f"{status_icon} {display_name}",
-                font=('Segoe UI', 9, 'bold'),
+                font=('Poppins', 9, 'bold'),
                 bg=COLORS['white'],
                 fg=status_color,
                 anchor='w'
@@ -229,7 +229,7 @@ def open_head_office_popup(parent_admin):
             size_label = tk.Label(
                 info_frame,
                 text=f"{format_file_size(file_info['size'])} • {file_info['status'].title()}",
-                font=('Segoe UI', 8),
+                font=('Poppins', 8),
                 bg=COLORS['white'],
                 fg=COLORS['text_light'],
                 anchor='w'
@@ -243,7 +243,7 @@ def open_head_office_popup(parent_admin):
                     command=lambda idx=i: remove_file(idx),
                     bg=COLORS['danger'],
                     fg='white',
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Poppins', 10, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=2,
@@ -494,7 +494,7 @@ def open_head_office_popup(parent_admin):
     header_label = tk.Label(
         header_frame,
         text="📋 Record Management System",
-        font=('Segoe UI', 16, 'bold'),
+        font=('Poppins', 16, 'bold'),
         bg=COLORS['primary'],
         fg='white',
         pady=15
@@ -532,7 +532,7 @@ def open_head_office_popup(parent_admin):
     corp_label = tk.Label(
         corp_section,
         text="🏢 Corporation",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -543,7 +543,7 @@ def open_head_office_popup(parent_admin):
         corp_section,
         textvariable=corporation_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=dept_manager.get_corporations()
     )
     corporation_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -555,7 +555,7 @@ def open_head_office_popup(parent_admin):
     dept_label = tk.Label(
         dept_section,
         text="🏢 Department",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -566,7 +566,7 @@ def open_head_office_popup(parent_admin):
         dept_section,
         textvariable=department_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=dept_manager.get_departments()
     )
     department_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -579,7 +579,7 @@ def open_head_office_popup(parent_admin):
     trans_label = tk.Label(
         trans_section,
         text="📋 Transaction Type",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -590,7 +590,7 @@ def open_head_office_popup(parent_admin):
         trans_section,
         textvariable=transaction_type_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=[]
     )
     transaction_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -602,7 +602,7 @@ def open_head_office_popup(parent_admin):
     sub_category_label = tk.Label(
         sub_category_section,
         text="📚 Sub-Category",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -613,7 +613,7 @@ def open_head_office_popup(parent_admin):
         sub_category_section,
         textvariable=sub_category_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=[]
     )
     sub_category_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -625,7 +625,7 @@ def open_head_office_popup(parent_admin):
     tk.Label(
         uploaded_by_section,
         text="👤 Uploaded By",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -634,7 +634,7 @@ def open_head_office_popup(parent_admin):
     uploaded_by_entry = tk.Entry(
         uploaded_by_section,
         textvariable=uploaded_by_var,
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         relief='solid',
         bd=1,
         bg=COLORS['white'],
@@ -663,7 +663,7 @@ def open_head_office_popup(parent_admin):
     helper_label = tk.Label(
         uploaded_by_section,
         text="💡 Enter the name of the person uploading these documents",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'
@@ -680,7 +680,7 @@ def open_head_office_popup(parent_admin):
     tk.Label(
         file_header_frame,
         text="📎 Document Files",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -689,7 +689,7 @@ def open_head_office_popup(parent_admin):
     files_info_label = tk.Label(
         file_header_frame,
         text="0 files selected",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='e'
@@ -731,7 +731,7 @@ def open_head_office_popup(parent_admin):
     formats_label = tk.Label(
         file_section,
         text="💡 Supported: PDF)",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'
@@ -745,7 +745,7 @@ def open_head_office_popup(parent_admin):
     tk.Label(
         progress_section,
         text="📊 Upload Progress",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=COLORS['light'],
         fg=COLORS['text'],
         anchor='w'
@@ -762,7 +762,7 @@ def open_head_office_popup(parent_admin):
     status_label = tk.Label(
         progress_section,
         text="Ready to upload",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=COLORS['light'],
         fg=COLORS['text_light'],
         anchor='w'

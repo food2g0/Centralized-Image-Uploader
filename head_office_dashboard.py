@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import os
 import time
@@ -104,7 +104,7 @@ def create_modern_button(parent, text, command, bg_color, hover_color=None, widt
         command=command,
         bg=bg_color,
         fg='white',
-        font=('Segoe UI', font_size, 'bold'),
+        font=('Poppins', font_size, 'bold'),
         relief='flat',
         cursor='hand2',
         padx=pad_x,
@@ -173,7 +173,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     corp_label = tk.Label(
         corp_section,
         text="🏢 Corporation (Type to search)",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -189,7 +189,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     search_entry = tk.Entry(
         search_frame,
         textvariable=search_var,
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         relief='flat',
         bd=0,
         bg=PRO_COLORS['input_bg'],
@@ -202,7 +202,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     results_frame = tk.Frame(search_frame, bg=PRO_COLORS['input_bg'])
     results_listbox = tk.Listbox(
         results_frame,
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         height=6,
         relief='flat',
         bd=0,
@@ -220,7 +220,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
     selected_label = tk.Label(
         selected_frame,
         text="No corporation selected",
-        font=('Segoe UI', 10, 'bold'),
+        font=('Poppins', 10, 'bold'),
         bg=PRO_COLORS['success'],
         fg='white',
         pady=8
@@ -283,7 +283,7 @@ def create_corporation_section_alternative(form_frame, corporation_var, all_corp
         command=clear_selection,
         bg=PRO_COLORS['warning'],
         fg='#000000',
-        font=('Segoe UI', 8, 'bold'),
+        font=('Poppins', 8, 'bold'),
         relief='flat',
         cursor='hand2',
         padx=10,
@@ -388,7 +388,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
             no_files_label = tk.Label(
                 file_list_frame,
                 text="📂 No files selected\nClick 'Add Files' to select documents",
-                font=('Segoe UI', 10),
+                font=('Poppins', 10),
                 bg=PRO_COLORS['input_bg'],
                 fg=PRO_COLORS['text_secondary'],
                 justify='center'
@@ -443,7 +443,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
             name_label = tk.Label(
                 info_frame,
                 text=f"{status_icon} {display_name}",
-                font=('Segoe UI', 9, 'bold'),
+                font=('Poppins', 9, 'bold'),
                 bg=PRO_COLORS['card_bg'],
                 fg=status_color,
                 anchor='w'
@@ -453,7 +453,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
             size_label = tk.Label(
                 info_frame,
                 text=f"{format_file_size(file_info['size'])} • {file_info['status'].title()}",
-                font=('Segoe UI', 8),
+                font=('Poppins', 8),
                 bg=PRO_COLORS['card_bg'],
                 fg=PRO_COLORS['text_secondary'],
                 anchor='w'
@@ -467,7 +467,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
                     command=lambda idx=i: remove_file(idx),
                     bg=PRO_COLORS['danger'],
                     fg='white',
-                    font=('Segoe UI', 10, 'bold'),
+                    font=('Poppins', 10, 'bold'),
                     relief='flat',
                     cursor='hand2',
                     width=2,
@@ -762,7 +762,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         title_frame,
         text=f"📤 HEAD OFFICE PORTAL",
-        font=('Segoe UI', 12, 'bold'),
+        font=('Poppins', 12, 'bold'),
         bg=PRO_COLORS['bg_medium'],
         fg=PRO_COLORS['text_primary']
     ).pack(side='left')
@@ -770,7 +770,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         title_frame,
         text=f"  v{VERSION}",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=PRO_COLORS['bg_medium'],
         fg=PRO_COLORS['text_secondary']
     ).pack(side='left')
@@ -785,7 +785,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
         command=toggle_fullscreen,
         bg=PRO_COLORS['bg_light'],
         fg=PRO_COLORS['text_primary'],
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         relief='flat',
         cursor='hand2',
         padx=10,
@@ -798,7 +798,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         controls_frame,
         text="F11: Fullscreen | ESC: Exit",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=PRO_COLORS['bg_medium'],
         fg=PRO_COLORS['text_secondary']
     ).pack(side='left', padx=(10, 0))
@@ -837,7 +837,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     header_label = tk.Label(
         header_inner,
         text=f"{dept_icon} {user_department} - Document Upload",
-        font=('Segoe UI', 18, 'bold'),
+        font=('Poppins', 18, 'bold'),
         bg=PRO_COLORS['accent'],
         fg='white',
         pady=18
@@ -854,7 +854,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         user_info_inner,
         text=f"👤 {username}",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary']
     ).pack(side='left')
@@ -862,7 +862,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         user_info_inner,
         text="  |  ",
-        font=('Segoe UI', 11),
+        font=('Poppins', 11),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_secondary']
     ).pack(side='left')
@@ -870,7 +870,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         user_info_inner,
         text=f"🏢 {user_department}",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['success']
     ).pack(side='left')
@@ -879,7 +879,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         user_info_inner,
         text="● Online",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['success']
     ).pack(side='right')
@@ -946,7 +946,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     trans_label = tk.Label(
         trans_section,
         text=f"📋 {user_department.replace(' Department', '')} Transaction Type",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -959,7 +959,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
         trans_section,
         textvariable=transaction_type_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=dept_transactions
     )
     transaction_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -971,7 +971,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     sub_category_label = tk.Label(
         sub_category_section,
         text="📚 Sub-Category",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -982,7 +982,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
         sub_category_section,
         textvariable=sub_category_var,
         state="readonly",
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         values=[]
     )
     sub_category_dropdown.pack(fill='x', padx=15, pady=(0, 15))
@@ -994,7 +994,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         uploaded_by_section,
         text="👤 Uploaded By",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -1003,7 +1003,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     uploaded_by_entry = tk.Entry(
         uploaded_by_section,
         textvariable=uploaded_by_var,
-        font=('Segoe UI', 10),
+        font=('Poppins', 10),
         relief='flat',
         bd=0,
         bg=PRO_COLORS['input_bg'],
@@ -1033,7 +1033,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     helper_label = tk.Label(
         uploaded_by_section,
         text="💡 Enter the name of the person uploading these documents",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_secondary'],
         anchor='w'
@@ -1050,7 +1050,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         file_header_frame,
         text="📎 Document Files",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -1059,7 +1059,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     files_info_label = tk.Label(
         file_header_frame,
         text="0 files selected",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_secondary'],
         anchor='e'
@@ -1102,7 +1102,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     formats_label = tk.Label(
         file_section,
         text="💡 Supported: PDF, JPG, PNG, GIF, BMP, WebP (Max 100MB per file)",
-        font=('Segoe UI', 8),
+        font=('Poppins', 8),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_secondary'],
         anchor='w'
@@ -1116,7 +1116,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     tk.Label(
         progress_section,
         text="📊 Upload Progress",
-        font=('Segoe UI', 11, 'bold'),
+        font=('Poppins', 11, 'bold'),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['text_primary'],
         anchor='w'
@@ -1133,7 +1133,7 @@ def open_head_office_dashboard(next_user_data, admin_data=None):
     status_label = tk.Label(
         progress_section,
         text="● Ready to upload",
-        font=('Segoe UI', 9),
+        font=('Poppins', 9),
         bg=PRO_COLORS['card_bg'],
         fg=PRO_COLORS['success'],
         anchor='w'

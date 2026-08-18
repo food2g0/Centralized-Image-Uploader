@@ -1,4 +1,4 @@
-"""
+﻿"""
 Test which branches are loaded for Liaison-Compliance KYC view
 """
 

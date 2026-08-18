@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from tkcalendar import DateEntry
 import os
@@ -156,7 +156,7 @@ def open_dashboard(user_data):
             header_frame = tk.Frame(img_win, bg="#1e293b", height=50)
             header_frame.pack(fill="x")
             header_frame.pack_propagate(False)
-            tk.Label(header_frame, text="Image Preview", font=("Segoe UI", 14, "bold"),
+            tk.Label(header_frame, text="Image Preview", font=("Poppins", 14, "bold"),
                      bg="#1e293b", fg="white").pack(side="left", padx=20, pady=10)
 
             # Image container
@@ -175,12 +175,12 @@ def open_dashboard(user_data):
                 label.pack(expand=True, pady=20)
             except Exception as e:
                 tk.Label(img_container, text=f"Cannot display image: {e}",
-                         font=("Segoe UI", 11), fg="#ef4444", bg="white").pack(expand=True)
+                         font=("Poppins", 11), fg="#ef4444", bg="white").pack(expand=True)
 
             # Close button
             btn_frame = tk.Frame(img_win, bg="#f8f9fa")
             btn_frame.pack(fill="x", padx=20, pady=(0, 20))
-            close_btn = tk.Button(btn_frame, text="Close", font=("Segoe UI", 10, "bold"),
+            close_btn = tk.Button(btn_frame, text="Close", font=("Poppins", 10, "bold"),
                                   bg="#6b7280", fg="white", activebackground="#4b5563",
                                   relief="flat", padx=30, pady=8, cursor="hand2",
                                   command=img_win.destroy)
@@ -206,7 +206,7 @@ def open_dashboard(user_data):
         header_frame = tk.Frame(confirm_win, bg="#1e293b", height=60)
         header_frame.pack(fill="x")
         header_frame.pack_propagate(False)
-        tk.Label(header_frame, text="Upload Confirmation", font=("Segoe UI", 16, "bold"),
+        tk.Label(header_frame, text="Upload Confirmation", font=("Poppins", 16, "bold"),
                  bg="#1e293b", fg="white").pack(side="left", padx=30, pady=15)
 
         # Info section
@@ -216,16 +216,16 @@ def open_dashboard(user_data):
         info_inner = tk.Frame(info_section, bg="white")
         info_inner.pack(fill="x", padx=20, pady=15)
 
-        tk.Label(info_inner, text="Upload Details", font=("Segoe UI", 12, "bold"),
+        tk.Label(info_inner, text="Upload Details", font=("Poppins", 12, "bold"),
                  bg="white", fg="#1f2937").pack(anchor="w")
 
         details_frame = tk.Frame(info_inner, bg="white")
         details_frame.pack(fill="x", pady=(8, 0))
 
         tk.Label(details_frame, text=f"Transaction Type: {transaction_var.get()}",
-                 font=("Segoe UI", 10), bg="white", fg="#4b5563").pack(anchor="w")
+                 font=("Poppins", 10), bg="white", fg="#4b5563").pack(anchor="w")
         tk.Label(details_frame, text=f"Date: {date_var.get()}",
-                 font=("Segoe UI", 10), bg="white", fg="#4b5563").pack(anchor="w")
+                 font=("Poppins", 10), bg="white", fg="#4b5563").pack(anchor="w")
 
         # Files section
         files_section = tk.Frame(confirm_win, bg="white", relief="solid", bd=1)
@@ -233,7 +233,7 @@ def open_dashboard(user_data):
 
         files_header = tk.Frame(files_section, bg="#f1f5f9")
         files_header.pack(fill="x")
-        tk.Label(files_header, text="Selected Files", font=("Segoe UI", 12, "bold"),
+        tk.Label(files_header, text="Selected Files", font=("Poppins", 12, "bold"),
                  bg="#f1f5f9", fg="#1f2937").pack(side="left", padx=20, pady=10)
 
         table_frame = tk.Frame(files_section, bg="white")
@@ -246,11 +246,11 @@ def open_dashboard(user_data):
                         fieldbackground="white",
                         background="white",
                         foreground="#374151",
-                        font=("Segoe UI", 10))
+                        font=("Poppins", 10))
         style.configure("Treeview.Heading",
                         background="#e5e7eb",
                         foreground="#111827",
-                        font=("Segoe UI", 10, "bold"))
+                        font=("Poppins", 10, "bold"))
 
         tree = ttk.Treeview(table_frame, columns=("Filename", "View"), show="headings", height=8)
         tree.heading("Filename", text="Filename")
@@ -281,13 +281,13 @@ def open_dashboard(user_data):
         btn_frame = tk.Frame(confirm_win, bg="#f8f9fa")
         btn_frame.pack(fill="x", padx=20, pady=(0, 20))
 
-        cancel_btn = tk.Button(btn_frame, text="Cancel", font=("Segoe UI", 11, "bold"),
+        cancel_btn = tk.Button(btn_frame, text="Cancel", font=("Poppins", 11, "bold"),
                                bg="#ef4444", fg="white", activebackground="#dc2626",
                                relief="flat", padx=25, pady=10, cursor="hand2",
                                command=confirm_win.destroy)
         cancel_btn.pack(side="left")
 
-        upload_btn = tk.Button(btn_frame, text="Confirm Upload", font=("Segoe UI", 11, "bold"),
+        upload_btn = tk.Button(btn_frame, text="Confirm Upload", font=("Poppins", 11, "bold"),
                                bg="#10b981", fg="white", activebackground="#059669",
                                relief="flat", padx=25, pady=10, cursor="hand2",
                                command=confirm_upload)
@@ -365,17 +365,17 @@ def open_dashboard(user_data):
                 header_frame = tk.Frame(prompt, bg="#1e293b", height=50)
                 header_frame.pack(fill="x")
                 header_frame.pack_propagate(False)
-                tk.Label(header_frame, text="Edit Filename", font=("Segoe UI", 12, "bold"),
+                tk.Label(header_frame, text="Edit Filename", font=("Poppins", 12, "bold"),
                          bg="#1e293b", fg="white").pack(side="left", padx=20, pady=12)
 
                 # Content
                 content_frame = tk.Frame(prompt, bg="white", relief="solid", bd=1)
                 content_frame.pack(expand=True, fill="both", padx=20, pady=20)
 
-                tk.Label(content_frame, text="Enter image filename:", font=("Segoe UI", 11),
+                tk.Label(content_frame, text="Enter image filename:", font=("Poppins", 11),
                          bg="white", fg="#374151").pack(pady=(20, 5))
 
-                name_entry = tk.Entry(content_frame, font=("Segoe UI", 11), relief="solid", bd=1,
+                name_entry = tk.Entry(content_frame, font=("Poppins", 11), relief="solid", bd=1,
                                       bg="#f9fafb")
                 name_entry.insert(0, default_name)
                 name_entry.pack(pady=5, padx=30, fill="x")
@@ -383,7 +383,7 @@ def open_dashboard(user_data):
                 btn_frame = tk.Frame(content_frame, bg="white")
                 btn_frame.pack(fill="x", padx=30, pady=20)
 
-                tk.Button(btn_frame, text="Confirm & Upload", font=("Segoe UI", 10, "bold"),
+                tk.Button(btn_frame, text="Confirm & Upload", font=("Poppins", 10, "bold"),
                           bg="#10b981", fg="white", activebackground="#059669",
                           relief="flat", padx=20, pady=8, cursor="hand2",
                           command=confirm_filename).pack()
@@ -536,11 +536,11 @@ def open_dashboard(user_data):
             header_frame.pack_propagate(False)
             
             tk.Label(header_frame, text=f"My Uploads - {branch}",
-                     font=("Segoe UI", 16, "bold"),
+                     font=("Poppins", 16, "bold"),
                      bg="#1e293b", fg="white").pack(side="left", padx=30, pady=15)
             
             total_label = tk.Label(header_frame, text=f"Total: {total_count} images",
-                                   font=("Segoe UI", 12),
+                                   font=("Poppins", 12),
                                    bg="#1e293b", fg="#94a3b8")
             total_label.pack(side="right", padx=30)
             
@@ -551,31 +551,31 @@ def open_dashboard(user_data):
             filter_inner = tk.Frame(filter_frame, bg="white")
             filter_inner.pack(fill="x", padx=20, pady=15)
             
-            tk.Label(filter_inner, text="Filter by:", font=("Segoe UI", 11, "bold"),
+            tk.Label(filter_inner, text="Filter by:", font=("Poppins", 11, "bold"),
                      bg="white", fg="#374151").pack(side="left", padx=(0, 10))
             
             # Transaction type filter
             tk.Label(filter_inner, text="Transaction Type:",
-                     font=("Segoe UI", 10), bg="white", fg="#6b7280").pack(side="left", padx=(0, 5))
+                     font=("Poppins", 10), bg="white", fg="#6b7280").pack(side="left", padx=(0, 5))
             
             filter_var = tk.StringVar(value="All")
             transaction_filter = ttk.Combobox(filter_inner, textvariable=filter_var,
                                             width=20, state="readonly",
-                                            font=("Segoe UI", 10))
+                                            font=("Poppins", 10))
             
             transaction_filter['values'] = ["All"] + sorted(list(transaction_types_in_data))
             transaction_filter.pack(side="left", padx=(0, 20))
             
             # Date filter
             tk.Label(filter_inner, text="Date:",
-                     font=("Segoe UI", 10), bg="white", fg="#6b7280").pack(side="left", padx=(0, 5))
+                     font=("Poppins", 10), bg="white", fg="#6b7280").pack(side="left", padx=(0, 5))
             
             sorted_dates = sorted(list(dates_in_data), reverse=True)
             default_date = sorted_dates[0] if sorted_dates else "All"
             date_filter_var = tk.StringVar(value=default_date)
             date_filter = ttk.Combobox(filter_inner, textvariable=date_filter_var,
                                       width=15, state="readonly",
-                                      font=("Segoe UI", 10))
+                                      font=("Poppins", 10))
             
             date_filter['values'] = ["All"] + sorted_dates
             date_filter.pack(side="left", padx=(0, 20))
@@ -620,13 +620,13 @@ def open_dashboard(user_data):
             
             # Page info label
             page_info_label = tk.Label(pagination_inner, text="",
-                                      font=("Segoe UI", 10),
+                                      font=("Poppins", 10),
                                       bg="white", fg="#374151")
             page_info_label.pack(side="left", padx=(0, 20))
             
             # Previous button
             prev_btn = tk.Button(pagination_inner, text="◀ Previous",
-                                font=("Segoe UI", 10, "bold"),
+                                font=("Poppins", 10, "bold"),
                                 bg="#6b7280", fg="white",
                                 activebackground="#4b5563",
                                 relief="flat", padx=15, pady=5,
@@ -636,7 +636,7 @@ def open_dashboard(user_data):
             
             # Next button
             next_btn = tk.Button(pagination_inner, text="Next ▶",
-                                font=("Segoe UI", 10, "bold"),
+                                font=("Poppins", 10, "bold"),
                                 bg="#10b981", fg="white",
                                 activebackground="#059669",
                                 relief="flat", padx=15, pady=5,
@@ -645,12 +645,12 @@ def open_dashboard(user_data):
             
             # Page size selector
             tk.Label(pagination_inner, text="Items per page:",
-                     font=("Segoe UI", 10), bg="white", fg="#6b7280").pack(side="right", padx=(20, 5))
+                     font=("Poppins", 10), bg="white", fg="#6b7280").pack(side="right", padx=(20, 5))
             
             page_size_var = tk.StringVar(value="50")
             page_size_combo = ttk.Combobox(pagination_inner, textvariable=page_size_var,
                                           width=5, state="readonly",
-                                          font=("Segoe UI", 10),
+                                          font=("Poppins", 10),
                                           values=["25", "50", "100"])
             page_size_combo.pack(side="right")
             
@@ -780,7 +780,7 @@ def open_dashboard(user_data):
             
             # Now that update_table is defined, add the refresh button
             refresh_btn = tk.Button(filter_inner, text="🔍 Apply",
-                                   font=("Segoe UI", 10, "bold"),
+                                   font=("Poppins", 10, "bold"),
                                    bg="#10b981", fg="white",
                                    relief="flat", padx=15, pady=5,
                                    cursor="hand2",
@@ -827,11 +827,11 @@ def open_dashboard(user_data):
                 header_left.pack(side="left", fill="both", expand=True, padx=20, pady=15)
                 
                 tk.Label(header_left, text=filename,
-                        font=("Segoe UI", 14, "bold"), bg="#1e293b", fg="white").pack(anchor="w")
+                        font=("Poppins", 14, "bold"), bg="#1e293b", fg="white").pack(anchor="w")
                 
                 info_text = f"Transaction: {data.get('transaction_type', 'N/A')} | Date: {data.get('date', 'N/A')} | Uploaded by: {data.get('uploaded_by', 'N/A')}"
                 tk.Label(header_left, text=info_text,
-                        font=("Segoe UI", 9), bg="#1e293b", fg="#94a3b8").pack(anchor="w")
+                        font=("Poppins", 9), bg="#1e293b", fg="#94a3b8").pack(anchor="w")
                 
                 # Image container
                 img_container = tk.Frame(img_win, bg="white", relief="solid", bd=1)
@@ -840,7 +840,7 @@ def open_dashboard(user_data):
                 # Try to load and display image from URL
                 try:
                     loading_label = tk.Label(img_container, text="Loading image...",
-                                           font=("Segoe UI", 12), bg="white", fg="#6b7280")
+                                           font=("Poppins", 12), bg="white", fg="#6b7280")
                     loading_label.pack(expand=True)
                     img_win.update()
                     
@@ -876,7 +876,7 @@ def open_dashboard(user_data):
                     webbrowser.open(image_url)
                 
                 browser_btn = tk.Button(btn_frame, text="🌐 Open in Browser",
-                                       font=("Segoe UI", 10, "bold"),
+                                       font=("Poppins", 10, "bold"),
                                        bg="#3b82f6", fg="white",
                                        activebackground="#2563eb",
                                        relief="flat", padx=20, pady=8,
@@ -886,7 +886,7 @@ def open_dashboard(user_data):
                 
                 # Close button
                 close_btn = tk.Button(btn_frame, text="Close",
-                                     font=("Segoe UI", 10, "bold"),
+                                     font=("Poppins", 10, "bold"),
                                      bg="#6b7280", fg="white",
                                      activebackground="#4b5563",
                                      relief="flat", padx=20, pady=8,
@@ -902,7 +902,7 @@ def open_dashboard(user_data):
             bottom_frame.pack(fill="x", padx=20, pady=(0, 20))
             
             close_main_btn = tk.Button(bottom_frame, text="Close",
-                                      font=("Segoe UI", 11, "bold"),
+                                      font=("Poppins", 11, "bold"),
                                       bg="#6b7280", fg="white",
                                       activebackground="#4b5563",
                                       relief="flat", padx=30, pady=10,
@@ -938,7 +938,7 @@ def open_dashboard(user_data):
                     fieldbackground="white",
                     background="white",
                     foreground="#374151",
-                    font=("Segoe UI", 11),
+                    font=("Poppins", 11),
                     relief="solid",
                     borderwidth=1)
 
@@ -951,17 +951,17 @@ def open_dashboard(user_data):
     header_left.pack(side="left", fill="both", expand=True, padx=30, pady=20)
 
     tk.Label(header_left, text="Record Management System",
-             font=("Segoe UI", 20, "bold"), bg="#1e293b", fg="white").pack(anchor="w")
+             font=("Poppins", 20, "bold"), bg="#1e293b", fg="white").pack(anchor="w")
     tk.Label(header_left, text="Professional Record Management Solution",
-             font=("Segoe UI", 11), bg="#1e293b", fg="#94a3b8").pack(anchor="w", pady=(2, 0))
+             font=("Poppins", 11), bg="#1e293b", fg="#94a3b8").pack(anchor="w", pady=(2, 0))
 
     header_right = tk.Frame(header, bg="#1e293b")
     header_right.pack(side="right", padx=30, pady=20)
 
     tk.Label(header_right, text=f"Branch: {branch}",
-             font=("Segoe UI", 12, "bold"), bg="#1e293b", fg="#e2e8f0").pack(anchor="e")
+             font=("Poppins", 12, "bold"), bg="#1e293b", fg="#e2e8f0").pack(anchor="e")
     tk.Label(header_right, text=f"Corporation: {corporation}",
-             font=("Segoe UI", 10), bg="#1e293b", fg="#94a3b8").pack(anchor="e")
+             font=("Poppins", 10), bg="#1e293b", fg="#94a3b8").pack(anchor="e")
 
     # ✅ SCROLLABLE MAIN CONTENT AREA
     main_container = tk.Frame(dash, bg="#f8f9fa")
@@ -1010,7 +1010,7 @@ def open_dashboard(user_data):
     # Form header
     form_header = tk.Frame(form_card, bg="#f1f5f9")
     form_header.pack(fill="x")
-    tk.Label(form_header, text="Upload Documents", font=("Segoe UI", 16, "bold"),
+    tk.Label(form_header, text="Upload Documents", font=("Poppins", 16, "bold"),
              bg="#f1f5f9", fg="#1f2937").pack(side="left", padx=30, pady=15)
 
     # Form body
@@ -1025,10 +1025,10 @@ def open_dashboard(user_data):
     transaction_frame = tk.Frame(fields_frame, bg="white")
     transaction_frame.pack(fill="x", pady=(0, 20))
 
-    tk.Label(transaction_frame, text="Transaction Type", font=("Segoe UI", 12, "bold"),
+    tk.Label(transaction_frame, text="Transaction Type", font=("Poppins", 12, "bold"),
              bg="white", fg="#374151").pack(anchor="w")
     tk.Label(transaction_frame, text="Select the type of transaction for these documents",
-             font=("Segoe UI", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
+             font=("Poppins", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
     # Import corporation groups to determine allowed transaction types
     from corporations import group1_corporations, group2_corporations, group3_corporations
@@ -1092,7 +1092,7 @@ def open_dashboard(user_data):
     transaction_var = tk.StringVar(value=transaction_types[0])
     transaction_dropdown = ttk.Combobox(transaction_frame, textvariable=transaction_var,
                                         values=transaction_types, state="readonly",
-                                        font=("Segoe UI", 11), height=10)
+                                        font=("Poppins", 11), height=10)
     transaction_dropdown.current(0)
     transaction_dropdown.pack(fill="x")
     
@@ -1114,12 +1114,12 @@ def open_dashboard(user_data):
             requires_lotes = True
         
         if requires_lotes:
-            tk.Label(palawan_field_frame, text="Lotes", font=("Segoe UI", 12, "bold"),
+            tk.Label(palawan_field_frame, text="Lotes", font=("Poppins", 12, "bold"),
                      bg="white", fg="#374151").pack(anchor="w")
             tk.Label(palawan_field_frame, text="Enter lotes/reference number (optional)",
-                     font=("Segoe UI", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
+                     font=("Poppins", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
-            palawan_entry = tk.Entry(palawan_field_frame, font=("Segoe UI", 11),
+            palawan_entry = tk.Entry(palawan_field_frame, font=("Poppins", 11),
                                      relief="solid", bd=1)
             palawan_entry.pack(fill="x", ipady=8)
 
@@ -1140,10 +1140,10 @@ def open_dashboard(user_data):
     date_frame = tk.Frame(fields_frame, bg="white")
     date_frame.pack(fill="x", pady=(0, 20))
 
-    tk.Label(date_frame, text="Transaction Date", font=("Segoe UI", 12, "bold"),
+    tk.Label(date_frame, text="Transaction Date", font=("Poppins", 12, "bold"),
              bg="white", fg="#374151").pack(anchor="w")
     tk.Label(date_frame, text="Date when the transaction occurred",
-             font=("Segoe UI", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
+             font=("Poppins", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
     # Create container for date input and button
     date_input_frame = tk.Frame(date_frame, bg="white")
@@ -1155,7 +1155,7 @@ def open_dashboard(user_data):
     # ✅ BULLETPROOF SOLUTION: Custom date entry with separate calendar popup
     date_entry = tk.Entry(date_input_frame,
                           textvariable=date_var,
-                          font=("Segoe UI", 11),
+                          font=("Poppins", 11),
                           state="readonly",
                           relief="solid",
                           bd=1,
@@ -1167,7 +1167,7 @@ def open_dashboard(user_data):
     # Calendar button
     calendar_btn = tk.Button(date_input_frame,
                              text="📅",
-                             font=("Segoe UI", 12),
+                             font=("Poppins", 12),
                              bg="#10b981",
                              fg="white",
                              relief="flat",
@@ -1196,7 +1196,7 @@ def open_dashboard(user_data):
         header_frame.pack(fill="x")
         header_frame.pack_propagate(False)
         tk.Label(header_frame, text="Select Transaction Date",
-                 font=("Segoe UI", 12, "bold"),
+                 font=("Poppins", 12, "bold"),
                  bg="#1e293b", fg="white").pack(pady=10)
 
         # Calendar widget (this time without readonly issues)
@@ -1211,7 +1211,7 @@ def open_dashboard(user_data):
         cal = Calendar(cal_popup,
                        selectmode='day',
                        date_pattern='yyyy-mm-dd',
-                       font=("Segoe UI", 10),
+                       font=("Poppins", 10),
                        selectbackground="#10b981",
                        selectforeground="white",
                        normalbackground="white",
@@ -1242,7 +1242,7 @@ def open_dashboard(user_data):
 
         # Cancel button
         cancel_btn = tk.Button(btn_frame, text="Cancel",
-                               font=("Segoe UI", 10, "bold"),
+                               font=("Poppins", 10, "bold"),
                                bg="#6b7280", fg="white",
                                relief="flat", padx=20, pady=8,
                                cursor="hand2",
@@ -1251,7 +1251,7 @@ def open_dashboard(user_data):
 
         # Select button
         select_btn = tk.Button(btn_frame, text="Select Date",
-                               font=("Segoe UI", 10, "bold"),
+                               font=("Poppins", 10, "bold"),
                                bg="#10b981", fg="white",
                                relief="flat", padx=20, pady=8,
                                cursor="hand2",
@@ -1272,13 +1272,13 @@ def open_dashboard(user_data):
     name_frame = tk.Frame(fields_frame, bg="white")
     name_frame.pack(fill="x", pady=(0, 30))
 
-    tk.Label(name_frame, text="Uploaded By", font=("Segoe UI", 12, "bold"),
+    tk.Label(name_frame, text="Uploaded By", font=("Poppins", 12, "bold"),
              bg="white", fg="#374151").pack(anchor="w")
     tk.Label(name_frame, text="Enter your full name for record keeping",
-             font=("Segoe UI", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
+             font=("Poppins", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
     name_var = tk.StringVar()
-    name_entry = tk.Entry(name_frame, textvariable=name_var, font=("Segoe UI", 11),
+    name_entry = tk.Entry(name_frame, textvariable=name_var, font=("Poppins", 11),
                           relief="solid", bd=1, bg="#f9fafb", fg="#374151")
     name_entry.pack(fill="x", ipady=8)
 
@@ -1286,7 +1286,7 @@ def open_dashboard(user_data):
     progress_frame = tk.Frame(form_body, bg="white")
     progress_frame.pack(fill="x", pady=(10, 0))
 
-    progress_label = tk.Label(progress_frame, text="", font=("Segoe UI", 11, "bold"),
+    progress_label = tk.Label(progress_frame, text="", font=("Poppins", 11, "bold"),
                               fg="#10b981", bg="white")
     progress_label.pack(pady=(0, 5))
 
@@ -1298,19 +1298,19 @@ def open_dashboard(user_data):
     buttons_frame.pack(fill="x", pady=(20, 0))
 
     upload_btn = tk.Button(buttons_frame, text="📤  Select & Upload Images",
-                           font=("Segoe UI", 12, "bold"), bg="#10b981", fg="white",
+                           font=("Poppins", 12, "bold"), bg="#10b981", fg="white",
                            activebackground="#059669", relief="flat", cursor="hand2",
                            padx=30, pady=12, command=upload_images)
     upload_btn.pack(fill="x", pady=(0, 10))
 
     camera_btn = tk.Button(buttons_frame, text="📸  Capture from Camera",
-                           font=("Segoe UI", 12, "bold"), bg="#3b82f6", fg="white",
+                           font=("Poppins", 12, "bold"), bg="#3b82f6", fg="white",
                            activebackground="#2563eb", relief="flat", cursor="hand2",
                            padx=30, pady=12, command=capture_and_upload)
     camera_btn.pack(fill="x", pady=(0, 10))
 
     view_uploads_btn = tk.Button(buttons_frame, text="📁  View My Uploads",
-                                 font=("Segoe UI", 12, "bold"), bg="#8b5cf6", fg="white",
+                                 font=("Poppins", 12, "bold"), bg="#8b5cf6", fg="white",
                                  activebackground="#7c3aed", relief="flat", cursor="hand2",
                                  padx=30, pady=12, command=lambda: view_my_uploads())
     view_uploads_btn.pack(fill="x", pady=(0, 10))
@@ -1321,6 +1321,6 @@ def open_dashboard(user_data):
     footer.pack_propagate(False)
 
     tk.Label(footer, text="© 2025 Developed by Paolo Somido ",
-             font=("Segoe UI", 9), bg="#f8f9fa", fg="#6b7280").pack(pady=10)
+             font=("Poppins", 9), bg="#f8f9fa", fg="#6b7280").pack(pady=10)
 
     dash.mainloop()

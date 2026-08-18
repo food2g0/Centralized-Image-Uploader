@@ -1,4 +1,4 @@
-import tkinter as tk
+﻿import tkinter as tk
 from tkinter import messagebox, ttk
 import calendar  # Add this line
 from Colors import COLORS
@@ -179,7 +179,7 @@ class BetterDateEntry:
         self.date_entry = tk.Entry(
             self.main_frame,
             textvariable=textvariable,
-            font=('Segoe UI', 11),
+            font=('Poppins', 11),
             width=12,
             relief='solid',
             bd=1,
@@ -582,7 +582,7 @@ class NotificationSystem:
         tk.Label(
             header_content,
             text="📊 Monitoring Dashboard",
-            font=("Segoe UI", self.get_font_size(16), "bold"),
+            font=("Poppins", self.get_font_size(16), "bold"),
             bg=COLORS['secondary'],
             fg="white"
         ).pack(pady=(10, 5))
@@ -594,7 +594,7 @@ class NotificationSystem:
         tk.Label(
             group_frame,
             text="Group:",
-            font=("Segoe UI", self.get_font_size(11), "bold"),
+            font=("Poppins", self.get_font_size(11), "bold"),
             bg=COLORS['secondary'],
             fg="white"
         ).pack(side="left", padx=(0, 5))
@@ -607,7 +607,7 @@ class NotificationSystem:
             values=[g.upper() for g in self.available_groups],
             state="readonly",
             width=10,
-            font=("Segoe UI", self.get_font_size(10))
+            font=("Poppins", self.get_font_size(10))
         )
         group_dropdown.pack(side="left", padx=(0, 10))
         group_dropdown.bind("<<ComboboxSelected>>", self.on_group_change)
@@ -617,7 +617,7 @@ class NotificationSystem:
         tk.Label(
             header_content,
             text=f"{today_str}",
-            font=("Segoe UI", self.get_font_size(11)),
+            font=("Poppins", self.get_font_size(11)),
             bg=COLORS['secondary'],
             fg=COLORS['accent']
         ).pack()
@@ -661,7 +661,7 @@ class NotificationSystem:
         close_btn = tk.Button(
             close_frame,
             text="✕ Close",
-            font=("Segoe UI", self.get_font_size(11), "bold"),
+            font=("Poppins", self.get_font_size(11), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -702,7 +702,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text="🏭 Department Upload Activities",
-            font=("Segoe UI", self.get_font_size(14), "bold"),
+            font=("Poppins", self.get_font_size(14), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=15, pady=10)
@@ -714,7 +714,7 @@ class NotificationSystem:
         summary_btn = tk.Button(
             btn_frame,
             text="📊 Daily Summary",
-            font=("Segoe UI", self.get_font_size(10), "bold"),
+            font=("Poppins", self.get_font_size(10), "bold"),
             bg=COLORS['success'],
             fg="white",
             bd=0,
@@ -729,7 +729,7 @@ class NotificationSystem:
         refresh_btn = tk.Button(
             btn_frame,
             text="🔄 Refresh",
-            font=("Segoe UI", self.get_font_size(10), "bold"),
+            font=("Poppins", self.get_font_size(10), "bold"),
             bg=COLORS['primary'],
             fg="white",
             bd=0,
@@ -784,7 +784,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text="🏢 Branch Upload Monitoring",
-            font=("Segoe UI", self.get_font_size(14), "bold"),
+            font=("Poppins", self.get_font_size(14), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=15, pady=10)
@@ -796,7 +796,7 @@ class NotificationSystem:
         tk.Label(
             date_frame,
             text="Select Date:",
-            font=("Segoe UI", self.get_font_size(11), "bold"),
+            font=("Poppins", self.get_font_size(11), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left", padx=(0, 5))
@@ -816,7 +816,7 @@ class NotificationSystem:
         check_btn = tk.Button(
             date_frame,
             text="🔍 Check",
-            font=("Segoe UI", self.get_font_size(10), "bold"),
+            font=("Poppins", self.get_font_size(10), "bold"),
             bg=COLORS['primary'],
             fg="white",
             bd=0,
@@ -849,7 +849,7 @@ class NotificationSystem:
         loading_label = tk.Label(
             self.branches_content_frame,
             text="🔄 Loading branch data...",
-            font=("Segoe UI", self.get_font_size(12)),
+            font=("Poppins", self.get_font_size(12)),
             bg=COLORS['background'],
             fg=COLORS['muted']
         )
@@ -900,7 +900,7 @@ class NotificationSystem:
         tk.Label(
             info_frame,
             text=f"{icon} {status_text}",
-            font=("Segoe UI", self.get_font_size(16), "bold"),
+            font=("Poppins", self.get_font_size(16), "bold"),
             bg=COLORS['surface'],
             fg=status_color
         ).pack(pady=(0, 5))
@@ -908,7 +908,7 @@ class NotificationSystem:
         tk.Label(
             info_frame,
             text=desc_text,
-            font=("Segoe UI", self.get_font_size(11)),
+            font=("Poppins", self.get_font_size(11)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             wraplength=600
@@ -940,7 +940,7 @@ class NotificationSystem:
                 tk.Label(
                     branch_frame,
                     text=f"{i}. 🏢 {branch}",
-                    font=("Segoe UI", self.get_font_size(12), "bold"),
+                    font=("Poppins", self.get_font_size(12), "bold"),
                     bg="white",
                     fg=COLORS['text'],
                     anchor="w"
@@ -949,7 +949,7 @@ class NotificationSystem:
                 tk.Label(
                     branch_frame,
                     text=f"No uploads on {target_date}",
-                    font=("Segoe UI", self.get_font_size(10)),
+                    font=("Poppins", self.get_font_size(10)),
                     bg="white",
                     fg=COLORS['danger']
                 ).pack(side="right", padx=15)
@@ -1062,7 +1062,7 @@ class NotificationSystem:
             tk.Label(
                 no_notif_frame,
                 text="🔔 No recent upload notifications",
-                font=("Segoe UI", self.get_font_size(14)),
+                font=("Poppins", self.get_font_size(14)),
                 bg=COLORS['surface'],
                 fg=COLORS['muted']
             ).pack(pady=30)
@@ -1070,7 +1070,7 @@ class NotificationSystem:
             tk.Label(
                 no_notif_frame,
                 text="Upload notifications will appear here when departments upload files",
-                font=("Segoe UI", self.get_font_size(11)),
+                font=("Poppins", self.get_font_size(11)),
                 bg=COLORS['surface'],
                 fg=COLORS['muted']
             ).pack(pady=(0, 20))
@@ -1105,7 +1105,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text=notification['title'],
-            font=("Segoe UI", self.get_font_size(13), "bold"),
+            font=("Poppins", self.get_font_size(13), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(side="left")
@@ -1113,7 +1113,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text=notification['date'],
-            font=("Segoe UI", self.get_font_size(10)),
+            font=("Poppins", self.get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['muted']
         ).pack(side="right")
@@ -1122,7 +1122,7 @@ class NotificationSystem:
         tk.Label(
             item_frame,
             text=notification['message'],
-            font=("Segoe UI", self.get_font_size(11)),
+            font=("Poppins", self.get_font_size(11)),
             bg=COLORS['surface'],
             fg=COLORS['text'],
             anchor="w"
@@ -1133,7 +1133,7 @@ class NotificationSystem:
             details_btn = tk.Button(
                 item_frame,
                 text="📋 View Details",
-                font=("Segoe UI", self.get_font_size(9)),
+                font=("Poppins", self.get_font_size(9)),
                 bg=COLORS['primary'],
                 fg="white",
                 bd=0,
@@ -1182,7 +1182,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text=f"📋 {details.get('department', 'Unknown')} - {notification['date']}",
-            font=("Segoe UI", self.get_font_size(14), "bold"),
+            font=("Poppins", self.get_font_size(14), "bold"),
             bg=COLORS['secondary'],
             fg="white"
         ).pack(pady=12)
@@ -1196,7 +1196,7 @@ class NotificationSystem:
         tk.Label(
             summary_frame,
             text=main_stats,
-            font=("Segoe UI", self.get_font_size(12), "bold"),
+            font=("Poppins", self.get_font_size(12), "bold"),
             bg=COLORS['surface'],
             fg=COLORS['text']
         ).pack(pady=(10, 5))
@@ -1206,7 +1206,7 @@ class NotificationSystem:
         tk.Label(
             summary_frame,
             text=additional_stats,
-            font=("Segoe UI", self.get_font_size(10)),
+            font=("Poppins", self.get_font_size(10)),
             bg=COLORS['surface'],
             fg=COLORS['muted']
         ).pack(pady=(0, 5))
@@ -1220,7 +1220,7 @@ class NotificationSystem:
             tk.Label(
                 summary_frame,
                 text=uploaders_text,
-                font=("Segoe UI", self.get_font_size(9)),
+                font=("Poppins", self.get_font_size(9)),
                 bg=COLORS['surface'],
                 fg=COLORS['muted'],
                 wraplength=500
@@ -1257,7 +1257,7 @@ class NotificationSystem:
             tk.Label(
                 info_frame,
                 text=f"{i}. 📄 {upload.get('file_name', 'Unknown File')}",
-                font=("Segoe UI", self.get_font_size(11), "bold"),
+                font=("Poppins", self.get_font_size(11), "bold"),
                 bg=COLORS['surface'],
                 fg=COLORS['text'],
                 anchor="w"
@@ -1267,7 +1267,7 @@ class NotificationSystem:
             tk.Label(
                 info_frame,
                 text=details_text,
-                font=("Segoe UI", self.get_font_size(9)),
+                font=("Poppins", self.get_font_size(9)),
                 bg=COLORS['surface'],
                 fg=COLORS['muted'],
                 anchor="w"
@@ -1277,7 +1277,7 @@ class NotificationSystem:
         close_btn = tk.Button(
             details_window,
             text="✕ Close",
-            font=("Segoe UI", self.get_font_size(11), "bold"),
+            font=("Poppins", self.get_font_size(11), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
@@ -1380,7 +1380,7 @@ class NotificationSystem:
         tk.Label(
             header_frame,
             text=f"📊 Upload Summary - {today}",
-            font=("Segoe UI", self.get_font_size(16), "bold"),
+            font=("Poppins", self.get_font_size(16), "bold"),
             bg=COLORS['secondary'],
             fg="white"
         ).pack(pady=18)
@@ -1397,7 +1397,7 @@ class NotificationSystem:
         tk.Label(
             stats_frame,
             text=overall_text,
-            font=("Segoe UI", self.get_font_size(13), "bold"),
+            font=("Poppins", self.get_font_size(13), "bold"),
             bg=COLORS['primary'],
             fg="white"
         ).pack(pady=12)
@@ -1442,7 +1442,7 @@ class NotificationSystem:
             tk.Label(
                 header_dept,
                 text=f"#{rank}",
-                font=("Segoe UI", self.get_font_size(12), "bold"),
+                font=("Poppins", self.get_font_size(12), "bold"),
                 bg=rank_color,
                 fg="white",
                 width=3,
@@ -1452,7 +1452,7 @@ class NotificationSystem:
             tk.Label(
                 header_dept,
                 text=f"📁 {department}",
-                font=("Segoe UI", self.get_font_size(13), "bold"),
+                font=("Poppins", self.get_font_size(13), "bold"),
                 bg=COLORS['surface'],
                 fg=COLORS['text']
             ).pack(side="left")
@@ -1462,7 +1462,7 @@ class NotificationSystem:
             tk.Label(
                 header_dept,
                 text=stats_text,
-                font=("Segoe UI", self.get_font_size(10)),
+                font=("Poppins", self.get_font_size(10)),
                 bg=COLORS['surface'],
                 fg=COLORS['muted']
             ).pack(side="right")
@@ -1485,7 +1485,7 @@ class NotificationSystem:
         close_btn = tk.Button(
             summary_window,
             text="✕ Close",
-            font=("Segoe UI", self.get_font_size(11), "bold"),
+            font=("Poppins", self.get_font_size(11), "bold"),
             bg=COLORS['muted'],
             fg="white",
             bd=0,
