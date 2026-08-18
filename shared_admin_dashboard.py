@@ -2386,23 +2386,33 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 action_btn_padding_x = max(6, int(8 * font_scale))
                 action_btn_padding_y = max(2, int(4 * font_scale))
 
-                # Single checkbox for selection
-                select_var = tk.BooleanVar(value=file_data["doc_id"] in selected_images)
-                cb = tk.Checkbutton(
+                # Selection button (toggles selection, shows state with checkbox symbol)
+                is_selected = file_data["doc_id"] in selected_images
+                checkbox_text = "☑" if is_selected else "☐"
+                checkbox_color = COLORS['secondary'] if is_selected else '#94a3b8'
+
+                def toggle_select(doc_id=file_data["doc_id"]):
+                    if doc_id in selected_images:
+                        selected_images.discard(doc_id)
+                    else:
+                        selected_images.add(doc_id)
+                    update_selected_buttons()
+                    display_images_page()
+
+                select_btn = tk.Button(
                     actions_frame,
-                    text="☑",
-                    variable=select_var,
-                    command=lambda doc_id=file_data["doc_id"], var=select_var: on_select(doc_id, var),
-                    bg=COLORS['surface'],
-                    fg=COLORS['secondary'],
+                    text=checkbox_text,
                     font=(FONT_NAME, get_font_size(12), "bold"),
-                    activebackground=COLORS['surface'],
-                    activeforeground=COLORS['secondary'],
-                    selectcolor=COLORS['secondary'],
+                    bg=COLORS['surface'],
+                    fg=checkbox_color,
                     bd=0,
-                    highlightthickness=0
+                    relief="flat",
+                    cursor="hand2",
+                    command=toggle_select,
+                    padx=int(4 * font_scale),
+                    pady=int(2 * font_scale)
                 )
-                cb.pack(side="left", padx=int(2 * font_scale))
+                select_btn.pack(side="left", padx=int(2 * font_scale))
 
                 # Compact view button - icon only
                 view_btn = tk.Button(
