@@ -1465,9 +1465,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         selected_images = set()
 
         # Create floating toolbar for bulk actions (appears at bottom when items selected)
+        # Use place() for true floating (doesn't affect layout)
         floating_toolbar = tk.Frame(admin, bg='#1e293b', relief="solid", bd=1)
-        floating_toolbar.pack(side="bottom", fill="x", padx=int(15 * font_scale), pady=int(10 * font_scale))
-        floating_toolbar.pack_forget()  # Hidden by default
+        floating_toolbar.place(x=0, y=0, width=0, height=0)  # Hidden by default (0 size)
 
         toolbar_inner = tk.Frame(floating_toolbar, bg='#1e293b')
         toolbar_inner.pack(fill="both", padx=int(12 * font_scale), pady=int(8 * font_scale))
@@ -1546,11 +1546,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             count = len(selected_images)
             if selected_images:
                 download_selected_btn.pack(side="left", padx=5)
-                floating_toolbar.pack(side="bottom", fill="x", padx=int(15 * font_scale), pady=int(8 * font_scale))
+                # Use place() for true floating - positions at bottom without affecting layout
+                toolbar_height = int(60 * font_scale)
+                floating_toolbar.place(x=int(15 * font_scale), y=admin.winfo_height() - toolbar_height - int(8 * font_scale),
+                                      width=admin.winfo_width() - int(30 * font_scale), height=toolbar_height)
                 selection_label.config(text=f"{count} item{'s' if count != 1 else ''} selected")
             else:
                 download_selected_btn.pack_forget()
-                floating_toolbar.pack_forget()
+                floating_toolbar.place(x=0, y=0, width=0, height=0)  # Hidden - 0 size
 
         def on_select(doc_id, var):
             if var.get():
