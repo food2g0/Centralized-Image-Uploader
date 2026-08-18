@@ -607,29 +607,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     buttons_frame = tk.Frame(header_frame, bg=COLORS['surface'])
     buttons_frame.pack(side="right", padx=int(20 * font_scale), pady=int(10 * font_scale))
 
-    # Dark mode toggle button
-    theme_state = [False]  # False = light, True = dark
-
-    def toggle_dark_mode():
-        theme_state[0] = not theme_state[0]
-        icon = "🌙" if theme_state[0] else "☀️"
-        dark_mode_btn.config(text=icon)
-        # Note: Full theme implementation would require updating all widget colors
-
-    dark_mode_btn = tk.Button(
-        buttons_frame,
-        text="☀️",
-        font=("Poppins", get_font_size(14)),
-        bg=COLORS['surface'],
-        fg=COLORS['text'],
-        relief="flat",
-        command=toggle_dark_mode,
-        activebackground=COLORS['surface'],
-        activeforeground=COLORS['secondary'],
-        cursor="hand2"
-    )
-    dark_mode_btn.pack(side="left", padx=int(10 * font_scale))
-
     # Breadcrumb navigation
     breadcrumb_frame = tk.Frame(main_frame, bg=COLORS['background'])
     breadcrumb_frame.pack(fill="x", pady=(0, int(8 * font_scale)))
@@ -1346,7 +1323,16 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 background=COLORS['secondary'],
                 foreground='white',
                 borderwidth=1,
-                relief="solid"
+                relief="solid",
+                selectmode='day',
+                headersforeground='white',
+                headersbackground=COLORS['secondary'],
+                normalbackground='white',
+                normalforeground='black',
+                weekendforeground='#64748b',
+                weekendbackground='#f1f5f9',
+                othermonthforeground='#cbd5e1',
+                othermonthweforeground='#cbd5e1'
             )
             start_date_picker.pack(side="left", padx=(0, int(12 * font_scale)))
 
@@ -1369,7 +1355,16 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 background=COLORS['secondary'],
                 foreground='white',
                 borderwidth=1,
-                relief="solid"
+                relief="solid",
+                selectmode='day',
+                headersforeground='white',
+                headersbackground=COLORS['secondary'],
+                normalbackground='white',
+                normalforeground='black',
+                weekendforeground='#64748b',
+                weekendbackground='#f1f5f9',
+                othermonthforeground='#cbd5e1',
+                othermonthweforeground='#cbd5e1'
             )
             end_date_picker.pack(side="left", padx=(0, 0))
         else:
