@@ -2424,44 +2424,45 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
                 # Responsive actions frame
                 actions_frame = tk.Frame(card_frame, bg=COLORS['surface'])
-                actions_frame.grid(row=0, column=2, padx=int(15 * font_scale), pady=int(10 * font_scale), sticky="ne")
+                actions_frame.grid(row=0, column=2, padx=int(10 * font_scale), pady=int(10 * font_scale), sticky="ne")
 
-                # Responsive checkbox
+                # Compact button sizing
+                action_btn_padding_x = max(6, int(8 * font_scale))
+                action_btn_padding_y = max(2, int(4 * font_scale))
+
+                # Responsive checkbox - icon only
                 select_var = tk.BooleanVar(value=file_data["doc_id"] in selected_images)
                 cb = tk.Checkbutton(
                     actions_frame,
-                    text="Select",
+                    text="☑",
                     variable=select_var,
                     command=lambda doc_id=file_data["doc_id"], var=select_var: on_select(doc_id, var),
                     bg=COLORS['surface'],
-                    fg=COLORS['text'],
-                    font=(FONT_NAME, get_font_size(10), "bold"),
+                    fg=COLORS['secondary'],
+                    font=(FONT_NAME, get_font_size(12), "bold"),
                     activebackground=COLORS['surface'],
                     activeforeground=COLORS['secondary'],
                     selectcolor=COLORS['secondary'],
                     bd=0,
                     highlightthickness=0
                 )
-                cb.pack(pady=(0, int(5 * font_scale)))
+                cb.pack(side="left", padx=int(2 * font_scale))
 
-                # Responsive view button
-                view_btn_padding_x = max(10, int(12 * font_scale))
-                view_btn_padding_y = max(4, int(6 * font_scale))
-
+                # Compact view button - icon only
                 view_btn = tk.Button(
                     actions_frame,
-                    text="View",
-                    font=(FONT_NAME, get_font_size(9), "bold"),
+                    text="👁",
+                    font=(FONT_NAME, get_font_size(10), "bold"),
                     bg=COLORS['accent'],
                     fg="white",
                     bd=0,
                     relief="flat",
                     cursor="hand2",
-                    padx=view_btn_padding_x,
-                    pady=view_btn_padding_y,
+                    padx=action_btn_padding_x,
+                    pady=action_btn_padding_y,
                     command=lambda data=file_data: view_full_file(data)
                 )
-                view_btn.pack()
+                view_btn.pack(side="left", padx=int(2 * font_scale))
 
                 # Rename button for editing filename
                 def rename_file(doc_id, current_filename):
@@ -2528,20 +2529,21 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         padx=20
                     ).pack(pady=10)
 
+                # Compact edit button - icon only
                 rename_btn = tk.Button(
                     actions_frame,
-                    text="✏️",
-                    font=(FONT_NAME, get_font_size(9), "bold"),
+                    text="✏",
+                    font=(FONT_NAME, get_font_size(10), "bold"),
                     bg='#f59e0b',
                     fg="white",
                     bd=0,
                     relief="flat",
                     cursor="hand2",
-                    padx=view_btn_padding_x,
-                    pady=view_btn_padding_y,
+                    padx=action_btn_padding_x,
+                    pady=action_btn_padding_y,
                     command=lambda doc_id=file_data["doc_id"], fname=file_data.get('filename', 'File'): rename_file(doc_id, fname)
                 )
-                rename_btn.pack(pady=(int(3 * font_scale), 0))
+                rename_btn.pack(side="left", padx=int(2 * font_scale))
 
             # Professional navigation with shadow
             nav_shadow = tk.Frame(scroll_frame, bg='#cbd5e1')
