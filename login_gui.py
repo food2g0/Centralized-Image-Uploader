@@ -31,7 +31,10 @@ def load_credentials():
 
 def check_admin_login(username, password):
     try:
-        admins = db.collection("Admin").where("username", "==", username).where("password", "==", password).stream()
+        import warnings
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*Detected filter using positional arguments.*")
+            admins = db.collection("Admin").where("username", "==", username).where("password", "==", password).stream()
         for admin in admins:
             return admin.to_dict()
         return None
