@@ -607,6 +607,42 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     buttons_frame = tk.Frame(header_frame, bg=COLORS['surface'])
     buttons_frame.pack(side="right", padx=int(20 * font_scale), pady=int(10 * font_scale))
 
+    # Dark mode toggle button
+    theme_state = [False]  # False = light, True = dark
+
+    def toggle_dark_mode():
+        theme_state[0] = not theme_state[0]
+        icon = "🌙" if theme_state[0] else "☀️"
+        dark_mode_btn.config(text=icon)
+        # Note: Full theme implementation would require updating all widget colors
+
+    dark_mode_btn = tk.Button(
+        buttons_frame,
+        text="☀️",
+        font=("Poppins", get_font_size(14)),
+        bg=COLORS['surface'],
+        fg=COLORS['text'],
+        relief="flat",
+        command=toggle_dark_mode,
+        activebackground=COLORS['surface'],
+        activeforeground=COLORS['secondary'],
+        cursor="hand2"
+    )
+    dark_mode_btn.pack(side="left", padx=int(10 * font_scale))
+
+    # Breadcrumb navigation
+    breadcrumb_frame = tk.Frame(main_frame, bg=COLORS['background'])
+    breadcrumb_frame.pack(fill="x", pady=(0, int(8 * font_scale)))
+
+    breadcrumb_text = tk.Label(
+        breadcrumb_frame,
+        text="Dashboard",
+        font=("Poppins", get_font_size(10)),
+        bg=COLORS['background'],
+        fg=COLORS['accent']
+    )
+    breadcrumb_text.pack(anchor="w")
+
     content_frame = tk.Frame(main_frame, bg=COLORS['background'])
     content_frame.pack(fill=tk.BOTH, expand=True)
 
@@ -2209,7 +2245,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     ("Branch", file_data.get("branch", ""), COLORS['muted']),
                     ("Uploaded By", file_data.get("uploaded_by", ""), COLORS['muted']),
                     ("Transaction Date", file_data.get("date", ""), COLORS['muted']),
-                    ("Transaction Type", file_data.get("transaction_type", ""), COLORS['muted']),
                     ("Date Uploaded", format_timestamp(file_data.get("timestamp", "")), COLORS['muted']),
                 ]
 
@@ -2240,6 +2275,37 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         anchor="w",
                         wraplength=wrap_length
                     ).pack(side="left")
+
+                # Color-coded transaction type badge
+                trans_type = file_data.get("transaction_type", "")
+                badge_color = TRANSACTION_COLORS.get(trans_type, "#94a3b8")
+                badge_text_color = "#ffffff"
+
+                badge_row = tk.Frame(info_frame, bg=COLORS['surface'])
+                badge_row.pack(anchor="w", pady=int(6 * font_scale), fill="x")
+
+                tk.Label(
+                    badge_row,
+                    text="Type:",
+                    font=("Poppins", get_font_size(10), "bold"),
+                    bg=COLORS['surface'],
+                    fg=COLORS['text'],
+                    width=label_width,
+                    anchor="w"
+                ).pack(side="left")
+
+                badge_frame = tk.Frame(badge_row, bg=badge_color, relief="flat", bd=0)
+                badge_frame.pack(side="left", padx=int(5 * font_scale))
+
+                tk.Label(
+                    badge_frame,
+                    text=trans_type,
+                    font=("Poppins", get_font_size(9), "bold"),
+                    bg=badge_color,
+                    fg=badge_text_color,
+                    padx=int(8 * font_scale),
+                    pady=int(4 * font_scale)
+                ).pack()
 
                 # Responsive actions frame
                 actions_frame = tk.Frame(card_frame, bg=COLORS['surface'])
@@ -3055,9 +3121,12 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         }
 
         for branch in show_list:
+            # Count records for this branch
+            branch_count = sum(1 for img in current_loaded_data if img.get("branch", "") == branch)
+
             btn = tk.Button(
                 branches_frame,
-                text=f"  📂  {branch}",
+                text=f"  📂  {branch} ({branch_count})",
                 command=create_branch_button_handler(branch),
                 **branch_btn_style
             )
