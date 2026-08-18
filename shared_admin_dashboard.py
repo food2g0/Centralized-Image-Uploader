@@ -1235,15 +1235,17 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             pady=int(8 * font_scale)
         ).pack(side="left")
 
-        # Active filters indicator
+        # Active filters indicator - always visible with minimum width
         active_filters_label = tk.Label(
             filter_header,
             text="",
             font=(FONT_NAME, get_font_size(9), "bold"),
             bg='#0f172a',
-            fg='#fbbf24'  # Gold color for visibility
+            fg='#fbbf24',  # Gold color for visibility
+            width=20,
+            anchor="w"
         )
-        active_filters_label.pack(side="left", padx=int(10 * font_scale))
+        active_filters_label.pack(side="left", padx=int(10 * font_scale), fill="x", expand=False)
         active_filters_label_ref[0] = active_filters_label  # Store reference for filter updates
 
         filename_search_var = tk.StringVar()
@@ -1402,7 +1404,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 weekendforeground='#64748b',
                 weekendbackground='#f1f5f9',
                 othermonthforeground='#cbd5e1',
-                othermonthweforeground='#cbd5e1'
+                othermonthweforeground='#cbd5e1',
+                disabledforeground='#94a3b8'
             )
             start_date_picker.pack(side="left", padx=(0, int(12 * font_scale)))
 
