@@ -477,6 +477,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     image_refs = []
     branches = set()
     current_page = [0]
+    display_images_page_ref = [None]  # Will be set to display_images_page after it's defined
 
     # Pagination state for "Load More" functionality
     pagination_state = {
@@ -1009,7 +1010,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         stats_data['total_records'] = len(current_loaded_data)
                         stats_labels['total'].config(text=str(len(current_loaded_data)))
                         current_page[0] = 0
-                        display_images_page()
+                        if display_images_page_ref[0]:
+                            display_images_page_ref[0]()
                     finally:
                         refresh_data._refreshing = False
 
@@ -2675,6 +2677,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         bg='#4f46e5',
                         fg='#a5b4fc'
                     ).pack(anchor="w")
+
+        # Store reference to display_images_page for refresh_data to use
+        display_images_page_ref[0] = display_images_page
 
         def go_page(direction):
             current_page[0] += direction
