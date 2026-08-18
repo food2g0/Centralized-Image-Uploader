@@ -1461,11 +1461,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         # Create floating toolbar for bulk actions (appears at bottom when items selected)
         floating_toolbar = tk.Frame(admin, bg='#1e293b', relief="solid", bd=1)
-        floating_toolbar.pack(side="bottom", fill="x", padx=int(20 * font_scale), pady=int(15 * font_scale))
+        floating_toolbar.pack(side="bottom", fill="x", padx=int(15 * font_scale), pady=int(10 * font_scale))
         floating_toolbar.pack_forget()  # Hidden by default
 
         toolbar_inner = tk.Frame(floating_toolbar, bg='#1e293b')
-        toolbar_inner.pack(fill="both", expand=True, padx=int(15 * font_scale), pady=int(10 * font_scale))
+        toolbar_inner.pack(fill="both", padx=int(12 * font_scale), pady=int(8 * font_scale))
 
         selection_label = tk.Label(
             toolbar_inner,
@@ -1549,7 +1549,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             if selected_images:
                 download_selected_btn.pack(side="left", padx=5)
                 delete_selected_btn.pack(side="left", padx=5)
-                floating_toolbar.pack(side="bottom", fill="x", padx=int(20 * font_scale), pady=int(15 * font_scale))
+                floating_toolbar.pack(side="bottom", fill="x", padx=int(15 * font_scale), pady=int(8 * font_scale))
                 selection_label.config(text=f"{count} item{'s' if count != 1 else ''} selected")
             else:
                 download_selected_btn.pack_forget()
