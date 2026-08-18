@@ -17,9 +17,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     import threading
     from typing import Dict, List, Optional, Tuple, Any
 
-    # Font system: Use bundled/system Poppins, fallback to Segoe UI
-    # Poppins is bundled with the app, so it will work on all machines
-    FONT_NAME = "Poppins"
+    # Font system: Use Segoe UI (Windows system font, optimized for UI)
+    # More compact than Poppins, better for data-heavy interfaces
+    FONT_NAME = "Segoe UI"
 
     VERSION = "1.1.6"
     
