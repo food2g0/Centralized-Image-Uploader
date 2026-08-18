@@ -929,25 +929,32 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 refresh_data._refreshing = True
                 refresh_data._last_refresh = current_time
 
-                # Force reload current data (force_reload=True ensures fresh Firestore fetch)
-                if current_context.get("type") == "branch":
-                    show_images(branch=current_context["value"], force_reload=True)
-                elif current_context.get("type") == "corporation":
-                    show_images(corporation=current_context["value"], force_reload=True)
-                else:
-                    # Refresh branch list if no specific context
-                    nonlocal available_branches
-                    available_branches = load_branches_only()
-                    branches.clear()
-                    branches.update(available_branches)
-                    show_branch_buttons()
+                # Run UI update on main thread (Tkinter requirement)
+                def update_ui():
+                    try:
+                        # Force reload current data (force_reload=True ensures fresh Firestore fetch)
+                        if current_context.get("type") == "branch":
+                            show_images(branch=current_context["value"], force_reload=True)
+                        elif current_context.get("type") == "corporation":
+                            show_images(corporation=current_context["value"], force_reload=True)
+                        else:
+                            # Refresh branch list if no specific context
+                            nonlocal available_branches
+                            available_branches = load_branches_only()
+                            branches.clear()
+                            branches.update(available_branches)
+                            show_branch_buttons()
+                    finally:
+                        refresh_data._refreshing = False
+
+                # Schedule on main thread
+                admin.after(0, update_ui)
 
             except Exception as e:
                 messagebox.showerror("Refresh Error", f"Failed to refresh data: {str(e)}")
-            finally:
                 refresh_data._refreshing = False
 
-        # Run refresh in separate thread
+        # Run refresh in separate thread to fetch data, then update UI on main thread
         threading.Thread(target=do_refresh, daemon=True).start()
 
     def show_notifications():
