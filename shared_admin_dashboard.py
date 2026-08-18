@@ -1937,24 +1937,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 update_selected_buttons()
                 display_images_page()
 
-            select_all_frame = tk.Frame(scroll_frame, bg=COLORS['surface'])
-            select_all_frame.pack(fill="x", padx=int(20 * font_scale), pady=(int(5 * font_scale), int(8 * font_scale)))
-
-            select_all_cb = tk.Checkbutton(
-                select_all_frame,
-                text="Select All (this page & filter)",
-                variable=select_all_var,
-                command=on_select_all,
-                bg=COLORS['surface'],
-                fg=COLORS['text'],
-                font=(FONT_NAME, get_font_size(11), "bold"),
-                activebackground=COLORS['surface'],
-                activeforeground=COLORS['secondary'],
-                selectcolor=COLORS['secondary'],
-                bd=0,
-                highlightthickness=0
-            )
-            select_all_cb.pack(anchor="w", padx=int(10 * font_scale), pady=int(5 * font_scale))
+            # Removed: select_all_frame - functionality available in floating toolbar
+            # Users can now use "Select All" button in the floating toolbar instead
 
             if not page_images:
                 no_images_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
