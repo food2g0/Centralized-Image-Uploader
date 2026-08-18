@@ -1504,15 +1504,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         # Removed: delete_selected_btn from filters - using toolbar delete button only
 
         # Toolbar buttons (will be wired up after functions are defined)
-        export_toolbar_btn = tk.Button(
-            toolbar_inner,
-            text="📊 Export CSV",
-            bg=COLORS['secondary'],
-            fg="white",
-            **button_style
-        )
-        export_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
-
         delete_toolbar_btn = tk.Button(
             toolbar_inner,
             text="🗑️ Delete",
@@ -1642,38 +1633,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         # Wire up toolbar button commands (defined later in the flow)
         delete_toolbar_btn.config(command=delete_selected_images)
-
-        def export_to_csv():
-            if not selected_images:
-                messagebox.showinfo("No Selection", "No items selected for export.")
-                return
-            file_path = filedialog.asksaveasfilename(
-                defaultextension=".csv",
-                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
-            )
-            if not file_path:
-                return
-
-            import csv
-            try:
-                with open(file_path, 'w', newline='', encoding='utf-8') as f:
-                    writer = csv.writer(f)
-                    writer.writerow(["Filename", "Branch", "Date", "Transaction Type", "Uploaded By", "Upload Timestamp"])
-                    for img in filtered_images:
-                        if img["doc_id"] in selected_images:
-                            writer.writerow([
-                                img.get("filename", ""),
-                                img.get("branch", ""),
-                                img.get("date", ""),
-                                img.get("transaction_type", ""),
-                                img.get("uploaded_by", ""),
-                                img.get("timestamp", "")
-                            ])
-                messagebox.showinfo("Export Complete", f"Exported {len(selected_images)} records to {file_path}")
-            except Exception as e:
-                messagebox.showerror("Export Error", f"Failed to export: {str(e)}")
-
-        export_toolbar_btn.config(command=export_to_csv)
 
         def clear_all_selections():
             selected_images.clear()
