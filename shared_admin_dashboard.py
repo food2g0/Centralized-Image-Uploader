@@ -1007,12 +1007,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
     # Create notification button (modern style) - hide for Global Reliance
     admin_group = admin_data.get('group', '').lower() if admin_data else ''
-    if admin_group != 'global reliance' and admin_group != 'global reliance management and holdings corp':
-        notification_btn = create_modern_button(
-            buttons_frame, "Notifications", COLORS['accent'], show_notifications, "🔔"
-        )
-        notification_btn.pack(side="left", padx=(0, int(8 * font_scale)))
-
     # Create refresh button (modern style)
     refresh_btn = create_modern_button(
         buttons_frame, "Refresh", COLORS['primary'], refresh_data, "🔄"
@@ -1507,13 +1501,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg="white",
             **button_style
         )
-        delete_selected_btn = tk.Button(
-            filter_row2,
-            text="🗑️ Delete Selected",
-            bg=COLORS['danger'],
-            fg="white",
-            **button_style
-        )
+        # Removed: delete_selected_btn from filters - using toolbar delete button only
 
         # Toolbar buttons (will be wired up after functions are defined)
         export_toolbar_btn = tk.Button(
@@ -1553,18 +1541,15 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         clear_selection_btn.pack(side="left", padx=int(5 * font_scale))
 
         download_selected_btn.pack_forget()
-        delete_selected_btn.pack_forget()
 
         def update_selected_buttons():
             count = len(selected_images)
             if selected_images:
                 download_selected_btn.pack(side="left", padx=5)
-                delete_selected_btn.pack(side="left", padx=5)
                 floating_toolbar.pack(side="bottom", fill="x", padx=int(15 * font_scale), pady=int(8 * font_scale))
                 selection_label.config(text=f"{count} item{'s' if count != 1 else ''} selected")
             else:
                 download_selected_btn.pack_forget()
-                delete_selected_btn.pack_forget()
                 floating_toolbar.pack_forget()
 
         def on_select(doc_id, var):
@@ -1648,7 +1633,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             messagebox.showinfo("Delete Complete", f"Deleted: {success}, Failed: {failed}")
 
         download_selected_btn.config(command=download_selected_images)
-        delete_selected_btn.config(command=delete_selected_images)
 
         # Wire up toolbar button commands (defined later in the flow)
         delete_toolbar_btn.config(command=delete_selected_images)
