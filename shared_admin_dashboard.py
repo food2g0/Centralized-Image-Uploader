@@ -1910,42 +1910,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             # Removed: select_all_var and on_select_all - functionality available in floating toolbar
             # Users can now use "Select All" button in the floating toolbar instead
 
-            # Show selected items preview
-            if selected_images:
-                selected_preview_frame = tk.Frame(scroll_frame, bg='#4f46e5', relief="flat", bd=1)
-                selected_preview_frame.pack(padx=int(20 * font_scale), pady=(int(10 * font_scale), int(15 * font_scale)), fill="x")
-
-                preview_content = tk.Frame(selected_preview_frame, bg='#4f46e5')
-                preview_content.pack(fill="both", expand=True, padx=int(15 * font_scale), pady=int(12 * font_scale))
-
-                tk.Label(
-                    preview_content,
-                    text=f"📌 {len(selected_images)} Item{'s' if len(selected_images) != 1 else ''} Selected",
-                    font=(FONT_NAME, get_font_size(12), "bold"),
-                    bg='#4f46e5',
-                    fg='white'
-                ).pack(anchor="w", pady=(0, int(8 * font_scale)))
-
-                # Show selected file names
-                selected_files = [img.get("filename", "Unknown") for img in filtered_images if img["doc_id"] in selected_images]
-                for filename in selected_files[:5]:  # Show first 5
-                    tk.Label(
-                        preview_content,
-                        text=f"  ✓ {filename}",
-                        font=(FONT_NAME, get_font_size(9)),
-                        bg='#4f46e5',
-                        fg='#e0e7ff'
-                    ).pack(anchor="w")
-
-                if len(selected_files) > 5:
-                    tk.Label(
-                        preview_content,
-                        text=f"  ... and {len(selected_files) - 5} more",
-                        font=(FONT_NAME, get_font_size(9)),
-                        bg='#4f46e5',
-                        fg='#a5b4fc'
-                    ).pack(anchor="w")
-
             if not page_images:
                 no_images_frame = tk.Frame(scroll_frame, bg=COLORS['surface'], relief="flat", bd=1)
                 no_images_frame.pack(pady=int(30 * font_scale), padx=int(20 * font_scale), fill="x",
@@ -2422,24 +2386,23 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 action_btn_padding_x = max(6, int(8 * font_scale))
                 action_btn_padding_y = max(2, int(4 * font_scale))
 
-                # Make card clickable for selection - click anywhere to select/deselect
-                def make_card_clickable(doc_id, card):
-                    def toggle_select(event=None):
-                        if doc_id in selected_images:
-                            selected_images.discard(doc_id)
-                        else:
-                            selected_images.add(doc_id)
-                        update_selected_buttons()
-                        display_images_page()
-                    return toggle_select
-
-                card_click_handler = make_card_clickable(file_data["doc_id"], card_frame)
-                card_frame.bind("<Button-1>", card_click_handler)
-                for child in card_frame.winfo_children():
-                    try:
-                        child.bind("<Button-1>", card_click_handler)
-                    except:
-                        pass
+                # Compact checkbox for selection
+                select_var = tk.BooleanVar(value=file_data["doc_id"] in selected_images)
+                cb = tk.Checkbutton(
+                    actions_frame,
+                    text="☑",
+                    variable=select_var,
+                    command=lambda doc_id=file_data["doc_id"], var=select_var: on_select(doc_id, var),
+                    bg=COLORS['surface'],
+                    fg=COLORS['secondary'],
+                    font=(FONT_NAME, get_font_size(12), "bold"),
+                    activebackground=COLORS['surface'],
+                    activeforeground=COLORS['secondary'],
+                    selectcolor=COLORS['secondary'],
+                    bd=0,
+                    highlightthickness=0
+                )
+                cb.pack(side="left", padx=int(2 * font_scale))
 
                 # Compact view button - icon only
                 view_btn = tk.Button(
@@ -2637,6 +2600,42 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 fg=COLORS['muted'],
                 font=(FONT_NAME, get_font_size(9))
             ).pack(side="right", padx=int(15 * font_scale))
+
+            # Show selected items preview
+            if selected_images:
+                selected_preview_frame = tk.Frame(scroll_frame, bg='#4f46e5', relief="flat", bd=1)
+                selected_preview_frame.pack(padx=int(20 * font_scale), pady=(int(15 * font_scale), int(10 * font_scale)), fill="x")
+
+                preview_content = tk.Frame(selected_preview_frame, bg='#4f46e5')
+                preview_content.pack(fill="both", expand=True, padx=int(15 * font_scale), pady=int(12 * font_scale))
+
+                tk.Label(
+                    preview_content,
+                    text=f"📌 {len(selected_images)} Item{'s' if len(selected_images) != 1 else ''} Selected",
+                    font=(FONT_NAME, get_font_size(12), "bold"),
+                    bg='#4f46e5',
+                    fg='white'
+                ).pack(anchor="w", pady=(0, int(8 * font_scale)))
+
+                # Show selected file names
+                selected_files = [img.get("filename", "Unknown") for img in filtered_images if img["doc_id"] in selected_images]
+                for filename in selected_files[:5]:  # Show first 5
+                    tk.Label(
+                        preview_content,
+                        text=f"  ✓ {filename}",
+                        font=(FONT_NAME, get_font_size(9)),
+                        bg='#4f46e5',
+                        fg='#e0e7ff'
+                    ).pack(anchor="w")
+
+                if len(selected_files) > 5:
+                    tk.Label(
+                        preview_content,
+                        text=f"  ... and {len(selected_files) - 5} more",
+                        font=(FONT_NAME, get_font_size(9)),
+                        bg='#4f46e5',
+                        fg='#a5b4fc'
+                    ).pack(anchor="w")
 
         def go_page(direction):
             current_page[0] += direction
