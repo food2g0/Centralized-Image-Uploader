@@ -1153,6 +1153,16 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             pady=int(8 * font_scale)
         ).pack(side="left")
 
+        # Active filters indicator
+        active_filters_label = tk.Label(
+            filter_header,
+            text="",
+            font=("Poppins", get_font_size(9), "bold"),
+            bg='#0f172a',
+            fg='#fbbf24'  # Gold color for visibility
+        )
+        active_filters_label.pack(side="left", padx=int(10 * font_scale))
+
         filename_search_var = tk.StringVar()
         trans_type_var = tk.StringVar(value="All")
         start_date_var = tk.StringVar()
@@ -1665,6 +1675,27 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     filtered_images.clear()
                     filtered_images.extend(filtered)
                     current_page[0] = 0
+
+                    # Update stats and active filters indicator
+                    stats_data['filtered_records'] = len(filtered)
+                    stats_labels['filtered'].config(text=str(len(filtered)))
+
+                    # Count active filters
+                    active_filter_count = 0
+                    if trans_type_var.get() != "All":
+                        active_filter_count += 1
+                    if start_date_var.get().strip():
+                        active_filter_count += 1
+                    if end_date_var.get().strip():
+                        active_filter_count += 1
+                    if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
+                        active_filter_count += 1
+
+                    if active_filter_count > 0:
+                        active_filters_label.config(text=f"({active_filter_count} active)")
+                    else:
+                        active_filters_label.config(text="")
+
                     display_images_page()
 
                 except Exception as e:
