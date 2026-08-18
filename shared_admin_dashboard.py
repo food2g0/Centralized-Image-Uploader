@@ -1575,7 +1575,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg="white",
             **button_style
         )
-        delete_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
+        # Hide delete button for Compliance-Liaison users (view-only)
+        if admin_data.get('role', '').lower() != 'liaison-compliance':
+            delete_toolbar_btn.pack(side="left", padx=int(5 * font_scale))
 
         select_all_toolbar_btn = tk.Button(
             toolbar_inner,
@@ -2530,21 +2532,22 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         padx=20
                     ).pack(pady=10)
 
-                # Compact edit button - icon only
-                rename_btn = tk.Button(
-                    actions_frame,
-                    text="✏",
-                    font=(FONT_NAME, get_font_size(10), "bold"),
-                    bg='#f59e0b',
-                    fg="white",
-                    bd=0,
-                    relief="flat",
-                    cursor="hand2",
-                    padx=action_btn_padding_x,
-                    pady=action_btn_padding_y,
-                    command=lambda doc_id=file_data["doc_id"], fname=file_data.get('filename', 'File'): rename_file(doc_id, fname)
-                )
-                rename_btn.pack(side="left", padx=int(2 * font_scale))
+                # Compact edit button - icon only (hidden for Compliance-Liaison users)
+                if admin_data.get('role', '').lower() != 'liaison-compliance':
+                    rename_btn = tk.Button(
+                        actions_frame,
+                        text="✏",
+                        font=(FONT_NAME, get_font_size(10), "bold"),
+                        bg='#f59e0b',
+                        fg="white",
+                        bd=0,
+                        relief="flat",
+                        cursor="hand2",
+                        padx=action_btn_padding_x,
+                        pady=action_btn_padding_y,
+                        command=lambda doc_id=file_data["doc_id"], fname=file_data.get('filename', 'File'): rename_file(doc_id, fname)
+                    )
+                    rename_btn.pack(side="left", padx=int(2 * font_scale))
 
             # Professional navigation with shadow
             nav_shadow = tk.Frame(scroll_frame, bg='#cbd5e1')
