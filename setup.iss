@@ -17,10 +17,7 @@ OutputBaseFilename=installer
 SetupIconFile="E:\Centralized Image Uploader\Logo.ico"
 
 [Files]
-Source: "E:\Centralized Image Uploader\dist\main.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\Centralized Image Uploader\serviceAccountKey.json"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\Centralized Image Uploader\Logo.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\Centralized Image Uploader\version.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "E:\Centralized Image Uploader\dist\main\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "E:\Centralized Image Uploader\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [InstallDelete]
@@ -48,3 +45,4 @@ Name: "{commondesktop}\RMS"; Filename: "{app}\main.exe"; IconFilename: "{app}\ma
 [Run]
 Filename: "{app}\main.exe"; Description: "Launch RMS"; Flags: nowait postinstall skipifsilent
 Filename: "cmd.exe"; Parameters: "/c echo 1.1.6 > ""{app}\version.txt"""; Flags: runhidden
+

@@ -478,6 +478,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     branches = set()
     current_page = [0]
     display_images_page_ref = [None]  # Will be set to display_images_page after it's defined
+    active_filters_label_ref = [None]  # Will be set after filter label is created
 
     # Pagination state for "Load More" functionality
     pagination_state = {
@@ -1243,6 +1244,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             fg='#fbbf24'  # Gold color for visibility
         )
         active_filters_label.pack(side="left", padx=int(10 * font_scale))
+        active_filters_label_ref[0] = active_filters_label  # Store reference for filter updates
 
         filename_search_var = tk.StringVar()
         trans_type_var = tk.StringVar(value="All")
@@ -1858,9 +1860,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         active_filter_count += 1
 
                     if active_filter_count > 0:
-                        active_filters_label.config(text=f"({active_filter_count} active)")
+                        if active_filters_label_ref[0]:
+                            active_filters_label_ref[0].config(text=f"({active_filter_count} active)")
                     else:
-                        active_filters_label.config(text="")
+                        if active_filters_label_ref[0]:
+                            active_filters_label_ref[0].config(text="")
 
                     display_images_page()
 
