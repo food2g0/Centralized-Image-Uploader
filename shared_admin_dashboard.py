@@ -2386,25 +2386,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 action_btn_padding_x = max(6, int(8 * font_scale))
                 action_btn_padding_y = max(2, int(4 * font_scale))
 
-                # Compact checkbox for selection
-                select_var = tk.BooleanVar(value=file_data["doc_id"] in selected_images)
-                cb = tk.Checkbutton(
-                    actions_frame,
-                    text="☑",
-                    variable=select_var,
-                    command=lambda doc_id=file_data["doc_id"], var=select_var: on_select(doc_id, var),
-                    bg=COLORS['surface'],
-                    fg=COLORS['secondary'],
-                    font=(FONT_NAME, get_font_size(12), "bold"),
-                    activebackground=COLORS['surface'],
-                    activeforeground=COLORS['secondary'],
-                    selectcolor=COLORS['secondary'],
-                    bd=0,
-                    highlightthickness=0
-                )
-                cb.pack(side="left", padx=int(2 * font_scale))
-
-                # Compact view button - icon only
+                # Compact view button - icon only (NO CHECKBOX)
                 view_btn = tk.Button(
                     actions_frame,
                     text="👁",
