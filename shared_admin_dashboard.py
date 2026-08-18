@@ -17,9 +17,33 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     import threading
     from typing import Dict, List, Optional, Tuple, Any
 
-    # Font fallback system - try Poppins first, fall back to Segoe UI
-    available_fonts = tk_font.families()
-    FONT_NAME = "Poppins" if "Poppins" in available_fonts else "Segoe UI"
+    # Font loading system - try bundled Poppins, then system Poppins, then Segoe UI
+    import os
+    from pathlib import Path
+
+    FONT_NAME = "Segoe UI"  # Default fallback
+
+    # Try to load bundled Poppins font
+    try:
+        app_dir = Path(__file__).parent
+        bundled_font = app_dir / "fonts" / "Poppins-Regular.ttf"
+
+        if bundled_font.exists():
+            # Load the bundled font
+            tk_font.nametofont("TkDefaultFont").configure(family="Poppins")
+            FONT_NAME = "Poppins"
+        else:
+            # Try system Poppins
+            available_fonts = tk_font.families()
+            if "Poppins" in available_fonts:
+                FONT_NAME = "Poppins"
+    except:
+        # If anything fails, fall back to Segoe UI
+        available_fonts = tk_font.families()
+        if "Poppins" in available_fonts:
+            FONT_NAME = "Poppins"
+        elif "Segoe UI" in available_fonts:
+            FONT_NAME = "Segoe UI"
 
     VERSION = "1.1.6"
     

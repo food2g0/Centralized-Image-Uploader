@@ -13,6 +13,7 @@ python -m PyInstaller --windowed `
   --add-data "serviceAccountKey.json;." `
   --add-data "Logo.ico;." `
   --add-data "version.txt;." `
+  --add-data "fonts;fonts" `
   --distpath "dist" `
   --name "main" `
   main.py

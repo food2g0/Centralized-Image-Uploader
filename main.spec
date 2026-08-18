@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[('serviceAccountKey.json', '.'), ('Logo.ico', '.'), ('version.txt', '.')],
+    datas=[('serviceAccountKey.json', '.'), ('Logo.ico', '.'), ('version.txt', '.'), ('fonts', 'fonts')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

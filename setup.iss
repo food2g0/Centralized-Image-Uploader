@@ -21,6 +21,7 @@ Source: "E:\Centralized Image Uploader\dist\main.exe"; DestDir: "{app}"; Flags: 
 Source: "E:\Centralized Image Uploader\serviceAccountKey.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\Centralized Image Uploader\Logo.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "E:\Centralized Image Uploader\version.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "E:\Centralized Image Uploader\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [InstallDelete]
 ; Delete version.txt
