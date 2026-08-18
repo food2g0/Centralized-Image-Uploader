@@ -1546,10 +1546,13 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             count = len(selected_images)
             if selected_images:
                 download_selected_btn.pack(side="left", padx=5)
-                # Use place() for true floating - positions at bottom without affecting layout
+                # Use place() for true floating - CENTER at bottom without affecting layout
                 toolbar_height = int(60 * font_scale)
-                floating_toolbar.place(x=int(15 * font_scale), y=admin.winfo_height() - toolbar_height - int(8 * font_scale),
-                                      width=admin.winfo_width() - int(30 * font_scale), height=toolbar_height)
+                toolbar_width = int(600 * font_scale)
+                admin_width = admin.winfo_width()
+                x_pos = (admin_width - toolbar_width) // 2  # Center horizontally
+                floating_toolbar.place(x=x_pos, y=admin.winfo_height() - toolbar_height - int(8 * font_scale),
+                                      width=toolbar_width, height=toolbar_height)
                 selection_label.config(text=f"{count} item{'s' if count != 1 else ''} selected")
             else:
                 download_selected_btn.pack_forget()
@@ -1679,13 +1682,17 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         clear_selection_btn.config(command=clear_all_selections)
 
-        def select_all_filtered():
-            for img in filtered_images:
+        def select_all_page():
+            # Select only items on current page, not entire filtered set
+            start = current_page[0] * images_per_page
+            end = start + images_per_page
+            page_images = filtered_images[start:end]
+            for img in page_images:
                 selected_images.add(img["doc_id"])
             update_selected_buttons()
             display_images_page()
 
-        select_all_toolbar_btn.config(command=select_all_filtered)
+        select_all_toolbar_btn.config(command=select_all_page)
 
         def clean_date(date_str):
             return date_str.strip().replace("–", "-").replace("—", "-")
