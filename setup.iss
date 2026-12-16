@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=RMS
-AppVersion=1.1.6
+AppVersion=2.0.0
 AppId={{16840CC5-6EFE-469E-AE8F-5F247F75899B}}
 DefaultDirName=C:\Record Management System
 DisableDirPage=yes
@@ -21,10 +21,8 @@ Source: "E:\Centralized Image Uploader\dist\main\*"; DestDir: "{app}"; Flags: ig
 Source: "E:\Centralized Image Uploader\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [InstallDelete]
-; Delete version.txt
 
 
-; Delete shortcuts
 Type: files; Name: "{commondesktop}\RMS.lnk"
 Type: files; Name: "{userdesktop}\RMS.lnk"
 Type: files; Name: "{commonprograms}\RMS.lnk"
@@ -34,7 +32,6 @@ Type: files; Name: "{userdesktop}\Old RMS.lnk"
 Type: files; Name: "{commonprograms}\Old RMS.lnk"
 Type: files; Name: "{userprograms}\Old RMS.lnk"
 
-; Delete your main application files specifically
 Type: files; Name: "{app}\main.exe"
 Type: files; Name: "{app}\serviceAccountKey.json"
 Type: filesandordirs; Name: "{app}\_internal"
@@ -44,5 +41,5 @@ Name: "{commondesktop}\RMS"; Filename: "{app}\main.exe"; IconFilename: "{app}\ma
 
 [Run]
 Filename: "{app}\main.exe"; Description: "Launch RMS"; Flags: nowait postinstall skipifsilent
-Filename: "cmd.exe"; Parameters: "/c echo 1.1.6 > ""{app}\version.txt"""; Flags: runhidden
+Filename: "cmd.exe"; Parameters: "/c echo 1.1.7 > ""{app}\version.txt"""; Flags: runhidden
 

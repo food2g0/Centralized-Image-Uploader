@@ -3,13 +3,36 @@
 
 Write-Host "=== RMS Build Script ===" -ForegroundColor Cyan
 
+# Step 0: Resolve the project's venv Python explicitly. Plain "python" on
+# PATH is not reliable here - it has resolved to the global Python install
+# (no firebase_admin/pyrebase installed there) in some shells, which caused
+# PyInstaller to silently exclude those packages from the build entirely
+# (a much smaller .exe that can't reach Firebase at all, including login).
+$venvPython = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
+if (-not (Test-Path $venvPython)) {
+    Write-Host "[FAILED] venv Python not found at $venvPython" -ForegroundColor Red
+    Write-Host "Create it first: python -m venv .venv ; .venv\Scripts\pip install -r requirements.txt" -ForegroundColor Red
+    exit 1
+}
+Write-Host "Using Python: $venvPython" -ForegroundColor Cyan
+
+# Sanity check: fail loudly now rather than silently shipping a broken build
+foreach ($mod in @("firebase_admin", "pyrebase")) {
+    & $venvPython -c "import $mod" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[FAILED] $mod is not installed in the venv Python - install it before building." -ForegroundColor Red
+        exit 1
+    }
+}
+
 # Step 1: Clean old builds
 Write-Host "`n[1/4] Cleaning old builds..." -ForegroundColor Yellow
 Remove-Item -Recurse -Force "dist\main", "build", "main.spec" -ErrorAction SilentlyContinue
 
 # Step 2: Build with PyInstaller
 Write-Host "[2/4] Building with PyInstaller..." -ForegroundColor Yellow
-python -m PyInstaller --windowed `
+& $venvPython -m PyInstaller --windowed `
+  --icon "Logo.ico" `
   --add-data "serviceAccountKey.json;." `
   --add-data "Logo.ico;." `
   --add-data "version.txt;." `
@@ -23,6 +46,25 @@ if ($LASTEXITCODE -eq 0) {
 } else {
     Write-Host "[FAILED] PyInstaller build failed" -ForegroundColor Red
     exit 1
+}
+
+# Step 2b: Verify PyInstaller actually bundled Firebase - catches a repeat of
+# the exact failure this build was broken by, instead of shipping a smaller,
+# broken .exe silently again.
+$warnFile = "build\main\warn-main.txt"
+if (Test-Path $warnFile) {
+    $missingFirebase = Select-String -Path $warnFile -Pattern "missing module named (firebase_admin|pyrebase)( |$)" -Quiet
+    if ($missingFirebase) {
+        Write-Host "[FAILED] PyInstaller did not bundle firebase_admin/pyrebase - see $warnFile" -ForegroundColor Red
+        Write-Host "The build would produce an .exe that cannot log in. Aborting." -ForegroundColor Red
+        exit 1
+    }
+}
+
+$distSizeMB = [math]::Round((Get-ChildItem "dist\main" -Recurse | Measure-Object -Property Length -Sum).Sum / 1MB, 1)
+Write-Host "  dist\main size: $distSizeMB MB" -ForegroundColor Cyan
+if ($distSizeMB -lt 50) {
+    Write-Host "[WARNING] dist\main is unusually small ($distSizeMB MB, expected 50MB+) - the build may be missing dependencies. Check build\main\warn-main.txt." -ForegroundColor Yellow
 }
 
 # Step 3: Copy essential files to dist\main

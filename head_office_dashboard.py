@@ -31,7 +31,7 @@ PRO_COLORS = {
     'gradient_end': '#1d4ed8',     # Darker professional blue
 }
 
-VERSION = "1.1.6"
+VERSION = "1.1.7"
 
 
 class DepartmentTransactionManager:
@@ -39,8 +39,13 @@ class DepartmentTransactionManager:
 
     @staticmethod
     def get_departments():
-        """Get list of all departments"""
-        return list(DEPARTMENT_CONFIG.keys())
+        """Get list of all VISIBLE departments (Super Admin can hide some)"""
+        try:
+            from firebase_config import get_hidden_departments
+            hidden = get_hidden_departments()
+        except Exception:
+            hidden = set()
+        return [d for d in DEPARTMENT_CONFIG.keys() if d not in hidden]
 
     @staticmethod
     def get_transactions(department):

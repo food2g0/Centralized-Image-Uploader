@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://rms-api-344649128709.asia-southeast1.run.app/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

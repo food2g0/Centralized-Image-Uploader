@@ -19,8 +19,12 @@ class DepartmentTransactionManager:
 
     @staticmethod
     def get_departments():
- 
-        return list(DEPARTMENT_CONFIG.keys())
+        try:
+            from firebase_config import get_hidden_departments
+            hidden = get_hidden_departments()
+        except Exception:
+            hidden = set()
+        return [d for d in DEPARTMENT_CONFIG.keys() if d not in hidden]
 
     @staticmethod
     def get_transactions(department):

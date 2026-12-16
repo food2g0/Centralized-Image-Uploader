@@ -14,9 +14,19 @@ import json
 from datetime import datetime
 
 
+def _app_dir():
+    """Directory to resolve bundled files (version.txt, Logo.ico, etc.) from.
+    A relative path depends on the process's current working directory,
+    which a desktop shortcut's launch isn't guaranteed to set to the exe's
+    own folder - use this everywhere those files are read/written instead."""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+
 def get_current_version():
     """Get current version from version file or fallback to hardcoded"""
-    version_file = 'version.txt'
+    version_file = os.path.join(_app_dir(), 'version.txt')
 
     try:
         if os.path.exists(version_file):
@@ -263,7 +273,7 @@ class VersionTracker:
     def complete_pending_update(expected_version):
         """Complete a pending update by fixing version if needed"""
         try:
-            version_file = 'version.txt'
+            version_file = os.path.join(_app_dir(), 'version.txt')
             current_version = None
 
             # Read current version file
@@ -332,7 +342,7 @@ class VersionFileManager:
     @staticmethod
     def update_version_file(new_version):
         """Update the version file with new version"""
-        version_file = 'version.txt'
+        version_file = os.path.join(_app_dir(), 'version.txt')
         try:
             with open(version_file, 'w', encoding='utf-8') as f:
                 f.write(new_version)
@@ -347,7 +357,7 @@ class VersionFileManager:
     @staticmethod
     def create_version_file_if_missing():
         """Create version file if it doesn't exist"""
-        version_file = 'version.txt'
+        version_file = os.path.join(_app_dir(), 'version.txt')
         if not os.path.exists(version_file):
             current_version = CONFIG['current_version']
             try:
@@ -363,7 +373,7 @@ class VersionFileManager:
     @staticmethod
     def ensure_version_consistency():
         """Ensure version file and config file are consistent"""
-        version_file = 'version.txt'
+        version_file = os.path.join(_app_dir(), 'version.txt')
         config_version = CONFIG.get('current_version')
 
         file_version = None
@@ -407,7 +417,8 @@ class FilePreservationManager:
             os.makedirs(backup_dir, exist_ok=True)
 
             preserved_files = []
-            for item in FilePreservationManager.get_preserve_list():
+            for item_name in FilePreservationManager.get_preserve_list():
+                item = os.path.join(_app_dir(), item_name)
                 if os.path.exists(item):
                     backup_path = os.path.join(backup_dir, os.path.basename(item))
 
@@ -508,8 +519,9 @@ class SingleInstanceManager:
         root = Tk()
         root.withdraw()
         try:
-            if os.path.exists("Logo.ico"):
-                root.iconbitmap("Logo.ico")
+            logo_path = os.path.join(_app_dir(), "Logo.ico")
+            if os.path.exists(logo_path):
+                root.iconbitmap(logo_path)
         except Exception:
             pass
         messagebox.showinfo("Already Running", f"{CONFIG['app_name']} is already running.")
@@ -780,19 +792,21 @@ class UpdaterUI:
         root = Tk()
         root.withdraw()
         try:
-            if os.path.exists("Logo.ico"):
-                root.iconbitmap("Logo.ico")
+            logo_path = os.path.join(_app_dir(), "Logo.ico")
+            if os.path.exists(logo_path):
+                root.iconbitmap(logo_path)
         except Exception:
             pass
         return root
 
     @staticmethod
     def show_update_dialog(update_info):
-        """Show update confirmation dialog with release information"""
+        """Show a mandatory update notice - this app enforces the latest version,
+        so there is no 'skip' choice here, only acknowledgement before updating."""
         root = UpdaterUI.create_root()
 
         message = (
-            f"A new version is available!\n\n"
+            f"A required update is available.\n\n"
             f"Current version: {CONFIG['current_version']}\n"
             f"Latest version: {update_info['version']}\n"
             f"Release: {update_info['release_name']}\n\n"
@@ -813,19 +827,18 @@ class UpdaterUI:
             message += f"\nRelease Notes:\n{notes}\n"
 
         message += (
-            f"\nWould you like to download and install the update now?\n\n"
+            f"\nThis version is out of date and can no longer be used.\n"
+            f"Click OK to download and install the update now.\n\n"
             f"The application will close during the update process.\n"
             f"Your settings and data will be preserved."
         )
 
-        result = messagebox.askyesno(
-            "Update Available",
-            message,
-            icon='question'
+        messagebox.showwarning(
+            "Update Required",
+            message
         )
 
         root.destroy()
-        return result
 
     @staticmethod
     def show_error(title, message):
@@ -861,13 +874,12 @@ def run_updater():
         UpdateInstructions.create_preservation_script()
         backup_dir, preserved_files = FilePreservationManager.backup_important_files()
 
-        logger.info(f"Showing update dialog for latest release: {update_info['version']}")
+        logger.info(f"Showing mandatory update notice for latest release: {update_info['version']}")
 
-        if not UpdaterUI.show_update_dialog(update_info):
-            logger.info("User declined update")
-            return True
-
-        logger.info("User accepted update")
+        # No opt-out: this app enforces the latest version. The notice is
+        # acknowledgement-only (see UpdaterUI.show_update_dialog) - there is
+        # no path back to launch_main_app() with an out-of-date version.
+        UpdaterUI.show_update_dialog(update_info)
 
         # Save the expected version BEFORE running installer
         VersionTracker.save_pending_version(update_info['version'])
@@ -890,8 +902,16 @@ def run_updater():
         return False
 
     except UpdaterError as e:
+        # Deliberate fail-open: this only covers infrastructure problems (no
+        # internet, GitHub API unreachable, download/install failure) - NOT a
+        # user choosing to skip, since that path no longer exists above. A
+        # transient network issue blocking every branch from working at all
+        # would be worse than letting them finish with the current version
+        # until the next successful check.
         logger.error(f"Update error: {e}")
-        UpdaterUI.show_error("Update Failed", str(e))
+        UpdaterUI.show_error("Update Check Failed",
+                             f"{e}\n\nContinuing with the current version for now - "
+                             f"the update will be required again on next launch.")
         return True
 
     except Exception as e:
@@ -970,7 +990,7 @@ def debug_version_status():
     logger.info("=" * 50)
 
     # Check version.txt
-    version_file = 'version.txt'
+    version_file = os.path.join(_app_dir(), 'version.txt')
     if os.path.exists(version_file):
         with open(version_file, 'r', encoding='utf-8') as f:
             file_version = f.read().strip()
@@ -1005,8 +1025,36 @@ def debug_version_status():
     logger.info("=" * 50)
 
 
+def show_retirement_notice_and_exit():
+    """RMS has moved to the web app - this desktop app is permanently
+    retired as of this build. Every existing install picks this up the
+    next time it launches (the updater above already checks GitHub for a
+    newer release on every startup), so this has to be the very first
+    thing that runs - before the updater/login flow, and with no
+    dependency on network access, so the message is guaranteed to show
+    even if GitHub is unreachable."""
+    root = Tk()
+    root.withdraw()
+    try:
+        logo_path = os.path.join(_app_dir(), "Logo.ico")
+        if os.path.exists(logo_path):
+            root.iconbitmap(logo_path)
+    except Exception:
+        pass
+    messagebox.showinfo(
+        "RMS Has Moved to the Web",
+        "This desktop app is no longer supported.\n\n"
+        "Please use the web app instead:\n"
+        "https://rms.omni-pawn.com\n\n"
+        "Your existing username and password will work there.",
+    )
+    root.destroy()
+    sys.exit(0)
+
+
 def main():
     """Main entry point"""
+    show_retirement_notice_and_exit()
     try:
         with SingleInstanceManager(CONFIG['app_name']):
             # Debug version status for troubleshooting

@@ -5,11 +5,70 @@ import os
 import time
 import datetime
 import io
+import json
 import requests
 import webbrowser
 from firebase_config import storage, db, update_branch_index, get_transaction_type_names, is_lotes_required
 from firebase_admin import firestore
 from PIL import Image, ImageTk  # For viewing image
+
+
+# --- Memo Board "read" tracking (local, per-branch on this machine) ---
+MEMO_READ_STATE_FILE = "memo_read_state.json"
+
+
+def _load_memo_read_state():
+    try:
+        if os.path.exists(MEMO_READ_STATE_FILE):
+            with open(MEMO_READ_STATE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception as e:
+        print(f"[dashboard.py] Could not load memo read state: {e}")
+    return {}
+
+
+def _save_memo_read_state(state):
+    try:
+        with open(MEMO_READ_STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+    except Exception as e:
+        print(f"[dashboard.py] Could not save memo read state: {e}")
+
+
+def get_last_read_memo_time(branch_key):
+    return _load_memo_read_state().get(branch_key)
+
+
+def set_last_read_memo_time(branch_key, iso_timestamp):
+    state = _load_memo_read_state()
+    state[branch_key] = iso_timestamp
+    _save_memo_read_state(state)
+
+
+def count_unread_memos(memos, branch_key):
+    """New memo = posted after this branch's last 'Mark as Read' click.
+    Never marked as read yet -> every memo currently on the board counts."""
+    last_read_str = get_last_read_memo_time(branch_key)
+    if not last_read_str:
+        return len(memos)
+
+    try:
+        last_read = datetime.datetime.fromisoformat(last_read_str)
+    except Exception:
+        return len(memos)
+
+    count = 0
+    for memo in memos:
+        uploaded_at = memo.get('uploaded_at')
+        if not uploaded_at:
+            continue
+        try:
+            if uploaded_at > last_read:
+                count += 1
+        except TypeError:
+            # tz-naive/aware mismatch - treat as unread rather than hide it
+            count += 1
+    return count
 
 
 
@@ -496,22 +555,26 @@ def open_dashboard(user_data):
             transaction_types_in_data = set()
             dates_in_data = set()
 
-            # BSP Audit: Restrict to specific transaction types
-            AUDIT_ALLOWED_TYPES = {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem',
-                                    'Palawan Payout', 'Palawan Pay In', 'Palawan Sendout',
-                                    'Money Changer Buy', 'Money Changer Sell'}
-
             # Fetch only necessary fields for filters
             filter_query = db.collection("Uploaded_Images").where("branch", "==", branch).select(["transaction_type", "date"])
             for doc in filter_query.stream():
                 data = doc.to_dict()
                 if "transaction_type" in data:
                     trans_type = data["transaction_type"]
-                    # Only include if in audit allowed types
-                    if trans_type in AUDIT_ALLOWED_TYPES:
-                        transaction_types_in_data.add(trans_type)
+                    transaction_types_in_data.add(trans_type)
                 if "date" in data:
                     dates_in_data.add(data["date"])
+
+            # A type Super Admin has hidden for this branch's group shouldn't be
+            # offered as a filter option either - matches the upload dropdown's
+            # behavior. "All" still shows every record regardless, so past
+            # uploads of a now-hidden type remain visible, just not filterable
+            # to specifically.
+            try:
+                visible_types = set(get_transaction_type_names(group=get_branch_group()))
+                transaction_types_in_data = transaction_types_in_data & visible_types
+            except Exception as e:
+                print(f"⚠️ Could not apply per-group transaction visibility to filter: {e}")
             
             # Create popup window
             uploads_win = tk.Toplevel(dash)
@@ -657,12 +720,12 @@ def open_dashboard(user_data):
             def update_table(reset_page=False):
                 """Update table based on filters with pagination"""
                 nonlocal total_count, total_pages, page_size
-                
+
                 if reset_page:
                     current_page[0] = 1
                     last_doc[0] = None
                     first_docs[0] = None
-                
+
                 # Update page size if changed
                 try:
                     new_page_size = int(page_size_var.get())
@@ -673,85 +736,87 @@ def open_dashboard(user_data):
                         first_docs[0] = None
                 except:
                     pass
-                
+
                 # Clear existing items
                 for item in tree.get_children():
                     tree.delete(item)
-                
+
                 # Build query with filters
                 selected_transaction = filter_var.get()
                 selected_date = date_filter_var.get()
-
-                # BSP Audit: Restrict to allowed transaction types
-                AUDIT_ALLOWED_TYPES = {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem',
-                                        'Palawan Payout', 'Palawan Pay In', 'Palawan Sendout',
-                                        'Money Changer Buy', 'Money Changer Sell'}
 
                 # Start with base query
                 query = db.collection("Uploaded_Images").where("branch", "==", branch).order_by("timestamp", direction=firestore.Query.DESCENDING)
 
                 # Apply filters
                 if selected_transaction != "All":
-                    # Only allow if in audit allowed types
-                    if selected_transaction in AUDIT_ALLOWED_TYPES:
-                        query = query.where("transaction_type", "==", selected_transaction)
-                    else:
-                        # If user somehow selects non-allowed type, show nothing
-                        query = query.where("transaction_type", "==", "AUDIT_RESTRICTED")
+                    query = query.where("transaction_type", "==", selected_transaction)
 
                 if selected_date != "All":
                     query = query.where("date", "==", selected_date)
-                
-                # Get total count for filtered results
-                if reset_page or selected_transaction != "All" or selected_date != "All":
-                    count_query = query
-                    total_count = len(list(count_query.stream()))
+
+                try:
+                    # A type Super Admin has hidden for this branch's group
+                    # must not show here either - the dropdown already hides
+                    # it as a filter OPTION (see load_transaction_types), but
+                    # without this, "All" still pulled every record straight
+                    # from Firestore regardless. Firestore can't efficiently
+                    # do "not in a possibly-large hidden list" server-side, so
+                    # (same as the existing total_count query right below,
+                    # which already fully streams this branch's data) we
+                    # fetch and filter client-side, then paginate in Python.
+                    # There was no real cursor-based pagination here before
+                    # this (no .start_after()/.offset() anywhere - Next just
+                    # re-ran the same query) so this also fixes Next/Previous
+                    # actually advancing.
+                    all_matching = list(query.stream())
+
+                    if selected_transaction == "All":
+                        visible_types = set(get_transaction_type_names(group=get_branch_group()))
+                        all_matching = [
+                            doc for doc in all_matching
+                            if (doc.to_dict() or {}).get("transaction_type", "") in visible_types
+                        ]
+
+                    total_count = len(all_matching)
                     total_pages = max(1, (total_count + page_size - 1) // page_size)
                     total_label.config(text=f"Total: {total_count} images")
-                
-                # Apply pagination
-                paginated_query = query.limit(page_size)
-                
-                # Fetch documents
-                try:
-                    uploads = list(paginated_query.stream())
-                    
-                    # Store last document for next page
-                    if uploads:
-                        last_doc[0] = uploads[-1]
-                    
+
+                    start = (current_page[0] - 1) * page_size
+                    uploads = all_matching[start:start + page_size]
+
                     # Populate table
                     for upload in uploads:
                         data = upload.to_dict()
                         doc_id = upload.id
-                        
+
                         date_val = data.get("date", "N/A")
                         transaction_val = data.get("transaction_type", "N/A")
                         filename_val = data.get("filename", "N/A")
                         uploaded_by_val = data.get("uploaded_by", "N/A")
-                        
+
                         tree.insert("", "end", iid=doc_id,
                                    values=(date_val, transaction_val, filename_val, uploaded_by_val, "👁 View"))
-                    
+
                     # Update page info
-                    start_item = ((current_page[0] - 1) * page_size) + 1
-                    end_item = min(current_page[0] * page_size, total_count)
+                    start_item = start + 1 if uploads else 0
+                    end_item = start + len(uploads)
                     page_info_label.config(text=f"Page {current_page[0]} of {total_pages} | Showing {start_item}-{end_item} of {total_count}")
-                    
+
                     # Update button states
                     if current_page[0] <= 1:
                         prev_btn.config(state="disabled", bg="#9ca3af")
                     else:
                         prev_btn.config(state="normal", bg="#6b7280")
-                    
+
                     if current_page[0] >= total_pages or total_count == 0:
                         next_btn.config(state="disabled", bg="#9ca3af")
                     else:
                         next_btn.config(state="normal", bg="#10b981")
-                    
+
                     # Store uploads in closure for click handler
                     update_table.current_uploads = {upload.id: upload.to_dict() for upload in uploads}
-                    
+
                 except Exception as e:
                     print(f"Error updating table: {e}")
                     messagebox.showerror("Error", f"Failed to load data: {str(e)}")
@@ -913,10 +978,165 @@ def open_dashboard(user_data):
         except Exception as e:
             messagebox.showerror("Error", f"Failed to load uploads: {str(e)}")
             print(f"Error in view_my_uploads: {e}")
-                
-                
-                
-    VERSION = "v1.1.6"
+
+    def view_memos():
+        """Display all memos posted by admins - visible to all branches"""
+        try:
+            from firebase_config import get_all_memos
+            MEMOS_PER_PAGE = 10
+            # get_all_memos() already returns newest-first (uploaded_at DESCENDING)
+            memos = get_all_memos()
+            total_pages = max(1, (len(memos) + MEMOS_PER_PAGE - 1) // MEMOS_PER_PAGE)
+            current_page = [1]
+
+            memos_win = tk.Toplevel(dash)
+            memos_win.title("Memo Board")
+
+            popup_width = max(700, min(int(dash.winfo_width() * 0.8), 1000))
+            popup_height = max(600, min(int(dash.winfo_height() * 0.9), 800))
+            x_offset = dash.winfo_rootx() + (dash.winfo_width() - popup_width) // 2
+            y_offset = dash.winfo_rooty() + (dash.winfo_height() - popup_height) // 2
+            memos_win.geometry(f"{popup_width}x{popup_height}+{x_offset}+{y_offset}")
+            memos_win.configure(bg="#f8f9fa")
+            memos_win.grab_set()
+            memos_win.minsize(600, 450)
+
+            header_frame = tk.Frame(memos_win, bg="#1e293b", height=60)
+            header_frame.pack(fill="x")
+            header_frame.pack_propagate(False)
+            tk.Label(header_frame, text="📋 Memo Board", font=("Poppins", 16, "bold"),
+                     bg="#1e293b", fg="white").pack(side="left", padx=30, pady=15)
+            total_label = tk.Label(header_frame, text=f"Total: {len(memos)} memos", font=("Poppins", 12),
+                                   bg="#1e293b", fg="#94a3b8")
+            total_label.pack(side="right", padx=30)
+
+            def do_mark_as_read():
+                set_last_read_memo_time(branch, datetime.datetime.now(datetime.timezone.utc).isoformat())
+                refresh_memo_indicator()
+                mark_read_btn.config(text="✓ Marked as Read", state="disabled")
+
+            mark_read_btn = tk.Button(header_frame, text="✓ Mark as Read", font=("Poppins", 10, "bold"),
+                                      bg="#334155", fg="white", activebackground="#475569",
+                                      relief="flat", cursor="hand2", padx=12, pady=6,
+                                      command=do_mark_as_read)
+            mark_read_btn.pack(side="right", padx=(0, 10))
+
+            list_container = tk.Frame(memos_win, bg="#f8f9fa")
+            list_container.pack(fill="both", expand=True, padx=20, pady=(20, 10))
+
+            memo_canvas = tk.Canvas(list_container, bg="#f8f9fa", highlightthickness=0)
+            memo_scrollbar = ttk.Scrollbar(list_container, orient="vertical", command=memo_canvas.yview)
+            memo_inner = tk.Frame(memo_canvas, bg="#f8f9fa")
+
+            memo_inner.bind("<Configure>", lambda e: memo_canvas.configure(scrollregion=memo_canvas.bbox("all")))
+            memo_canvas.create_window((0, 0), window=memo_inner, anchor="nw", width=popup_width - 60)
+            memo_canvas.configure(yscrollcommand=memo_scrollbar.set)
+            memo_canvas.pack(side="left", fill="both", expand=True)
+            memo_scrollbar.pack(side="right", fill="y")
+
+            def _memo_scroll(event):
+                memo_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            memo_canvas.bind("<MouseWheel>", _memo_scroll)
+            memo_inner.bind("<MouseWheel>", _memo_scroll)
+
+            # Pagination controls
+            pagination_frame = tk.Frame(memos_win, bg="white", relief="solid", bd=1)
+            pagination_frame.pack(fill="x", padx=20, pady=(0, 20))
+            pagination_inner = tk.Frame(pagination_frame, bg="white")
+            pagination_inner.pack(fill="x", padx=20, pady=10)
+
+            page_info_label = tk.Label(pagination_inner, text="", font=("Poppins", 10),
+                                       bg="white", fg="#374151")
+            page_info_label.pack(side="left")
+
+            def render_page():
+                for w in memo_inner.winfo_children():
+                    w.destroy()
+                memo_canvas.yview_moveto(0)
+
+                if not memos:
+                    tk.Label(memo_inner, text="No memos have been posted yet.",
+                             font=("Poppins", 12), bg="#f8f9fa", fg="#6b7280").pack(pady=40)
+                else:
+                    start = (current_page[0] - 1) * MEMOS_PER_PAGE
+                    page_memos = memos[start:start + MEMOS_PER_PAGE]
+
+                    for memo in page_memos:
+                        card = tk.Frame(memo_inner, bg="white", relief="solid", bd=1)
+                        card.pack(fill="x", pady=6, padx=2)
+
+                        card_body = tk.Frame(card, bg="white")
+                        card_body.pack(fill="x", padx=15, pady=12)
+
+                        tk.Label(card_body, text=memo.get('title', 'Untitled'),
+                                 font=("Poppins", 12, "bold"), bg="white", fg="#1f2937",
+                                 anchor="w", wraplength=popup_width - 120, justify="left").pack(fill="x")
+
+                        uploaded_at = memo.get('uploaded_at')
+                        date_str = uploaded_at.strftime("%Y-%m-%d %H:%M") if hasattr(uploaded_at, 'strftime') else ""
+                        meta = f"By {memo.get('uploaded_by', 'Admin')}  •  {date_str}"
+                        tk.Label(card_body, text=meta, font=("Poppins", 9),
+                                 bg="white", fg="#6b7280", anchor="w").pack(fill="x", pady=(2, 0))
+
+                        description = memo.get('description', '')
+                        if description:
+                            tk.Label(card_body, text=description, font=("Poppins", 10),
+                                     bg="white", fg="#374151", anchor="w", justify="left",
+                                     wraplength=popup_width - 120).pack(fill="x", pady=(8, 0))
+
+                        action_row = tk.Frame(card_body, bg="white")
+                        action_row.pack(fill="x", pady=(10, 0))
+
+                        def make_open(url=memo.get('url')):
+                            return lambda: webbrowser.open(url) if url else messagebox.showwarning("Unavailable", "This memo's file is unavailable.")
+
+                        open_btn = tk.Button(action_row, text=f"🔗 Open Attachment ({memo.get('filename', 'file')})",
+                                              font=("Poppins", 9, "bold"), bg="#3b82f6", fg="white",
+                                              activebackground="#2563eb", relief="flat", cursor="hand2",
+                                              padx=12, pady=6, command=make_open())
+                        open_btn.pack(side="left")
+
+                page_info_label.config(text=f"Page {current_page[0]} of {total_pages}")
+                prev_btn.config(state="normal" if current_page[0] > 1 else "disabled")
+                next_btn.config(state="normal" if current_page[0] < total_pages else "disabled")
+
+            def go_prev():
+                if current_page[0] > 1:
+                    current_page[0] -= 1
+                    render_page()
+
+            def go_next():
+                if current_page[0] < total_pages:
+                    current_page[0] += 1
+                    render_page()
+
+            nav_buttons = tk.Frame(pagination_inner, bg="white")
+            nav_buttons.pack(side="right")
+
+            prev_btn = tk.Button(nav_buttons, text="◀ Previous", font=("Poppins", 10, "bold"),
+                                 bg="#e2e8f0", fg="#334155", activebackground="#cbd5e1",
+                                 relief="flat", cursor="hand2", padx=15, pady=6, command=go_prev)
+            prev_btn.pack(side="left", padx=(0, 8))
+
+            next_btn = tk.Button(nav_buttons, text="Next ▶", font=("Poppins", 10, "bold"),
+                                 bg="#e2e8f0", fg="#334155", activebackground="#cbd5e1",
+                                 relief="flat", cursor="hand2", padx=15, pady=6, command=go_next)
+            next_btn.pack(side="left")
+
+            render_page()
+
+            close_frame = tk.Frame(memos_win, bg="#f8f9fa")
+            close_frame.pack(fill="x", padx=20, pady=(0, 20))
+            tk.Button(close_frame, text="Close", font=("Poppins", 11, "bold"),
+                      bg="#6b7280", fg="white", activebackground="#4b5563",
+                      relief="flat", padx=30, pady=10, cursor="hand2",
+                      command=memos_win.destroy).pack(side="right")
+
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load memos: {str(e)}")
+            print(f"Error in view_memos: {e}")
+
+    VERSION = "v1.1.7"
 
     dash = tk.Tk()
     dash.title(f"Record Management System - {branch} ({VERSION})") 
@@ -943,29 +1163,164 @@ def open_dashboard(user_data):
                     borderwidth=1)
 
     # Header
-    header = tk.Frame(dash, bg="#1e293b", height=80)
+    # Fixed-height frame (pack_propagate(False)) with two stacked lines of text
+    # in both header_left and header_right - height must comfortably fit both
+    # lines plus their pady, or the second line clips at the bottom edge.
+    header = tk.Frame(dash, bg="#1e293b", height=96)
     header.pack(fill="x")
     header.pack_propagate(False)
 
     header_left = tk.Frame(header, bg="#1e293b")
-    header_left.pack(side="left", fill="both", expand=True, padx=30, pady=20)
+    header_left.pack(side="left", fill="both", expand=True, padx=(10, 30), pady=14)
 
-    tk.Label(header_left, text="Record Management System",
+    # TEMP: sidebar removed, hamburger has nothing to toggle - see SHOW_SIDEBAR
+    # below. Restore this button when SHOW_SIDEBAR goes back to True.
+    # hamburger_btn = tk.Button(header_left, text="☰", font=("Poppins", 16, "bold"),
+    #                           bg="#1e293b", fg="white", activebackground="#334155",
+    #                           activeforeground="white", relief="flat", bd=0,
+    #                           cursor="hand2", padx=12, command=lambda: toggle_sidebar())
+    # hamburger_btn.pack(side="left", padx=(0, 15))
+
+    title_block = tk.Frame(header_left, bg="#1e293b")
+    title_block.pack(side="left", fill="both", expand=True)
+
+    tk.Label(title_block, text="Record Management System",
              font=("Poppins", 20, "bold"), bg="#1e293b", fg="white").pack(anchor="w")
-    tk.Label(header_left, text="Professional Record Management Solution",
-             font=("Poppins", 11), bg="#1e293b", fg="#94a3b8").pack(anchor="w", pady=(2, 0))
+
+    def do_logout():
+        if messagebox.askyesno("Log Out", "Are you sure you want to log out?"):
+            dash.destroy()
+            import login_gui
+            login_gui.main()
+
+    # TEMP: Logout moved here from the sidebar (which is temporarily removed -
+    # see SHOW_SIDEBAR below). Packed first so it's the rightmost element in
+    # the header; move this back into build_sidebar()'s logout_btn when the
+    # sidebar is restored.
+    header_logout_frame = tk.Frame(header, bg="#1e293b")
+    header_logout_frame.pack(side="right", padx=(0, 30), pady=14)
+
+    header_logout_btn = tk.Button(header_logout_frame, text="🚪  Logout", font=("Poppins", 11, "bold"),
+                                  bg="#1e293b", fg="#f87171", activebackground="#334155",
+                                  activeforeground="#f87171", relief="flat", bd=0,
+                                  cursor="hand2", padx=12, pady=8, command=do_logout)
+    header_logout_btn.pack()
+    header_logout_btn.bind("<Enter>", lambda e: header_logout_btn.config(bg="#334155"))
+    header_logout_btn.bind("<Leave>", lambda e: header_logout_btn.config(bg="#1e293b"))
 
     header_right = tk.Frame(header, bg="#1e293b")
-    header_right.pack(side="right", padx=30, pady=20)
+    header_right.pack(side="right", padx=30, pady=14)
 
     tk.Label(header_right, text=f"Branch: {branch}",
              font=("Poppins", 12, "bold"), bg="#1e293b", fg="#e2e8f0").pack(anchor="e")
     tk.Label(header_right, text=f"Corporation: {corporation}",
-             font=("Poppins", 10), bg="#1e293b", fg="#94a3b8").pack(anchor="e")
+             font=("Poppins", 10, "bold"), bg="#1e293b", fg="#cbd5e1").pack(anchor="e", pady=(3, 0))
+
+    # ✅ BODY: side navigation drawer + scrollable main content area
+    body_container = tk.Frame(dash, bg="#f8f9fa")
+    body_container.pack(expand=True, fill="both", padx=0, pady=0)
+
+    # TEMP: sidebar (and with it, View Uploads) hidden - flip back to True to
+    # restore. Logout was moved to the header for the duration; see
+    # header_logout_btn above build_sidebar() still exists unchanged below so
+    # restoring is just re-enabling this flag.
+    SHOW_SIDEBAR = False
+
+    SIDEBAR_WIDTH = 230
+    sidebar_frame = tk.Frame(body_container, bg="#1e293b", width=SIDEBAR_WIDTH)
+    sidebar_state = {"open": True}
+    memo_nav_btn_ref = [None]
+    memo_dot_ref = [None]
+    MEMO_BOARD_LABEL = "📋  Memo Board"
+
+    def refresh_memo_indicator():
+        """Show a small red dot on the Memo Board nav item when there are unread memos."""
+        try:
+            from firebase_config import get_all_memos
+            memos = get_all_memos()
+            unread = count_unread_memos(memos, branch)
+            btn, dot = memo_nav_btn_ref[0], memo_dot_ref[0]
+            if btn and btn.winfo_exists() and dot and dot.winfo_exists():
+                if unread > 0:
+                    dot.place(in_=btn, relx=1.0, x=-16, rely=0.5, anchor="center")
+                else:
+                    dot.place_forget()
+        except Exception as e:
+            print(f"[dashboard.py] Could not refresh memo indicator: {e}")
+
+    def build_sidebar():
+        for w in sidebar_frame.winfo_children():
+            w.destroy()
+
+        branch_block = tk.Frame(sidebar_frame, bg="#0f172a")
+        branch_block.pack(fill="x")
+        tk.Label(branch_block, text="🏢", font=("Poppins", 22), bg="#0f172a", fg="white").pack(pady=(20, 5))
+        tk.Label(branch_block, text=branch, font=("Poppins", 13, "bold"), bg="#0f172a", fg="white",
+                 wraplength=SIDEBAR_WIDTH - 30, justify="center").pack(pady=(0, 20), padx=15)
+
+        nav_frame = tk.Frame(sidebar_frame, bg="#1e293b")
+        nav_frame.pack(fill="x", pady=(20, 0))
+
+        def make_nav_button(text, command):
+            btn = tk.Button(nav_frame, text=text, font=("Poppins", 11, "bold"),
+                            bg="#1e293b", fg="#e2e8f0", activebackground="#334155",
+                            activeforeground="white", relief="flat", bd=0,
+                            cursor="hand2", anchor="w", padx=25, pady=14,
+                            command=command)
+            btn.pack(fill="x")
+            btn.bind("<Enter>", lambda e: btn.config(bg="#334155"))
+            btn.bind("<Leave>", lambda e: btn.config(bg="#1e293b"))
+            return btn
+
+        make_nav_button("📁  View Uploads", lambda: view_my_uploads())
+
+        # Memo Board can be switched off system-wide by Super Admin
+        try:
+            from firebase_config import get_system_setting
+            memo_board_enabled = get_system_setting('memo_board_enabled', True)
+        except Exception:
+            memo_board_enabled = True
+
+        if memo_board_enabled:
+            memo_nav_btn_ref[0] = make_nav_button(MEMO_BOARD_LABEL, lambda: view_memos())
+
+            # Small red "unread" dot, drawn (not emoji) so its size is exact and
+            # consistent - overlaid on the button's edge, shown/hidden as needed.
+            memo_dot_ref[0] = tk.Canvas(nav_frame, width=8, height=8, bg="#1e293b",
+                                        highlightthickness=0, bd=0)
+            memo_dot_ref[0].create_oval(0, 0, 8, 8, fill="#ef4444", outline="")
+            refresh_memo_indicator()
+
+        # Spacer pushes Logout to the bottom of the sidebar
+        spacer = tk.Frame(sidebar_frame, bg="#1e293b")
+        spacer.pack(fill="both", expand=True)
+
+        logout_btn = tk.Button(sidebar_frame, text="🚪  Logout", font=("Poppins", 11, "bold"),
+                               bg="#1e293b", fg="#f87171", activebackground="#334155",
+                               activeforeground="#f87171", relief="flat", bd=0,
+                               cursor="hand2", anchor="w", padx=25, pady=16,
+                               command=do_logout)
+        logout_btn.pack(fill="x", side="bottom")
+        logout_btn.bind("<Enter>", lambda e: logout_btn.config(bg="#334155"))
+        logout_btn.bind("<Leave>", lambda e: logout_btn.config(bg="#1e293b"))
+
+    def toggle_sidebar():
+        if sidebar_state["open"]:
+            sidebar_frame.pack_forget()
+            sidebar_state["open"] = False
+        else:
+            sidebar_frame.pack(side="left", fill="y", before=main_container)
+            sidebar_frame.pack_propagate(False)
+            sidebar_state["open"] = True
+
+    if SHOW_SIDEBAR:
+        build_sidebar()
+        sidebar_frame.pack(side="left", fill="y")
+        sidebar_frame.pack_propagate(False)
 
     # ✅ SCROLLABLE MAIN CONTENT AREA
-    main_container = tk.Frame(dash, bg="#f8f9fa")
-    main_container.pack(expand=True, fill="both", padx=0, pady=0)
+    main_container = tk.Frame(body_container, bg="#f8f9fa")
+    main_container.pack(side="left", expand=True, fill="both", padx=0, pady=0)
 
     # Create canvas with scrollbar
     canvas = tk.Canvas(main_container, bg="#f8f9fa", highlightthickness=0, relief="flat")
@@ -979,18 +1334,49 @@ def open_dashboard(user_data):
  
     scrollable_frame = tk.Frame(canvas, bg="#f8f9fa")
     canvas_window = canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+
+    # NOTE: deliberately NOT using bind_all here. A Combobox dropdown (and any
+    # other popup - Memo Board, View Uploads, etc.) is its own separate
+    # top-level window; bind_all fires for the whole application regardless of
+    # which window is under the cursor, so scrolling an open dropdown would
+    # also scroll the dashboard underneath it. Instead we bind only the main
+    # canvas and its own content widgets, so nothing outside this window ever
+    # triggers it.
     def on_mousewheel(event):
         canvas.yview_scroll(int(-1*(event.delta/120)), "units")
 
-    def on_linux_scroll(event):                              
+    def on_linux_scroll(event):
         if event.num == 5:
             canvas.yview_scroll(3, "units")
         elif event.num == 4:
             canvas.yview_scroll(-3, "units")
 
-    canvas.bind_all("<MouseWheel>", on_mousewheel)
-    canvas.bind_all("<Button-4>", on_linux_scroll)
-    canvas.bind_all("<Button-5>", on_linux_scroll)
+    def bind_mousewheel_to_widget_tree(widget, visited=None, depth=0):
+        """Recursively bind scroll handlers to the dashboard's own widgets only
+        (never bind_all) so popups/dropdowns are never affected."""
+        if visited is None:
+            visited = set()
+        if depth > 50 or id(widget) in visited:
+            return
+        visited.add(id(widget))
+
+        try:
+            if widget.winfo_exists():
+                widget.bind("<MouseWheel>", on_mousewheel, add="+")
+                widget.bind("<Button-4>", on_linux_scroll, add="+")
+                widget.bind("<Button-5>", on_linux_scroll, add="+")
+        except (tk.TclError, RuntimeError, AttributeError):
+            return
+
+        try:
+            for child in widget.winfo_children():
+                bind_mousewheel_to_widget_tree(child, visited, depth + 1)
+        except (tk.TclError, RuntimeError):
+            pass
+
+    canvas.bind("<MouseWheel>", on_mousewheel, add="+")
+    canvas.bind("<Button-4>", on_linux_scroll, add="+")
+    canvas.bind("<Button-5>", on_linux_scroll, add="+")
 
   
     def on_frame_configure(event=None):
@@ -1033,20 +1419,6 @@ def open_dashboard(user_data):
     # Import corporation groups to determine allowed transaction types
     from corporations import group1_corporations, group2_corporations, group3_corporations
 
-    # Fetch transaction types from Firebase (with fallback to hardcoded list)
-    # BSP Audit: Restrict to specific transaction types
-    AUDIT_ALLOWED_TYPES = {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem',
-                            'Palawan Payout', 'Palawan Pay In', 'Palawan Sendout',
-                            'Money Changer Buy', 'Money Changer Sell'}
-
-    # Group-specific transaction type filters
-    GROUP_TRANSACTION_FILTERS = {
-        'group1': {'Palawan Payout', 'Palawan Sendout', 'KYC Individual Records', 'KYC Corporate Records'},  # Group 1 now shows only Palawan + KYC like Global Reliance
-        'group2': {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem', 'Palawan Payout', 'Palawan Sendout', 'Money Changer Buy', 'Money Changer Sell', 'KYC Individual Records', 'KYC Corporate Records'},
-        'group3': {'Jewelry Renew', 'Jewelry New', 'Jewelry Redeem', 'Palawan Payout', 'Palawan Sendout', 'Money Changer Buy', 'Money Changer Sell', 'KYC Individual Records', 'KYC Corporate Records'},
-        'global_reliance': {'Palawan Payout', 'Palawan Sendout', 'KYC Individual Records', 'KYC Corporate Records'}
-    }
-
     def get_branch_group():
         """Determine which admin group the branch belongs to based on corporation."""
         corp = corporation.strip().upper()
@@ -1060,32 +1432,27 @@ def open_dashboard(user_data):
             return 'group1'  # Default to Group 1
 
     def load_transaction_types():
-        """Load transaction types from Firebase, filtered by branch group."""
+        """Load transaction types from Firebase, filtered by whatever Super Admin
+        has hidden for this branch's group (see Manage Transaction Types)."""
         branch_group = get_branch_group()
-        group_filter = GROUP_TRANSACTION_FILTERS.get(branch_group, set())
 
         try:
-            firebase_types = get_transaction_type_names()
+            firebase_types = get_transaction_type_names(group=branch_group)
             if firebase_types:
-                # Filter based on audit or group restrictions
-                if group_filter:
-                    return [t for t in firebase_types if t in group_filter]
                 return firebase_types
         except Exception as e:
             print(f"⚠️ Could not fetch transaction types from Firebase: {e}")
 
-        # Fallback to hardcoded list - filtered by group
-        full_list = ["Money Changer Buy", "Palawan Sendout", "Palawan Payout", "Money Changer Sell",
+        # Fallback to hardcoded list if Firebase is unreachable (no per-group
+        # hiding applied here - that's Firebase-driven and unavailable offline)
+        return ["Money Changer Buy", "Palawan Sendout", "Palawan Payout", "Money Changer Sell",
                 "Cars & Motors", "Auction Sales", "KYC Individual Records", "KYC Corporate Records",
                 "RIA In", "RIA Out", "Gcash In", "Gcash Out", "i2i In", "i2i Out",
                 "Palawan Pay In", "Palawan Pay Out", "Jewelry New", "Jewelry Renew",
                 "Jewelry Redeem", "Storage New", "Storage Renew", "Storage Redeem",
-                "Cars & Motors New", "Cars & Motors Renew", "Cars & Motors Redeem"]
-
-        # Filter by group
-        if group_filter:
-            return [t for t in full_list if t in group_filter]
-        return full_list
+                "Cars & Motors New", "Cars & Motors Renew", "Cars & Motors Redeem",
+                "Utilities - Electric", "Utilities - Water", "Utilities - Internet",
+                "LBC Padala", "Rental Receipt"]
 
     transaction_types = load_transaction_types()
 
@@ -1116,7 +1483,7 @@ def open_dashboard(user_data):
         if requires_lotes:
             tk.Label(palawan_field_frame, text="Lotes", font=("Poppins", 12, "bold"),
                      bg="white", fg="#374151").pack(anchor="w")
-            tk.Label(palawan_field_frame, text="Enter lotes/reference number (optional)",
+            tk.Label(palawan_field_frame, text="Enter lotes",
                      font=("Poppins", 9), bg="white", fg="#6b7280").pack(anchor="w", pady=(2, 8))
 
             palawan_entry = tk.Entry(palawan_field_frame, font=("Poppins", 11),
@@ -1297,30 +1664,44 @@ def open_dashboard(user_data):
     buttons_frame = tk.Frame(form_body, bg="white")
     buttons_frame.pack(fill="x", pady=(20, 0))
 
-    upload_btn = tk.Button(buttons_frame, text="📤  Select & Upload Images",
-                           font=("Poppins", 12, "bold"), bg="#10b981", fg="white",
-                           activebackground="#059669", relief="flat", cursor="hand2",
-                           padx=30, pady=12, command=upload_images)
+    # One calm, unified button style: a single solid primary action (Upload),
+    # and quiet outlined buttons for everything else - icons carry the
+    # distinction instead of a stack of clashing, fully-saturated colors.
+    def make_primary_button(parent, text, command):
+        btn = tk.Button(parent, text=text, font=("Poppins", 12, "bold"),
+                        bg="#2563eb", fg="white", activebackground="#1d4ed8",
+                        activeforeground="white", relief="flat", cursor="hand2",
+                        bd=0, padx=30, pady=12, command=command)
+        btn.bind("<Enter>", lambda e: btn.config(bg="#1d4ed8"))
+        btn.bind("<Leave>", lambda e: btn.config(bg="#2563eb"))
+        return btn
+
+    def make_secondary_button(parent, text, command):
+        btn = tk.Button(parent, text=text, font=("Poppins", 12, "bold"),
+                        bg="white", fg="#334155", activebackground="#f1f5f9",
+                        activeforeground="#334155", relief="solid", bd=1,
+                        highlightbackground="#cbd5e1", cursor="hand2",
+                        padx=30, pady=11, command=command)
+        btn.bind("<Enter>", lambda e: btn.config(bg="#f8fafc"))
+        btn.bind("<Leave>", lambda e: btn.config(bg="white"))
+        return btn
+
+    upload_btn = make_primary_button(buttons_frame, "📤  Select & Upload Images", upload_images)
     upload_btn.pack(fill="x", pady=(0, 10))
 
-    camera_btn = tk.Button(buttons_frame, text="📸  Capture from Camera",
-                           font=("Poppins", 12, "bold"), bg="#3b82f6", fg="white",
-                           activebackground="#2563eb", relief="flat", cursor="hand2",
-                           padx=30, pady=12, command=capture_and_upload)
+    camera_btn = make_secondary_button(buttons_frame, "📸  Capture from Camera", capture_and_upload)
     camera_btn.pack(fill="x", pady=(0, 10))
-
-    view_uploads_btn = tk.Button(buttons_frame, text="📁  View My Uploads",
-                                 font=("Poppins", 12, "bold"), bg="#8b5cf6", fg="white",
-                                 activebackground="#7c3aed", relief="flat", cursor="hand2",
-                                 padx=30, pady=12, command=lambda: view_my_uploads())
-    view_uploads_btn.pack(fill="x", pady=(0, 10))
 
     # Footer
     footer = tk.Frame(dash, bg="#f8f9fa", height=40)
     footer.pack(fill="x")
     footer.pack_propagate(False)
 
-    tk.Label(footer, text="© 2025 Developed by Paolo Somido ",
+    tk.Label(footer, text="© 2026 Developed by IT Department ",
              font=("Poppins", 9), bg="#f8f9fa", fg="#6b7280").pack(pady=10)
+
+    # Bind scroll-to-canvas on the scrollable content's own widgets now that
+    # they all exist - never on bind_all, so dropdowns/popups stay unaffected.
+    bind_mousewheel_to_widget_tree(scrollable_frame)
 
     dash.mainloop()

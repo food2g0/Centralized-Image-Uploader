@@ -6,6 +6,8 @@ try:
     from auth import login_user
     from dashboard import open_dashboard
     from firebase_config import db  # Firestore instance
+    from firebase_admin.firestore import FieldFilter
+    from password_utils import verify_password
     from version_gate import check_minimum_version
 except Exception as import_err:
     print(f"[login_gui.py] Import error: {import_err}")
@@ -30,25 +32,35 @@ def load_credentials():
             print(f"[login_gui.py] Failed to load credentials: {e}")
     return "", ""
 
+def _check_login(collection_name, username, password):
+    """Shared by all three account types below: match by username only
+    (password can't be an exact-match query filter once some records are
+    hashed and some still hold legacy plaintext), then verify in Python -
+    accepts either. Does NOT rewrite a legacy-plaintext match to a hash:
+    this app is frozen (no more builds), so any account whose password got
+    hashed would become unreadable here forever. New accounts created via
+    the web (see admins.py/branch_accounts.py there) are hashed from
+    creation and are web-only by design."""
+    docs = db.collection(collection_name) \
+        .where(filter=FieldFilter("username", "==", username)).stream()
+    for doc in docs:
+        data = doc.to_dict()
+        stored = data.get("password", "")
+        if not verify_password(stored, password):
+            continue
+        return data
+    return None
+
 def check_admin_login(username, password):
     try:
-        import warnings
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", message=".*Detected filter using positional arguments.*")
-            admins = db.collection("Admin").where("username", "==", username).where("password", "==", password).stream()
-        for admin in admins:
-            return admin.to_dict()
-        return None
+        return _check_login("Admin", username, password)
     except Exception as e:
         print(f"[login_gui.py] Error checking admin login: {e}")
         return None
 
 def check_user_login(username, password):
     try:
-        users = db.collection("Users_db").where("username", "==", username).where("password", "==", password).stream()
-        for user in users:
-            return user.to_dict()
-        return None
+        return _check_login("Users_db", username, password)
     except Exception as e:
         print(f"[login_gui.py] Error checking user login: {e}")
         return None
@@ -56,13 +68,111 @@ def check_user_login(username, password):
 def check_head_office_login(username, password):
     """Check if user exists in Head_Office_USR collection"""
     try:
-        head_office_users = db.collection("Head_Office_USR").where("username", "==", username).where("password", "==", password).stream()
-        for user in head_office_users:
-            return user.to_dict()
-        return None
+        return _check_login("Head_Office_USR", username, password)
     except Exception as e:
         print(f"[login_gui.py] Error checking head office login: {e}")
         return None
+
+def show_group_selection_for_supervisor(supervisor_data):
+    """Show group selection dialog for supervisor accounts (full access to all groups)"""
+    selection_root = tk.Tk()
+    selection_root.title("Select Group - Supervisor")
+    selection_root.geometry("600x650")
+    selection_root.resizable(False, False)
+
+    bg_color = "#f8fafc"
+    header_color = "#0f172a"
+    button_color = "#2563eb"
+    button_hover = "#1d4ed8"
+    selection_root.configure(bg=bg_color)
+
+    selected_group = [None]
+
+    header_frame = tk.Frame(selection_root, bg=header_color, height=140)
+    header_frame.pack(fill="x", padx=0, pady=0)
+    header_frame.pack_propagate(False)
+
+    tk.Label(
+        header_frame,
+        text="Select a Group to Access",
+        font=("Arial", 24, "bold"),
+        bg=header_color,
+        fg="white",
+        wraplength=550
+    ).pack(pady=(15, 10))
+
+    tk.Label(
+        header_frame,
+        text=f"Welcome, {supervisor_data.get('username', 'Supervisor')}!",
+        font=("Arial", 12),
+        bg=header_color,
+        fg="#cbd5e1",
+        wraplength=550
+    ).pack(pady=(5, 15))
+
+    content_frame = tk.Frame(selection_root, bg=bg_color)
+    content_frame.pack(fill="both", expand=True, padx=40, pady=40)
+
+    def select_group(group_name):
+        selected_group[0] = group_name
+        selection_root.destroy()
+
+    groups = [
+        ("Group 1", "group 1", "📊"),
+        ("Group 2", "group 2", "📈"),
+        ("Group 3", "group 3", "📉"),
+        ("Global Reliance", "global reliance", "🌐")
+    ]
+
+    for display_name, group_value, icon in groups:
+        btn_frame = tk.Frame(content_frame, bg="white", relief="solid", bd=1)
+        btn_frame.pack(fill="x", pady=10)
+
+        btn = tk.Button(
+            btn_frame,
+            text=f"{icon}  {display_name}",
+            font=("Arial", 14, "bold"),
+            bg=button_color,
+            fg="white",
+            width=30,
+            height=3,
+            relief="flat",
+            cursor="hand2",
+            command=lambda g=group_value: select_group(g),
+            activebackground=button_hover,
+            activeforeground="white"
+        )
+        btn.pack(fill="both", expand=True, padx=0, pady=0)
+
+        def on_enter(event, b=btn):
+            b.config(bg=button_hover)
+
+        def on_leave(event, b=btn):
+            b.config(bg=button_color)
+
+        btn.bind("<Enter>", on_enter)
+        btn.bind("<Leave>", on_leave)
+
+    selection_root.mainloop()
+
+    if selected_group[0]:
+        try:
+            if selected_group[0] == 'group 1':
+                from admin_dashboard_group1 import open_admin_dashboard_group1
+                open_admin_dashboard_group1(supervisor_data, switch_group_callback=lambda: show_group_selection_for_supervisor(supervisor_data))
+            elif selected_group[0] == 'group 2':
+                from admin_dashboard_group2 import open_admin_dashboard_group2
+                open_admin_dashboard_group2(supervisor_data, switch_group_callback=lambda: show_group_selection_for_supervisor(supervisor_data))
+            elif selected_group[0] == 'group 3':
+                from admin_dashboard import open_admin_dashboard_group3
+                open_admin_dashboard_group3(supervisor_data, switch_group_callback=lambda: show_group_selection_for_supervisor(supervisor_data))
+            elif selected_group[0] == 'global reliance':
+                from admin_dashboard_global_reliance import open_admin_dashboard_global_reliance
+                open_admin_dashboard_global_reliance(supervisor_data, switch_group_callback=lambda: show_group_selection_for_supervisor(supervisor_data))
+        except Exception as e:
+            print(f"[login_gui.py] Error opening dashboard: {e}")
+            messagebox.showerror("Dashboard Error", f"Could not open dashboard: {e}")
+
 
 def main():
     global root
@@ -138,7 +248,13 @@ def main():
         if head_office_data:
             # Check if user has role "nda"
             user_role = head_office_data.get('role', '').lower()
-            if user_role == 'nda':
+            if user_role == 'super_admin':
+                messagebox.showinfo("Login Success", "Welcome Super Admin!")
+                root.destroy()
+                next_screen = 'super_admin'
+                next_user_data = head_office_data
+                return
+            elif user_role == 'nda':
                 messagebox.showinfo("Login Success", f"Welcome Cash Management A/R!")
                 root.destroy()
                 next_screen = 'nda_cash_management'
@@ -175,7 +291,11 @@ def main():
     if next_screen == 'admin':
         try:
             group = next_user_data.get('group', '').lower()
-            if group == 'group 1':
+            role = next_user_data.get('role', '').lower()
+
+            if role == 'supervisor':
+                show_group_selection_for_supervisor(next_user_data)
+            elif group == 'group 1':
                 from admin_dashboard_group1 import open_admin_dashboard_group1
                 open_admin_dashboard_group1(next_user_data)
             elif group == 'group 2':
@@ -193,6 +313,18 @@ def main():
         except Exception as admin_err:
             print(f"[login_gui.py] Error opening admin dashboard: {admin_err}")
             messagebox.showerror("Admin Dashboard Error", f"Could not open admin dashboard: {admin_err}")
+
+    elif next_screen == 'super_admin':
+        try:
+            print(f"[login_gui.py] Attempting to open super admin dashboard with user data: {next_user_data}")
+            from super_admin_dashboard import open_super_admin_dashboard
+            open_super_admin_dashboard(next_user_data)
+        except ImportError as import_err:
+            print(f"[login_gui.py] Import error for super admin dashboard: {import_err}")
+            messagebox.showerror("Import Error", "Could not import super_admin_dashboard module. Please ensure the file exists.")
+        except Exception as super_admin_err:
+            print(f"[login_gui.py] Error opening super admin dashboard: {super_admin_err}")
+            messagebox.showerror("Super Admin Dashboard Error", f"Could not open super admin dashboard: {super_admin_err}")
 
     elif next_screen == 'nda_cash_management':
         try:

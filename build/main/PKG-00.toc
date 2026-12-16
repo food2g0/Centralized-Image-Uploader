@@ -32,12 +32,16 @@
    'Uploader\\build\\main\\localpycs\\pyimod04_pywin32.pyc',
    'PYMODULE'),
   ('pyiboot01_bootstrap',
-   'e:\\Centralized Image '
+   'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\loader\\pyiboot01_bootstrap.py',
    'PYSOURCE'),
   ('pyi_rth_inspect',
    'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_inspect.py',
+   'PYSOURCE'),
+  ('pyi_rth_cryptography_openssl',
+   'E:\\Centralized Image '
+   'Uploader\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks\\pyi_rth_cryptography_openssl.py',
    'PYSOURCE'),
   ('pyi_rth_pkgutil',
    'E:\\Centralized Image '
@@ -46,10 +50,6 @@
   ('pyi_rth_multiprocessing',
    'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_multiprocessing.py',
-   'PYSOURCE'),
-  ('pyi_rth_cryptography_openssl',
-   'E:\\Centralized Image '
-   'Uploader\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks\\pyi_rth_cryptography_openssl.py',
    'PYSOURCE'),
   ('pyi_rth_setuptools',
    'E:\\Centralized Image '

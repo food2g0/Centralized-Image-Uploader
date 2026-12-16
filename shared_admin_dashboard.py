@@ -1,6 +1,6 @@
 ﻿
 
-def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None, branches_only=False, allow_add_user=True, filter_branches=None):
+def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, group_name_display, switch_group_callback=None, filter_transaction_type=None, branches_only=False, allow_add_user=True, filter_branches=None, group_key=None):
 
     import tkinter as tk
     from tkinter import messagebox, filedialog, ttk
@@ -10,6 +10,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     from io import BytesIO
     import time
     import datetime
+    import os
+    import webbrowser
     from head_office_popup import open_head_office_popup
     from head_office_images import open_head_office_images
     from Colors import COLORS
@@ -21,7 +23,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     # Font sizes adjusted for optimal spacing with image display
     FONT_NAME = "Poppins"
 
-    VERSION = "1.1.6"
+    VERSION = "1.1.7"
     
     # Threading lock for safe UI updates
     ui_lock = threading.Lock()
@@ -220,10 +222,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 return self.cache[cache_key]['data']
 
             try:
-                # Strategy 1: Use Firestore Count aggregation query (if available)
-                # This is the most cost-effective for large collections
 
-                # Strategy 2: Sample-based estimation for very large datasets
                 base_query = self.db.collection("Uploaded_Images")
 
                 if branch_name:
@@ -246,7 +245,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
                 # If we got exactly 1000, there are likely more - estimate
                 if len(sample_docs) == 1000:
-                    # This is a rough estimate - you might want to implement more sophisticated sampling
+                    
                     estimated_count = 1000  # Conservative estimate
                 else:
                     estimated_count = len(sample_docs)
@@ -263,7 +262,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
 
             try:
-                # Split operations into batches (Firestore batch limit is 500)
+    
                 for i in range(0, len(operations), batch_size):
                     batch = self.db.batch()
                     batch_ops = operations[i:i + batch_size]
@@ -479,6 +478,20 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     current_page = [0]
     display_images_page_ref = [None]  # Will be set to display_images_page after it's defined
     active_filters_label_ref = [None]  # Will be set after filter label is created
+    active_filters_text_ref = [None]  # Will be set after filter details text is created
+    filter_panel_collapsed = [False]  # Persists across show_images() rebuilds (branch switch, refresh)
+
+    def count_group_visible(data_list):
+        """How many of these records are visible for this group once Super
+        Admin's per-group hidden transaction types (filter_transaction_type,
+        an allowlist computed from get_transaction_type_names(group=...)) are
+        excluded. Used to keep the 'Total Records' stat honest instead of
+        showing the raw pre-filter count."""
+        if not filter_transaction_type:
+            return len(data_list)
+        if isinstance(filter_transaction_type, list):
+            return len([img for img in data_list if img.get("transaction_type", "").strip() in filter_transaction_type])
+        return len([img for img in data_list if img.get("transaction_type", "").strip() == filter_transaction_type])
 
     # Pagination state for "Load More" functionality
     pagination_state = {
@@ -499,6 +512,11 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         'Palawan Sendout': '#34d399',              # Light Green
         'Money Changer Buy': '#8b5cf6',            # Purple
         'Money Changer Sell': '#a78bfa',           # Light Purple
+        'Utilities - Electric': '#eab308',         # Yellow
+        'Utilities - Water': '#0ea5e9',            # Sky Blue
+        'Utilities - Internet': '#6366f1',         # Indigo
+        'LBC Padala': '#ec4899',                   # Pink
+        'Rental Receipt': '#14b8a6',                # Teal
     }
 
     # Stats tracking
@@ -748,9 +766,18 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             # For branches_only mode (Global Reliance), group_corporations are already branch names
             if branches_only:
                 branches_list = sorted(list(group_corporations))
+                try:
+                    from firebase_config import get_all_branches_with_status, _branch_hidden_for_group
+                    hidden_branches = {
+                        b["branch"] for b in get_all_branches_with_status()
+                        if _branch_hidden_for_group(b, group_key)
+                    }
+                    branches_list = [b for b in branches_list if b not in hidden_branches]
+                except Exception:
+                    pass
             else:
                 # Use the optimized Branches_Index collection for corporation-based queries
-                branches_list = get_branches_from_index(list(group_corporations))
+                branches_list = get_branches_from_index(list(group_corporations), group=group_key)
 
                 if branches_list:
                     pass
@@ -773,6 +800,19 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                             continue
 
                     branches_list = sorted(list(branches_set))
+
+                    # The fallback path reads Uploaded_Images directly and doesn't
+                    # know about Super Admin's hidden-branch flag(s) on Branches_Index -
+                    # apply it here so hidden branches can't leak back in.
+                    try:
+                        from firebase_config import get_all_branches_with_status, _branch_hidden_for_group
+                        hidden_branches = {
+                            b["branch"] for b in get_all_branches_with_status()
+                            if _branch_hidden_for_group(b, group_key)
+                        }
+                        branches_list = [b for b in branches_list if b not in hidden_branches]
+                    except Exception:
+                        pass
 
             # Filter out branches if filter_branches is specified (case-insensitive)
             if filter_branches:
@@ -1008,8 +1048,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         current_loaded_data.clear()
                         current_loaded_data.extend(new_data)
                         pagination_state["total_loaded"] = len(current_loaded_data)
-                        stats_data['total_records'] = len(current_loaded_data)
-                        stats_labels['total'].config(text=str(len(current_loaded_data)))
+                        visible_count = count_group_visible(current_loaded_data)
+                        stats_data['total_records'] = visible_count
+                        stats_labels['total'].config(text=str(visible_count))
                         current_page[0] = 0
                         if display_images_page_ref[0]:
                             display_images_page_ref[0]()
@@ -1099,6 +1140,271 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             buttons_frame, "Switch Group", COLORS['secondary'], switch_liaison_group, "🔀"
         )
         switch_group_btn.pack(side="left", padx=(int(8 * font_scale), 0))
+
+    # === MEMO BOARD (admin uploads, all branches can view) ===
+    def open_upload_memo_popup():
+        from firebase_config import upload_memo
+
+        popup = tk.Toplevel(admin)
+        popup.title("Upload Memo")
+        popup.geometry("520x620")
+        popup.configure(bg=COLORS['surface'])
+        popup.grab_set()
+        popup.transient(admin)
+        popup.minsize(480, 520)
+
+        header = tk.Frame(popup, bg=COLORS['secondary'], height=60)
+        header.pack(fill="x")
+        header.pack_propagate(False)
+        tk.Label(header, text="📋 Upload Memo", font=(FONT_NAME, get_font_size(16), "bold"),
+                 bg=COLORS['secondary'], fg="white").pack(pady=15)
+
+        # Footer (status + buttons) packed first so it's always visible at the bottom,
+        # regardless of how tall the form body ends up being.
+        footer = tk.Frame(popup, bg=COLORS['surface'])
+        footer.pack(side="bottom", fill="x", padx=25, pady=(0, 20))
+
+        body = tk.Frame(popup, bg=COLORS['surface'])
+        body.pack(fill="both", expand=True, padx=25, pady=20)
+
+        tk.Label(body, text="Title", font=(FONT_NAME, get_font_size(11), "bold"),
+                 bg=COLORS['surface'], fg=COLORS['text']).pack(anchor="w")
+        title_var = tk.StringVar(master=admin)
+        title_entry = tk.Entry(body, textvariable=title_var, font=(FONT_NAME, get_font_size(11)),
+                                relief="solid", bd=1)
+        title_entry.pack(fill="x", ipady=6, pady=(4, 15))
+
+        tk.Label(body, text="Description (optional)", font=(FONT_NAME, get_font_size(11), "bold"),
+                 bg=COLORS['surface'], fg=COLORS['text']).pack(anchor="w")
+        desc_text = tk.Text(body, height=6, font=(FONT_NAME, get_font_size(10)), relief="solid", bd=1, wrap="word")
+        desc_text.pack(fill="x", pady=(4, 15))
+
+        tk.Label(body, text="Attached File", font=(FONT_NAME, get_font_size(11), "bold"),
+                 bg=COLORS['surface'], fg=COLORS['text']).pack(anchor="w")
+
+        selected_file = {"path": None}
+        file_label = tk.Label(body, text="No file selected", font=(FONT_NAME, get_font_size(9)),
+                               bg=COLORS['surface'], fg=COLORS['muted'], anchor="w")
+        file_label.pack(fill="x", pady=(4, 10))
+
+        def choose_file():
+            path = filedialog.askopenfilename(title="Select memo file")
+            if path:
+                selected_file["path"] = path
+                file_label.config(text=os.path.basename(path), fg=COLORS['text'])
+
+        choose_btn = create_modern_button(body, "Choose File", COLORS['primary'], choose_file, "📎")
+        choose_btn.pack(anchor="w", pady=(0, 15))
+
+        status_label = tk.Label(footer, text="", font=(FONT_NAME, get_font_size(9)),
+                                 bg=COLORS['surface'], fg=COLORS['muted'])
+        status_label.pack(fill="x")
+
+        btn_row = tk.Frame(footer, bg=COLORS['surface'])
+        btn_row.pack(fill="x", pady=(10, 0))
+
+        def do_submit():
+            title = title_var.get().strip()
+            description = desc_text.get("1.0", "end").strip()
+            file_path = selected_file["path"]
+
+            if not title:
+                messagebox.showwarning("Missing Title", "Please enter a title for the memo.")
+                return
+            if not file_path:
+                messagebox.showwarning("Missing File", "Please choose a file to attach.")
+                return
+
+            submit_btn.config(state="disabled")
+            status_label.config(text="Uploading memo...", fg=COLORS['primary'])
+            popup.update_idletasks()
+
+            def do_upload():
+                result = upload_memo(
+                    file_path, title, description,
+                    admin_data.get('username', 'Unknown Admin'),
+                    admin_data.get('group', '')
+                )
+
+                def finish():
+                    if result.get('success'):
+                        messagebox.showinfo("Memo Uploaded", "The memo was uploaded and is now visible to all branches.")
+                        popup.destroy()
+                    else:
+                        submit_btn.config(state="normal")
+                        status_label.config(text="", fg=COLORS['muted'])
+                        messagebox.showerror("Upload Failed", f"Failed to upload memo: {result.get('error', 'Unknown error')}")
+
+                admin.after(0, finish)
+
+            threading.Thread(target=do_upload, daemon=True).start()
+
+        submit_btn = create_modern_button(btn_row, "Upload Memo", COLORS['success'], do_submit, "📤")
+        submit_btn.pack(side="left")
+
+        cancel_btn = create_modern_button(btn_row, "Cancel", COLORS['muted'], popup.destroy, "")
+        cancel_btn.pack(side="left", padx=(10, 0))
+
+    def open_manage_memos_popup():
+        from firebase_config import get_all_memos, delete_memo
+
+        popup = tk.Toplevel(admin)
+        popup.title("Manage Memos")
+        popup.geometry("800x550")
+        popup.configure(bg=COLORS['surface'])
+        popup.grab_set()
+        popup.transient(admin)
+
+        MEMOS_PER_PAGE = 10
+        memos_cache = []
+        current_page = [1]
+
+        header = tk.Frame(popup, bg=COLORS['secondary'], height=60)
+        header.pack(fill="x")
+        header.pack_propagate(False)
+        tk.Label(header, text="📋 Manage Memos", font=(FONT_NAME, get_font_size(16), "bold"),
+                 bg=COLORS['secondary'], fg="white").pack(side="left", padx=20, pady=15)
+        total_label_m = tk.Label(header, text="", font=(FONT_NAME, get_font_size(10)),
+                                  bg=COLORS['secondary'], fg="white")
+        total_label_m.pack(side="right", padx=20)
+
+        list_frame = tk.Frame(popup, bg=COLORS['surface'])
+        list_frame.pack(fill="both", expand=True, padx=15, pady=(15, 5))
+
+        canvas_m = tk.Canvas(list_frame, bg=COLORS['surface'], highlightthickness=0)
+        scroll_m = ttk.Scrollbar(list_frame, orient="vertical", command=canvas_m.yview)
+        inner_m = tk.Frame(canvas_m, bg=COLORS['surface'])
+
+        inner_m.bind("<Configure>", lambda e: canvas_m.configure(scrollregion=canvas_m.bbox("all")))
+        canvas_m.create_window((0, 0), window=inner_m, anchor="nw", width=740)
+        canvas_m.configure(yscrollcommand=scroll_m.set)
+        canvas_m.pack(side="left", fill="both", expand=True)
+        scroll_m.pack(side="right", fill="y")
+
+        # Pagination controls
+        pagination_frame_m = tk.Frame(popup, bg=COLORS['surface'])
+        pagination_frame_m.pack(fill="x", padx=15, pady=(0, 15))
+
+        page_info_label_m = tk.Label(pagination_frame_m, text="", font=(FONT_NAME, get_font_size(9)),
+                                      bg=COLORS['surface'], fg=COLORS['muted'])
+        page_info_label_m.pack(side="left")
+
+        nav_buttons_m = tk.Frame(pagination_frame_m, bg=COLORS['surface'])
+        nav_buttons_m.pack(side="right")
+
+        def go_prev_m():
+            if current_page[0] > 1:
+                current_page[0] -= 1
+                render_page()
+
+        def go_next_m():
+            total_pages = max(1, (len(memos_cache) + MEMOS_PER_PAGE - 1) // MEMOS_PER_PAGE)
+            if current_page[0] < total_pages:
+                current_page[0] += 1
+                render_page()
+
+        prev_btn_m = tk.Button(nav_buttons_m, text="◀ Previous", font=(FONT_NAME, get_font_size(9), "bold"),
+                                bg=COLORS['light'], fg=COLORS['text'], relief="flat", cursor="hand2",
+                                padx=12, pady=5, command=go_prev_m)
+        prev_btn_m.pack(side="left", padx=(0, 6))
+
+        next_btn_m = tk.Button(nav_buttons_m, text="Next ▶", font=(FONT_NAME, get_font_size(9), "bold"),
+                                bg=COLORS['light'], fg=COLORS['text'], relief="flat", cursor="hand2",
+                                padx=12, pady=5, command=go_next_m)
+        next_btn_m.pack(side="left")
+
+        def render_page():
+            for w in inner_m.winfo_children():
+                w.destroy()
+            canvas_m.yview_moveto(0)
+
+            total_pages = max(1, (len(memos_cache) + MEMOS_PER_PAGE - 1) // MEMOS_PER_PAGE)
+            total_label_m.config(text=f"Total: {len(memos_cache)} memos")
+
+            if not memos_cache:
+                tk.Label(inner_m, text="No memos uploaded yet.", font=(FONT_NAME, get_font_size(11)),
+                         bg=COLORS['surface'], fg=COLORS['muted']).pack(pady=30)
+                page_info_label_m.config(text="")
+                prev_btn_m.config(state="disabled")
+                next_btn_m.config(state="disabled")
+                return
+
+            start = (current_page[0] - 1) * MEMOS_PER_PAGE
+            page_memos = memos_cache[start:start + MEMOS_PER_PAGE]
+
+            for memo in page_memos:
+                row = tk.Frame(inner_m, bg="white", relief="solid", bd=1)
+                row.pack(fill="x", pady=5, padx=5)
+
+                # Pack the actions column FIRST so it reserves its space on the
+                # right before the info column expands to fill the row - packing
+                # the expanding side first would starve actions of any width.
+                actions = tk.Frame(row, bg="white")
+                actions.pack(side="right", padx=12, pady=10)
+
+                def make_open(url=memo.get('url')):
+                    return lambda: webbrowser.open(url) if url else None
+
+                open_btn = tk.Button(actions, text="🔗 Open", font=(FONT_NAME, get_font_size(9), "bold"),
+                                      bg=COLORS['primary'], fg="white", relief="flat", cursor="hand2",
+                                      padx=10, pady=5, command=make_open())
+                open_btn.pack(side="left", padx=(0, 6))
+
+                def make_delete(doc_id=memo.get('doc_id'), storage_path=memo.get('storage_path'), title=memo.get('title', 'this memo')):
+                    def _delete():
+                        if messagebox.askyesno("Confirm Delete", f"Delete memo '{title}'? This cannot be undone."):
+                            if delete_memo(doc_id, storage_path):
+                                refresh_list()
+                            else:
+                                messagebox.showerror("Delete Failed", "Could not delete this memo.")
+                    return _delete
+
+                del_btn = tk.Button(actions, text="🗑 Delete", font=(FONT_NAME, get_font_size(9), "bold"),
+                                     bg=COLORS['danger'], fg="white", relief="flat", cursor="hand2",
+                                     padx=10, pady=5, command=make_delete())
+                del_btn.pack(side="left")
+
+                info = tk.Frame(row, bg="white")
+                info.pack(side="left", fill="both", expand=True, padx=12, pady=10)
+
+                tk.Label(info, text=memo.get('title', 'Untitled'), font=(FONT_NAME, get_font_size(11), "bold"),
+                         bg="white", fg=COLORS['text'], anchor="w").pack(fill="x")
+
+                uploaded_at = memo.get('uploaded_at')
+                date_str = uploaded_at.strftime("%Y-%m-%d %H:%M") if hasattr(uploaded_at, 'strftime') else ""
+                meta = f"By {memo.get('uploaded_by', 'Unknown')}  •  {date_str}  •  {memo.get('filename', '')}"
+                tk.Label(info, text=meta, font=(FONT_NAME, get_font_size(9)),
+                         bg="white", fg=COLORS['muted'], anchor="w").pack(fill="x")
+
+            page_info_label_m.config(text=f"Page {current_page[0]} of {total_pages}")
+            prev_btn_m.config(state="normal" if current_page[0] > 1 else "disabled")
+            next_btn_m.config(state="normal" if current_page[0] < total_pages else "disabled")
+
+        def refresh_list():
+            # get_all_memos() already returns newest-first (uploaded_at DESCENDING)
+            memos_cache[:] = get_all_memos()
+            total_pages = max(1, (len(memos_cache) + MEMOS_PER_PAGE - 1) // MEMOS_PER_PAGE)
+            current_page[0] = min(current_page[0], total_pages)
+            render_page()
+
+        refresh_list()
+
+    try:
+        from firebase_config import get_system_setting
+        _memo_board_enabled = get_system_setting('memo_board_enabled', True)
+    except Exception:
+        _memo_board_enabled = True
+
+    if _memo_board_enabled and admin_data.get('role', '').lower() != 'liaison-compliance':
+        upload_memo_btn = create_modern_button(
+            buttons_frame, "Upload Memo", COLORS['accent'], open_upload_memo_popup, "📋"
+        )
+        upload_memo_btn.pack(side="left", padx=(int(8 * font_scale), 0))
+
+        manage_memos_btn = create_modern_button(
+            buttons_frame, "View Memos", COLORS['secondary'], open_manage_memos_popup, "📄"
+        )
+        manage_memos_btn.pack(side="left", padx=(int(8 * font_scale), 0))
 
     def show_images(branch=None, corporation=None, force_reload=False):
         global current_loaded_data, current_context, pagination_state
@@ -1195,8 +1501,9 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             pagination_state["has_more"] = False
 
             # Update stats display
-            stats_data['total_records'] = len(current_loaded_data)
-            stats_labels['total'].config(text=str(len(current_loaded_data)))
+            visible_count = count_group_visible(current_loaded_data)
+            stats_data['total_records'] = visible_count
+            stats_labels['total'].config(text=str(visible_count))
 
             # Update current context
             current_context = {"type": context_key[0], "value": context_key[1]}
@@ -1224,7 +1531,8 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
         # Filter header with title and icon
         filter_header = tk.Frame(filter_frame, bg='#0f172a')
-        filter_header.pack(fill="x")
+        filter_header.pack(fill="both", expand=False)
+        admin.update_idletasks()
 
         tk.Label(
             filter_header,
@@ -1239,19 +1547,78 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         active_filters_label = tk.Label(
             filter_header,
             text="",
-            font=(FONT_NAME, get_font_size(9), "bold"),
+            font=(FONT_NAME, get_font_size(10), "bold"),  # Slightly larger font
             bg='#0f172a',
             fg='#fbbf24',  # Gold color for visibility
-            width=20,
-            anchor="w"
+            width=25,
+            height=1,
+            anchor="w",
+            padx=int(8 * font_scale),
+            pady=int(4 * font_scale)
         )
-        active_filters_label.pack(side="left", padx=int(10 * font_scale), fill="x", expand=False)
+        active_filters_label.pack(side="left", padx=int(10 * font_scale), pady=int(5 * font_scale))
         active_filters_label_ref[0] = active_filters_label  # Store reference for filter updates
 
-        filename_search_var = tk.StringVar()
-        trans_type_var = tk.StringVar(value="All")
-        start_date_var = tk.StringVar()
-        end_date_var = tk.StringVar()
+        # Collapse/expand toggle - lets the filter form get out of the way so
+        # more upload cards fit on screen, without losing the filters (the
+        # header bar with active-filter count stays visible either way)
+        def toggle_filter_panel():
+            filter_panel_collapsed[0] = not filter_panel_collapsed[0]
+            if filter_panel_collapsed[0]:
+                active_filters_details.pack_forget()
+                filter_content.pack_forget()
+                toggle_filter_btn.config(text="▼ Show Filters")
+            else:
+                active_filters_details.pack(fill="x", padx=int(10 * font_scale), pady=(int(5 * font_scale), 0))
+                filter_content.pack(fill="x", padx=int(15 * font_scale), pady=int(12 * font_scale))
+                toggle_filter_btn.config(text="▲ Hide Filters")
+
+        toggle_filter_btn = tk.Button(
+            filter_header,
+            text="▲ Hide Filters",
+            font=(FONT_NAME, get_font_size(9), "bold"),
+            bg='#0f172a',
+            fg="#94a3b8",
+            activebackground='#1e293b',
+            activeforeground="white",
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            padx=int(10 * font_scale),
+            command=lambda: toggle_filter_panel()
+        )
+        toggle_filter_btn.pack(side="right", padx=int(10 * font_scale))
+
+        # Active filter details section - shows which filters are active
+        active_filters_details = tk.Frame(filter_frame, bg=filter_panel_bg, relief="solid", bd=1, height=int(35 * font_scale))
+        active_filters_details.pack(fill="x", padx=int(10 * font_scale), pady=(int(5 * font_scale), 0))
+        active_filters_details.pack_propagate(False)
+
+        active_filters_text = tk.Label(
+            active_filters_details,
+            text="No active filters",
+            font=(FONT_NAME, get_font_size(9)),
+            bg=filter_panel_bg,
+            fg='#64748b',
+            anchor="w",
+            padx=int(10 * font_scale),
+            pady=int(5 * font_scale),
+            wraplength=int(1200 * font_scale),
+            height=1
+        )
+        active_filters_text.pack(fill="both", expand=False)
+        active_filters_text_ref[0] = active_filters_text
+        admin.update_idletasks()
+
+        # Force update to get actual dimensions
+        admin.update_idletasks()
+        label_width = active_filters_label.winfo_width()
+        label_height = active_filters_label.winfo_height()
+
+        filename_search_var = tk.StringVar(master=admin)
+        trans_type_var = tk.StringVar(master=admin, value="All")
+        start_date_var = tk.StringVar(master=admin)
+        end_date_var = tk.StringVar(master=admin)
 
         # Determine available transaction types
         if filter_transaction_type:
@@ -1294,23 +1661,17 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
         )
         trans_type_label.pack(side="left", padx=(0, int(8 * font_scale)))
 
-        trans_type_menu = tk.OptionMenu(filter_row1, trans_type_var, *transaction_types)
-        trans_type_menu.config(
+        # ttk.Combobox instead of tk.OptionMenu - a tk.Menu dropdown can't
+        # scroll and just overflows off-screen once the type list gets long
+        # (now that Super Admin can unhide everything at once). Combobox's
+        # dropdown is a real scrollable listbox.
+        trans_type_menu = ttk.Combobox(
+            filter_row1,
+            textvariable=trans_type_var,
+            values=transaction_types,
+            state="readonly",
             font=(FONT_NAME, get_font_size(9)),
-            bg='white',
-            fg=COLORS['text'],
-            activebackground=COLORS['secondary'],
-            activeforeground='white',
-            bd=1,
-            relief="solid",
-            highlightthickness=0,
             width=20
-        )
-        trans_type_menu["menu"].config(
-            font=(FONT_NAME, get_font_size(9)),
-            bg=COLORS['surface'],
-            fg=COLORS['text'],
-            activebackground=COLORS['secondary']
         )
         trans_type_menu.pack(side="left", fill="x", expand=True, padx=(0, int(12 * font_scale)))
 
@@ -1501,7 +1862,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             trans_type_var.set("All")
             start_date_var.set("")
             end_date_var.set("")
-            page_size_var.set("50")
             if current_context.get("type") and current_context.get("value"):
                 if current_context["type"] == "corporation":
                     show_images(corporation=current_context["value"], force_reload=True)
@@ -1517,6 +1877,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
             **button_style
         )
         reset_btn.pack(side="left", padx=(0, int(8 * font_scale)))
+
+        # Apply the persisted collapse state now that the whole filter form
+        # exists - show_images() rebuilds this panel on every branch switch
+        # and refresh, so without this the panel would always reopen expanded.
+        if filter_panel_collapsed[0]:
+            active_filters_details.pack_forget()
+            filter_content.pack_forget()
+            toggle_filter_btn.config(text="▼ Show Filters")
 
         # Responsive pagination - adjust per screen size
         if screen_width >= 1920:
@@ -1743,7 +2111,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
 
             # Then, check if user selected a specific type in dropdown
             img_type_lower = img_type.lower()
-            if ttype != "all" and img_type_lower != ttype.lower():
+            if ttype.lower() != "all" and img_type_lower != ttype.lower():
                 return False
 
             # Get date values from DateEntry widgets if available, otherwise from StringVars
@@ -1853,7 +2221,7 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     stats_data['filtered_records'] = len(filtered)
                     stats_labels['filtered'].config(text=str(len(filtered)))
 
-                    # Count active filters
+                    # Count active filters (store for later update after display refresh)
                     active_filter_count = 0
                     if trans_type_var.get() != "All":
                         active_filter_count += 1
@@ -1864,14 +2232,24 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     if filename_search_var.get().strip() and filename_search_var.get().strip().lower() != "enter filename...":
                         active_filter_count += 1
 
+                    # Display images first (this recreates the filter panel)
+                    display_images_page()
+
+                    # THEN update the filter labels after panel is recreated
                     if active_filter_count > 0:
                         if active_filters_label_ref[0]:
-                            active_filters_label_ref[0].config(text=f"({active_filter_count} active)")
+                            label_text = f"({active_filter_count} active)"
+                            active_filters_label_ref[0].config(text=label_text, fg='#fbbf24')
+
+                        # Show Type filter (always show it, even if "All")
+                        if active_filters_text_ref[0]:
+                            type_value = trans_type_var.get() if trans_type_var.get() else "All"
+                            active_filters_text_ref[0].config(text=f"Type: {type_value}", fg='#475569')
                     else:
                         if active_filters_label_ref[0]:
                             active_filters_label_ref[0].config(text="")
-
-                    display_images_page()
+                        if active_filters_text_ref[0]:
+                            active_filters_text_ref[0].config(text="No active filters", fg='#64748b')
 
                 except Exception as e:
                     messagebox.showerror("Filter Error", f"Failed to apply filters: {str(e)}")
@@ -2387,7 +2765,6 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                         wraplength=wrap_length
                     ).pack(side="left")
 
-                # Color-coded transaction type badge
                 trans_type = file_data.get("transaction_type", "")
                 badge_color = TRANSACTION_COLORS.get(trans_type, "#94a3b8")
                 badge_text_color = "#ffffff"
@@ -2418,15 +2795,13 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                     pady=int(4 * font_scale)
                 ).pack()
 
-                # Responsive actions frame
+
                 actions_frame = tk.Frame(card_frame, bg=COLORS['surface'])
                 actions_frame.grid(row=0, column=2, padx=int(10 * font_scale), pady=int(10 * font_scale), sticky="ne")
 
-                # Compact button sizing
                 action_btn_padding_x = max(6, int(8 * font_scale))
                 action_btn_padding_y = max(2, int(4 * font_scale))
 
-                # Selection button (toggles selection, shows state with checkbox symbol)
                 is_selected = file_data["doc_id"] in selected_images
                 checkbox_text = "☑" if is_selected else "☐"
                 checkbox_color = COLORS['secondary'] if is_selected else '#94a3b8'
@@ -2800,6 +3175,14 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
                 filtered_images.extend([img for img in all_images if img.get("transaction_type", "").strip() == filter_transaction_type])
         else:
             filtered_images.extend(all_images)
+
+        # "Total Records" was showing len(current_loaded_data) - the raw count
+        # before Super Admin's per-group hidden transaction types are excluded.
+        # filtered_images already excludes them (via filter_transaction_type
+        # above), so reflect that here instead - matches the pagination
+        # footer's "Showing X of Y" count.
+        stats_data['total_records'] = len(filtered_images)
+        stats_labels['total'].config(text=str(len(filtered_images)))
 
         display_images_page()
 
@@ -3214,7 +3597,15 @@ def create_admin_dashboard(admin_data, group_corporations, add_user_popup_func, 
     if allow_add_user:
         create_sidebar_action_btn(button_section, "Add User", "➕", COLORS['success'], '#059669', lambda: add_user_popup_func(admin))
 
-    create_sidebar_action_btn(button_section, "Head Office", "🏢", '#8b5cf6', '#7c3aed', head_office_menu)
+    # Head Office button can be switched off system-wide by Super Admin
+    try:
+        from firebase_config import get_system_setting
+        _head_office_btn_enabled = get_system_setting('head_office_button_enabled', True)
+    except Exception:
+        _head_office_btn_enabled = True
+
+    if _head_office_btn_enabled:
+        create_sidebar_action_btn(button_section, "Head Office", "🏢", '#8b5cf6', '#7c3aed', head_office_menu)
 
     # Hide Logout button for liaison-compliance users viewing KYC
     if allow_add_user:

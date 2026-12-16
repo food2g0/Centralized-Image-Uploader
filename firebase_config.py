@@ -3,10 +3,24 @@ import firebase_admin
 from firebase_admin import credentials, firestore, storage as firebase_storage
 import datetime
 import os
+import sys
 import uuid
 import mimetypes
 import time
 import requests
+
+
+def _app_dir():
+    """Directory to resolve bundled files (serviceAccountKey.json, etc.) from.
+    A relative path like "serviceAccountKey.json" depends on the process's
+    current working directory, which a desktop shortcut's launch isn't
+    guaranteed to set to the exe's own folder - that gap is why Firebase
+    silently failed to initialize (and every query, including login, failed
+    with it) only in the installed build, never in `python main.py` (where
+    the CWD naturally is the project folder)."""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
 
 
 firebase_config = {
@@ -29,7 +43,7 @@ storage = firebase.storage()
 # ✅ Initialize Firebase Admin SDK
 # -------------------------------
 if not firebase_admin._apps:
-    cred = credentials.Certificate("serviceAccountKey.json")
+    cred = credentials.Certificate(os.path.join(_app_dir(), "serviceAccountKey.json"))
     firebase_admin.initialize_app(cred, {
         "storageBucket": "records-management-faffa.firebasestorage.app"
     })
@@ -244,6 +258,93 @@ def upload_and_store_file(file_path, user_id, filename=None, collection_name="Up
 
 
 # -------------------------------
+# ✅ MEMO BOARD (admin -> all branches)
+# -------------------------------
+
+def upload_memo(file_path, title, description, uploaded_by, admin_group=""):
+    """Upload a memo file and create its Memos record. Visible to all branches."""
+    try:
+        if not os.path.exists(file_path):
+            raise Exception(f"File does not exist: {file_path}")
+
+        filename = os.path.basename(file_path)
+        unique_id = str(uuid.uuid4())
+        storage_path = f"memos/{unique_id}_{filename}"
+
+        try:
+            permanent_url = upload_file_with_admin_sdk(file_path, storage_path)
+        except Exception as admin_error:
+            print(f"⚠️ Admin SDK failed for memo: {admin_error}")
+            permanent_url = upload_with_pyrebase_and_make_permanent(file_path, storage_path)
+
+        doc_data = {
+            'title': title.strip(),
+            'description': (description or "").strip(),
+            'filename': filename,
+            'storage_path': storage_path,
+            'url': permanent_url,
+            'uploaded_by': uploaded_by,
+            'admin_group': admin_group,
+            # Timezone-aware UTC - a naive local datetime here gets stored as-is
+            # and misread as UTC later, throwing every comparison off by the
+            # server's UTC offset (broke the Memo Board's unread/read tracking).
+            'uploaded_at': datetime.datetime.now(datetime.timezone.utc),
+            'file_size': os.path.getsize(file_path),
+            'content_type': get_content_type(file_path)
+        }
+
+        doc_ref = db.collection("Memos").add(doc_data)
+        print(f"✅ Memo stored in Firestore")
+
+        return {
+            'success': True,
+            'doc_id': doc_ref[1].id,
+            'url': permanent_url
+        }
+
+    except Exception as e:
+        print(f"❌ Memo upload failed: {e}")
+        return {
+            'success': False,
+            'error': str(e)
+        }
+
+
+def delete_memo(doc_id, storage_path):
+    """Delete a memo's file from Storage and its Firestore record"""
+    try:
+        try:
+            if storage_path:
+                blob = bucket.blob(storage_path)
+                blob.delete()
+        except Exception as e:
+            print(f"⚠️ Error deleting memo file from storage: {e}")
+
+        db.collection("Memos").document(doc_id).delete()
+        return True
+    except Exception as e:
+        print(f"❌ Error deleting memo: {e}")
+        return False
+
+
+def get_all_memos():
+    """Get all memos, newest first"""
+    try:
+        docs = db.collection("Memos").order_by(
+            "uploaded_at", direction=firestore.Query.DESCENDING
+        ).stream()
+        memos = []
+        for doc in docs:
+            data = doc.to_dict()
+            data['doc_id'] = doc.id
+            memos.append(data)
+        return memos
+    except Exception as e:
+        print(f"❌ Error fetching memos: {e}")
+        return []
+
+
+# -------------------------------
 # ✅ LEGACY FUNCTIONS (for backward compatibility)
 # -------------------------------
 
@@ -321,36 +422,233 @@ def make_all_existing_files_permanent(collection_name="Uploaded_Images"):
 # =====================================
 
 def update_branch_index(branch_name, corporation):
-    """Update the Branches_Index collection when a new image is uploaded"""
+    """Update the Branches_Index collection when a new image is uploaded.
+    Uses set(merge=True) rather than update() - update() raises NotFound and
+    silently no-ops (caught below) for a branch's very first upload, since the
+    document doesn't exist yet. That left brand-new branches permanently
+    invisible in every admin dashboard until someone manually patched the
+    index. set(merge=True) creates the doc on first use and merges into it
+    afterwards, so it always ends up with an accurate 'corporations' array."""
     if not branch_name or not branch_name.strip():
         return
 
     branch_name = branch_name.strip()
     try:
-        db.collection("Branches_Index").document(branch_name).update({
-            "last_updated": datetime.datetime.now(),
+        db.collection("Branches_Index").document(branch_name).set({
+            "branch": branch_name,
+            "last_updated": datetime.datetime.now(datetime.timezone.utc),
             "corporations": firestore.ArrayUnion([corporation]) if corporation else []
-        })
+        }, merge=True)
     except Exception as e:
         print(f"[firebase_config] Error updating branch index: {e}")
 
 
-def get_transaction_type_names():
-    """Get list of all transaction type names from database"""
+def get_transaction_type_names(group=None):
+    """Get ACTIVE transaction type names (for branch dropdowns).
+    Pass group ('group1'/'group2'/'group3'/'global_reliance') to also respect
+    per-group visibility set by Super Admin - a type hidden for that group is
+    left out even if globally active."""
     try:
         types_ref = db.collection("Transaction_Types").stream()
-        return [doc.get("name") for doc in types_ref if doc.get("name")]
+        names = []
+        for doc in types_ref:
+            data = doc.to_dict() or {}
+            # Types created before "active" existed have no such field - treat as active
+            if not data.get("active", True) or not data.get("name"):
+                continue
+            if group and group in (data.get("hidden_groups") or []):
+                continue
+            names.append(data.get("name"))
+        return names
     except Exception as e:
         print(f"[firebase_config] Error getting transaction types: {e}")
         return []
 
 
+def get_transaction_types():
+    """Get full Transaction_Types records (id, name, order, lotes_required, active) for Super Admin management"""
+    try:
+        docs = db.collection("Transaction_Types").stream()
+        types = []
+        for doc in docs:
+            data = doc.to_dict() or {}
+            data["id"] = doc.id
+            types.append(data)
+        types.sort(key=lambda t: (t.get("order", 9999), t.get("name", "")))
+        return types
+    except Exception as e:
+        print(f"[firebase_config] Error getting transaction types: {e}")
+        return []
+
+
+def add_transaction_type(name, lotes_required, created_by):
+    """Add a new transaction type. Visible in every branch's upload dropdown once active."""
+    name = (name or "").strip()
+    if not name:
+        return False, "Transaction type name cannot be empty."
+    try:
+        existing = db.collection("Transaction_Types").where(
+            filter=firestore.FieldFilter("name", "==", name)
+        ).stream()
+        if any(True for _ in existing):
+            return False, f"'{name}' already exists."
+
+        current_count = len(list(db.collection("Transaction_Types").stream()))
+        db.collection("Transaction_Types").add({
+            "name": name,
+            "lotes_required": bool(lotes_required),
+            "order": current_count + 1,
+            "active": True,
+            "created_at": datetime.datetime.now(datetime.timezone.utc),
+            "created_by": created_by
+        })
+        return True, f"'{name}' added successfully."
+    except Exception as e:
+        print(f"[firebase_config] Error adding transaction type: {e}")
+        return False, f"Failed to add transaction type: {e}"
+
+
+def update_transaction_type(type_id, name=None, lotes_required=None, active=None, hidden_groups=None):
+    """Partially update a transaction type by document id.
+    hidden_groups: list of group keys ('group1'/'group2'/'group3'/'global_reliance')
+    this type should NOT appear for, independent of the global active flag."""
+    try:
+        updates = {}
+        if name is not None:
+            name = name.strip()
+            if not name:
+                return False, "Transaction type name cannot be empty."
+            updates["name"] = name
+        if lotes_required is not None:
+            updates["lotes_required"] = bool(lotes_required)
+        if active is not None:
+            updates["active"] = bool(active)
+        if hidden_groups is not None:
+            updates["hidden_groups"] = list(hidden_groups)
+
+        if not updates:
+            return False, "Nothing to update."
+
+        db.collection("Transaction_Types").document(type_id).update(updates)
+        return True, "Transaction type updated."
+    except Exception as e:
+        print(f"[firebase_config] Error updating transaction type: {e}")
+        return False, f"Failed to update transaction type: {e}"
+
+
+def unhide_all_transaction_types():
+    """Clear hidden_groups on every transaction type - makes all of them
+    visible to every group again, for branch upload dropdowns and admin
+    filter options alike. Does not touch the separate Active/Inactive flag."""
+    try:
+        docs = list(db.collection("Transaction_Types").stream())
+        count = 0
+        for doc in docs:
+            data = doc.to_dict() or {}
+            if data.get("hidden_groups"):
+                doc.reference.update({"hidden_groups": []})
+                count += 1
+        return True, f"Unhid {count} transaction type(s)."
+    except Exception as e:
+        print(f"[firebase_config] Error unhiding all transaction types: {e}")
+        return False, f"Failed to unhide all transaction types: {e}"
+
+
+def delete_transaction_type(type_id):
+    """Soft-delete: deactivate a transaction type. Existing uploaded records are unaffected."""
+    try:
+        db.collection("Transaction_Types").document(type_id).update({"active": False})
+        return True, "Transaction type deactivated."
+    except Exception as e:
+        print(f"[firebase_config] Error deleting transaction type: {e}")
+        return False, f"Failed to delete transaction type: {e}"
+
+
+# -------------------------------
+# SYSTEM SETTINGS (Super Admin feature toggles, e.g. Memo Board on/off)
+# -------------------------------
+
+def get_system_setting(key, default=None):
+    """Read one flag from the single System_Config/settings document."""
+    try:
+        doc = db.collection("System_Config").document("settings").get()
+        if doc.exists:
+            return (doc.to_dict() or {}).get(key, default)
+        return default
+    except Exception as e:
+        print(f"[firebase_config] Error getting system setting '{key}': {e}")
+        return default
+
+
+def set_system_setting(key, value):
+    """Write one flag to the single System_Config/settings document."""
+    try:
+        db.collection("System_Config").document("settings").set({key: value}, merge=True)
+        return True, f"Setting updated."
+    except Exception as e:
+        print(f"[firebase_config] Error setting '{key}': {e}")
+        return False, f"Failed to update setting: {e}"
+
+
+# -------------------------------
+# HEAD OFFICE DEPARTMENT VISIBILITY (Super Admin feature)
+# -------------------------------
+
+def _dept_doc_id(department):
+    """Firestore's .document() path parser splits on '/', and department names
+    like 'Cash Management A/P Department' contain one - sanitize before using
+    a department name as a document id (applies to every Head_Office_Config
+    read/write, not just the ones added here)."""
+    return (department or "").replace("/", "-")
+
+
+def get_all_departments_with_status():
+    """Every Head Office department (from corporations.DEPARTMENT_CONFIG) with its
+    hidden status, for Super Admin's department visibility management."""
+    try:
+        from corporations import DEPARTMENT_CONFIG
+        departments = []
+        for dept in DEPARTMENT_CONFIG.keys():
+            doc = db.collection("Head_Office_Config").document(_dept_doc_id(dept)).get()
+            hidden = (doc.to_dict() or {}).get("hidden", False) if doc.exists else False
+            departments.append({"department": dept, "hidden": hidden})
+        return departments
+    except Exception as e:
+        print(f"[firebase_config] Error getting departments: {e}")
+        return []
+
+
+def set_department_hidden(department, hidden):
+    """Hide or unhide a Head Office department across the Head Office dashboard."""
+    try:
+        db.collection("Head_Office_Config").document(_dept_doc_id(department)).set(
+            {"hidden": bool(hidden)}, merge=True
+        )
+        return True, f"'{department}' is now {'hidden' if hidden else 'visible'}."
+    except Exception as e:
+        print(f"[firebase_config] Error setting department hidden status: {e}")
+        return False, f"Failed to update '{department}': {e}"
+
+
+def get_hidden_departments():
+    """Set of department names currently hidden - for filtering Head Office UI."""
+    try:
+        return {d["department"] for d in get_all_departments_with_status() if d.get("hidden")}
+    except Exception as e:
+        print(f"[firebase_config] Error getting hidden departments: {e}")
+        return set()
+
+
 def is_lotes_required(transaction_type):
     """Check if a transaction type requires LOTES field"""
     try:
-        docs = db.collection("Transaction_Types").where("name", "==", transaction_type).stream()
+        docs = db.collection("Transaction_Types").where(
+            filter=firestore.FieldFilter("name", "==", transaction_type)
+        ).stream()
         for doc in docs:
-            return doc.get("lotes_required", False)
+            # DocumentSnapshot.get() no longer takes a default value argument -
+            # go through to_dict() instead, which is always safe against a missing field.
+            return (doc.to_dict() or {}).get("lotes_required", False)
         return False
     except Exception as e:
         print(f"[firebase_config] Error checking LOTES requirement: {e}")
@@ -364,28 +662,117 @@ def decrement_branch_index(branch_name, corporation):
 
     branch_name = branch_name.strip()
     try:
-        db.collection("Branches_Index").document(branch_name).update({
-            "last_updated": datetime.datetime.now()
-        })
+        db.collection("Branches_Index").document(branch_name).set({
+            "branch": branch_name,
+            "last_updated": datetime.datetime.now(datetime.timezone.utc)
+        }, merge=True)
     except Exception as e:
         print(f"[firebase_config] Error decrementing branch index: {e}")
 
 
-def get_branches_from_index(corporations):
-    """Get all branches for given corporations from Branches_Index"""
+def _branch_hidden_for_group(data, group):
+    """True if a Branches_Index doc's data means this branch should be hidden
+    for the given group key ('group1'/'group2'/'group3'/'global_reliance').
+    Checks both the legacy global 'hidden' flag (hides everywhere - kept for
+    branches toggled before per-group hiding existed) and the newer
+    'hidden_groups' list (hides from specific groups only, e.g. a Group 1
+    branch that Global Reliance's admin view shouldn't see, while Group 1
+    itself still can)."""
+    if data.get("hidden", False):
+        return True
+    if group and group in (data.get("hidden_groups") or []):
+        return True
+    return False
+
+
+def get_branches_from_index(corporations, group=None):
+    """Get all VISIBLE branches for given corporations from Branches_Index.
+    Pass group ('group1'/'group2'/'group3'/'global_reliance') to also respect
+    per-group hiding - a branch hidden only for that group is excluded even
+    if it's visible to every other group."""
     try:
         branches = []
         docs = db.collection("Branches_Index").stream()
         for doc in docs:
             data = doc.to_dict()
-            if data and "corporations" in data:
-                # Check if any corporation in the list is in the document's corporations
-                if any(corp in data.get("corporations", []) for corp in corporations):
-                    branches.append(doc.id)
+            if not data or "corporations" not in data:
+                continue
+            if _branch_hidden_for_group(data, group):
+                continue
+            # Check if any corporation in the list is in the document's corporations
+            if any(corp in data.get("corporations", []) for corp in corporations):
+                branches.append(doc.id)
         return sorted(branches)
     except Exception as e:
         print(f"[firebase_config] Error getting branches from index: {e}")
         return []
+
+
+def get_all_branches_with_status():
+    """Get every branch in Branches_Index with its corporations, legacy hidden
+    flag, and per-group hidden_groups list, for Super Admin's branch
+    visibility management."""
+    try:
+        branches = []
+        docs = db.collection("Branches_Index").stream()
+        for doc in docs:
+            data = doc.to_dict() or {}
+            branches.append({
+                "branch": doc.id,
+                "corporations": data.get("corporations", []),
+                "hidden": data.get("hidden", False),
+                "hidden_groups": data.get("hidden_groups", [])
+            })
+        branches.sort(key=lambda b: b["branch"])
+        return branches
+    except Exception as e:
+        print(f"[firebase_config] Error getting all branches: {e}")
+        return []
+
+
+def set_branch_hidden(branch_name, hidden):
+    """Legacy: hide or unhide a branch across every admin dashboard at once.
+    Kept for callers that only need on/off; prefer set_branch_hidden_groups
+    for per-group control."""
+    try:
+        db.collection("Branches_Index").document(branch_name).set(
+            {"hidden": bool(hidden)}, merge=True
+        )
+        return True, f"'{branch_name}' is now {'hidden' if hidden else 'visible'}."
+    except Exception as e:
+        print(f"[firebase_config] Error setting branch hidden status: {e}")
+        return False, f"Failed to update '{branch_name}': {e}"
+
+
+def set_branch_hidden_groups(branch_name, hidden_groups):
+    """Set exactly which groups a branch is hidden from. Also clears the
+    legacy global 'hidden' flag, since this call is the Super Admin explicitly
+    taking per-group control of this branch's visibility."""
+    try:
+        db.collection("Branches_Index").document(branch_name).set({
+            "hidden_groups": list(hidden_groups),
+            "hidden": False
+        }, merge=True)
+        return True, f"Updated visibility for '{branch_name}'."
+    except Exception as e:
+        print(f"[firebase_config] Error setting branch hidden_groups: {e}")
+        return False, f"Failed to update '{branch_name}': {e}"
+
+
+def unhide_all_branches():
+    """Clear every hide flag (legacy global + per-group) on every branch."""
+    try:
+        docs = list(db.collection("Branches_Index").stream())
+        count = 0
+        for doc in docs:
+            data = doc.to_dict() or {}
+            if data.get("hidden") or data.get("hidden_groups"):
+                doc.reference.set({"hidden": False, "hidden_groups": []}, merge=True)
+                count += 1
+        return True, f"Unhid {count} branch(es)."
+    except Exception as e:
+        print(f"[firebase_config] Error unhiding all branches: {e}")
+        return False, f"Failed to unhide all branches: {e}"
 
 
 def update_head_office_index(department, transaction_type):
@@ -406,7 +793,7 @@ def update_head_office_index(department, transaction_type):
 def get_head_office_custom_transactions(department):
     """Get custom transactions for a department from Firebase"""
     try:
-        doc = db.collection("Head_Office_Config").document(department).get()
+        doc = db.collection("Head_Office_Config").document(_dept_doc_id(department)).get()
         if doc.exists:
             data = doc.to_dict()
             return data.get("custom_transactions", [])
@@ -414,3 +801,41 @@ def get_head_office_custom_transactions(department):
     except Exception as e:
         print(f"[firebase_config] Error getting custom transactions for {department}: {e}")
         return []
+
+
+def add_head_office_custom_transaction(department, name, added_by=""):
+    """Add a custom transaction type to a Head Office department."""
+    name = (name or "").strip()
+    if not name:
+        return False, "Transaction type name cannot be empty."
+    try:
+        existing = get_head_office_custom_transactions(department)
+        if name in existing:
+            return False, f"'{name}' already exists for {department}."
+
+        from corporations import DEPARTMENT_CONFIG
+        built_in = DEPARTMENT_CONFIG.get(department, {}).get("transactions", [])
+        if name in built_in:
+            return False, f"'{name}' is already a built-in type for {department}."
+
+        db.collection("Head_Office_Config").document(_dept_doc_id(department)).set({
+            "custom_transactions": firestore.ArrayUnion([name]),
+            "last_updated": datetime.datetime.now(datetime.timezone.utc),
+            "last_updated_by": added_by
+        }, merge=True)
+        return True, f"'{name}' added to {department}."
+    except Exception as e:
+        print(f"[firebase_config] Error adding custom transaction: {e}")
+        return False, f"Failed to add transaction type: {e}"
+
+
+def delete_head_office_custom_transaction(department, name):
+    """Remove a custom transaction type from a Head Office department."""
+    try:
+        db.collection("Head_Office_Config").document(_dept_doc_id(department)).set({
+            "custom_transactions": firestore.ArrayRemove([name])
+        }, merge=True)
+        return True, f"'{name}' removed from {department}."
+    except Exception as e:
+        print(f"[firebase_config] Error deleting custom transaction: {e}")
+        return False, f"Failed to delete transaction type: {e}"

@@ -2,8 +2,7 @@
  False,
  False,
  True,
- 'e:\\Centralized Image '
- 'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\images\\icon-windowed.ico',
+ ['E:\\Centralized Image Uploader\\Logo.ico'],
  None,
  False,
  False,
@@ -55,12 +54,16 @@
    'Uploader\\build\\main\\localpycs\\pyimod04_pywin32.pyc',
    'PYMODULE'),
   ('pyiboot01_bootstrap',
-   'e:\\Centralized Image '
+   'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\loader\\pyiboot01_bootstrap.py',
    'PYSOURCE'),
   ('pyi_rth_inspect',
    'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_inspect.py',
+   'PYSOURCE'),
+  ('pyi_rth_cryptography_openssl',
+   'E:\\Centralized Image '
+   'Uploader\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks\\pyi_rth_cryptography_openssl.py',
    'PYSOURCE'),
   ('pyi_rth_pkgutil',
    'E:\\Centralized Image '
@@ -69,10 +72,6 @@
   ('pyi_rth_multiprocessing',
    'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_multiprocessing.py',
-   'PYSOURCE'),
-  ('pyi_rth_cryptography_openssl',
-   'E:\\Centralized Image '
-   'Uploader\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks\\pyi_rth_cryptography_openssl.py',
    'PYSOURCE'),
   ('pyi_rth_setuptools',
    'E:\\Centralized Image '
@@ -86,9 +85,9 @@
  [],
  False,
  False,
- 1787018841,
+ 1796344806,
  [('runw.exe',
-   'e:\\Centralized Image '
+   'E:\\Centralized Image '
    'Uploader\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
    'EXECUTABLE')],
  'C:\\Users\\Admin\\AppData\\Local\\Python\\pythoncore-3.14-64\\python314.dll')

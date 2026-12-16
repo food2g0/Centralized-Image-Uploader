@@ -2,6 +2,7 @@
 from tkinter import messagebox
 from tkinter import ttk
 from firebase_config import db
+from password_utils import hash_password
 
 def get_next_username():
     try:
@@ -137,7 +138,7 @@ def open_add_user_popup_group3(parent):
         try:
             db.collection("Users_db").document().set({
                 "username": username,
-                "password": password,
+                "password": hash_password(password),
                 "branch": branch,
                 "corporations": corporation
             })
@@ -244,7 +245,7 @@ def open_add_user_popup_global_reliance(parent):
         try:
             db.collection("Users_db").document().set({
                 "username": username,
-                "password": password,
+                "password": hash_password(password),
                 "branch": branch
             })
             messagebox.showinfo("Success", f"User {username} added successfully.")

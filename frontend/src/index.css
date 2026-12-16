@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Strict 2-color brand: every "red-*" and dark "slate-900/950" utility in
+   the app resolves through these - swap the value here, not per component. */
+@theme {
+  --color-red-50: #fdf2f2;
+  --color-red-100: #fbdfdf;
+  --color-red-200: #fab8b7;
+  --color-red-300: #fa8685;
+  --color-red-400: #fa3b38;
+  --color-red-500: #f00905;
+  --color-red-600: #bf0603;
+  --color-red-700: #970502;
+  --color-red-800: #780402;
+  --color-red-900: #5e0403;
+  --color-red-950: #350403;
+
+  --color-slate-900: #001427;
+  --color-slate-950: #001427;
+}
+
+body {
+  margin: 0;
+  font-family: "Poppins", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------------------------------------------------------------------
+   Christmas seasonal theme - Super Admin toggle (see SiteTheme.tsx and
+   backend/app/site_theme.py). The red/dark brand stays as-is; this adds a
+   candy-stripe accent on the sidebar, a small wordmark icon, a static
+   Santa's-sleigh corner graphic, a couple of Santa hats tucked into
+   corners, and a tree icon - app-wide (including the Login screen, since
+   SiteTheme is mounted outside the router). Everything here is static,
+   not animated - a moving silhouette read as distracting in an earlier pass.
+   --------------------------------------------------------------------- */
+html.christmas aside {
+  border-top: 5px solid transparent;
+  border-image: repeating-linear-gradient(
+      135deg,
+      #bf0603 0 8px,
+      #ffffff 8px 16px,
+      #1b7f3b 16px 24px,
+      #ffffff 24px 32px
+    )
+    1;
+}
+
+html.christmas aside h1::after {
+  content: " \1F384";
+}
+
+.xmas-hat {
+  position: fixed;
+  width: 56px;
+  height: auto;
+  pointer-events: none;
+  z-index: 60;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.xmas-hat-tl {
+  top: -10px;
+  left: 6px;
+  transform: rotate(-18deg);
+}
+
+.xmas-tree-icon {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  font-size: 40px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 60;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+

@@ -21,6 +21,14 @@ def open_admin_dashboard_global_reliance(admin_data, switch_group_callback=None)
         'JUBAN'
     }
 
+    # Super Admin can hide specific transaction types for Global Reliance
+    # (Manage Transaction Types -> per-group visibility)
+    try:
+        from firebase_config import get_transaction_type_names
+        global_reliance_allowed_types = get_transaction_type_names(group='global_reliance') or None
+    except Exception:
+        global_reliance_allowed_types = None
+
     create_admin_dashboard(
         admin_data=admin_data,
         group_corporations=global_reliance_branches,
@@ -28,6 +36,8 @@ def open_admin_dashboard_global_reliance(admin_data, switch_group_callback=None)
         group_name_display="Global Reliance Management and Holdings Corp",
         switch_group_callback=switch_group_callback,
         branches_only=True,  # Skip corporation selection for Global Reliance
-        filter_branches=hidden_branches,
-        filter_transaction_type=['Palawan Payout', 'Palawan Sendout', 'KYC Individual Records', 'KYC Corporate Records']  # Only show Palawan (Payout, Sendout) and KYC
+        filter_transaction_type=global_reliance_allowed_types,
+        group_key='global_reliance',
+        # TEMP: branch filter disabled for audit period, see memory audit_temporary_changes
+        # filter_branches=hidden_branches
     )
