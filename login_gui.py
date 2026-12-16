@@ -6,6 +6,7 @@ try:
     from auth import login_user
     from dashboard import open_dashboard
     from firebase_config import db  # Firestore instance
+    from version_gate import check_minimum_version
 except Exception as import_err:
     print(f"[login_gui.py] Import error: {import_err}")
 
@@ -101,6 +102,19 @@ def main():
 
         if not username or not password:
             messagebox.showwarning("Missing Info", "Please enter both username and password.")
+            return
+
+        # Server-side floor, independent of main.py's GitHub-release
+        # updater (which fails open on network errors and can't catch an
+        # install old enough to predate that check entirely) - see
+        # version_gate.py. Blocks before any credential check even runs.
+        try:
+            blocked, local_ver, min_ver, message = check_minimum_version()
+        except Exception as e:
+            print(f"[login_gui.py] version_gate check errored, failing open: {e}")
+            blocked, message = False, None
+        if blocked:
+            messagebox.showerror("Update Required", message)
             return
 
         if remember_var.get():
