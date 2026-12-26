@@ -14,6 +14,7 @@ from firebase_admin.firestore import FieldFilter
 from app.firebase import db, bucket
 from app.auth import get_current_user
 from app.audit import log_event
+from app.file_checks import HEAD_BYTES, document_content_type, safe_filename, use_daily_quota
 from app.group_keys import admin_brand_allowed
 from app.pagination import paginate
 
@@ -93,7 +94,9 @@ async def create_memo(
     import os as _os
     import uuid as _uuid
 
-    filename = file.filename or "memo"
+    filename = safe_filename(file.filename or "memo")
+    content_type = document_content_type(filename, contents[:HEAD_BYTES])
+    use_daily_quota(f"memos_{current_user.get('sub', 'unknown')}")
     storage_path = f"memos/{_uuid.uuid4()}_{filename}"
 
     tmp_path = None
@@ -102,7 +105,7 @@ async def create_memo(
             tmp.write(contents)
             tmp_path = tmp.name
         blob = bucket.blob(storage_path)
-        blob.upload_from_filename(tmp_path, content_type=file.content_type)
+        blob.upload_from_filename(tmp_path, content_type=content_type)
         blob.make_public()
         url = blob.public_url
     finally:

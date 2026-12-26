@@ -47,6 +47,30 @@ def _parse_lotes(value) -> int:
         return 0
 
 
+def _lotes_per_row(rows: list[dict]) -> list:
+    """The Lotes value to count for each row, in the same order as `rows`.
+
+    Lotes are typed once per submission but stored on every photo in it, so
+    only a submission's first photo carries the number and the rest get "".
+    If a failed upload was retried with a corrected number, the latest one
+    wins. Records without an upload_batch_id (saved before it existed) each
+    keep their own value."""
+    def saved_at(i: int) -> float:
+        ts = rows[i].get("timestamp")
+        return ts.timestamp() if ts else 0.0
+
+    out = [r.get("palawan_reference", "") for r in rows]
+    first_photo: dict[tuple, int] = {}
+    for i in sorted(range(len(rows)), key=saved_at):
+        batch_id = rows[i].get("upload_batch_id")
+        if not batch_id:
+            continue
+        first = first_photo.setdefault((batch_id, rows[i].get("transaction_type", "")), i)
+        if first != i:
+            out[first], out[i] = out[i], ""
+    return out
+
+
 def _fetch_upload_rows(branch: str, date: str, brand: str, current_user: dict, cap: int = MAX_REPORT_ROWS) -> list[dict]:
     group_key = resolve_group_key_for_request(current_user, explicit_brand=brand)
     visible_types = set(_visible_names(group_key))
@@ -71,8 +95,8 @@ def _fetch_upload_rows(branch: str, date: str, brand: str, current_user: dict, c
 
 
 def _compute_reconciliation(rows: list[dict], branch: str, date: str, brand: str) -> dict:
-    """Brand B only. Sums each row's typed-in Lotes value per transaction
-    type and compares against ORS's actual encoded count for that
+    """Brand B only. Sums the typed-in Lotes (once per submission, however
+    many photos it has) per transaction type and compares against ORS's actual encoded count for that
     branch/date. Shared by both the Excel report's note block and the
     live dashboard status banner, so both always show the same numbers."""
     if brand != "Brand B":
@@ -83,10 +107,10 @@ def _compute_reconciliation(rows: list[dict], branch: str, date: str, brand: str
         return {"checked": True, "reachable": False, "items": [], "has_mismatch": False}
 
     rms_sums: dict[str, int] = {}
-    for r in rows:
+    for r, lotes in zip(rows, _lotes_per_row(rows)):
         t = r.get("transaction_type", "")
         if t in RMS_TYPE_TO_ORS_FIELD:
-            rms_sums[t] = rms_sums.get(t, 0) + _parse_lotes(r.get("palawan_reference"))
+            rms_sums[t] = rms_sums.get(t, 0) + _parse_lotes(lotes)
 
     items = []
     has_mismatch = False
@@ -196,10 +220,11 @@ def daily_report(
         ws.column_dimensions[get_column_letter(col_idx)].width = 20
     ws.column_dimensions[get_column_letter(IMAGE_COL)].width = 24
 
+    lotes_values = _lotes_per_row(rows)
     for i, data in enumerate(rows, start=header_row + 1):
         ws.cell(row=i, column=1, value=data.get("transaction_type", ""))
         ws.cell(row=i, column=2, value=data.get("uploaded_by", ""))
-        ws.cell(row=i, column=3, value=data.get("palawan_reference", ""))
+        ws.cell(row=i, column=3, value=lotes_values[i - header_row - 1])
         ws.row_dimensions[i].height = 115
 
         result = _fetch_thumbnail(data.get("image_url", ""))

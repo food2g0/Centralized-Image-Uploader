@@ -196,3 +196,14 @@ def require_supervisor(user: dict = Depends(get_current_user)) -> dict:
     if user.get("user_type") not in ("supervisor", "super_admin"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Supervisor access required")
     return user
+
+
+def require_delete_reviewer(user: dict = Depends(get_current_user)) -> dict:
+    """Gate for the review step of the delete-request pipeline. Deliberately
+    narrower than require_admin: a supervisor account can access the admin
+    dashboard generally, but reviewing and finalizing a delete are supposed
+    to be two different people's job in this workflow, so supervisor is
+    excluded here even though it's allowed by require_admin."""
+    if user.get("user_type") not in ("admin", "super_admin"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
+    return user

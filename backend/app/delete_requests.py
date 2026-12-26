@@ -19,11 +19,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from firebase_admin.firestore import FieldFilter
 
 from app.firebase import db, bucket
-from app.auth import get_current_user, require_admin, require_supervisor
+from app.auth import get_current_user, require_admin, require_delete_reviewer, require_supervisor
 from app.audit import log_event
 from app.deleted_uploads import record_deletion
 from app.group_keys import admin_brand_allowed, admin_scope_group, branch_in_scope
 from app.pagination import paginate
+from app.previews import delete_preview
 
 router = APIRouter(prefix="/delete-requests", tags=["delete-requests"])
 
@@ -167,6 +168,13 @@ def list_delete_requests(
         query = query.where(filter=FieldFilter("status", "==", status))
 
     def keep(data: dict) -> bool:
+        # A plain supervisor only finalizes requests an admin has already
+        # reviewed - they're not part of the review step, so a pending
+        # request (whichever filter tab surfaces it, including "all")
+        # shouldn't appear in their list at all. super_admin can do both
+        # steps and still sees everything.
+        if current_user.get("user_type") == "supervisor" and data.get("status") == "pending":
+            return False
         if brand and data.get("brand", "Brand A") != brand:
             return False
         if transaction_types and data.get("transaction_type") not in transaction_types:
@@ -196,10 +204,16 @@ def pending_delete_request_count(current_user: dict = Depends(require_admin)):
     and pending volume is naturally small (admins work through these, they
     don't pile up for months the way approved/rejected history can), so
     reading all of them in full stays cheap. Not filtered by brand (same
-    as before) - this should flag a pending request from either brand."""
+    as before) - this should flag a pending request from either brand.
+
+    Counts whichever status is actually actionable by this account: a
+    plain supervisor never reviews, so "pending" would always show as a
+    non-zero count they can't do anything about - they get "reviewed"
+    (awaiting their finalize) instead. admin/super_admin keep "pending"."""
+    status_to_count = "reviewed" if current_user.get("user_type") == "supervisor" else "pending"
     docs = (
         db.collection("Delete_Requests")
-        .where(filter=FieldFilter("status", "==", "pending"))
+        .where(filter=FieldFilter("status", "==", status_to_count))
         .stream()
     )
     count = sum(1 for d in docs if _in_scope(current_user, d.to_dict() or {}))
@@ -207,11 +221,12 @@ def pending_delete_request_count(current_user: dict = Depends(require_admin)):
 
 
 @router.post("/{request_id}/review")
-def review_delete_request(request_id: str, payload: dict, current_user: dict = Depends(require_admin)):
-    """Step 2: an admin (or supervisor/super_admin) checks the image and
-    reason. approve=true forwards the request to "reviewed" for a
-    supervisor to finalize; approve=false rejects it outright here - no
-    delete happens either way in this step."""
+def review_delete_request(request_id: str, payload: dict, current_user: dict = Depends(require_delete_reviewer)):
+    """Step 2: an admin (or super_admin - NOT supervisor, see
+    require_delete_reviewer) checks the image and reason. approve=true
+    forwards the request to "reviewed" for a supervisor to finalize;
+    approve=false rejects it outright here - no delete happens either way
+    in this step."""
     ref = db.collection("Delete_Requests").document(request_id)
     snap = ref.get()
     if not snap.exists:
@@ -276,6 +291,7 @@ def decide_delete_request(request_id: str, payload: dict, current_user: dict = D
                     bucket.blob(storage_path).delete()
                 except Exception:
                     pass  # file already gone or never existed - don't block the record delete
+            delete_preview(upload_doc_id)
             upload_ref.delete()
             record_deletion(
                 upload_doc_id, upload,

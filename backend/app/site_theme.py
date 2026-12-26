@@ -1,6 +1,6 @@
 """
 Site Theme API - a single site-wide seasonal theme toggle a Super Admin
-controls (currently just "none"/"christmas"), applied to every user. GET
+controls ("none"/"christmas"/"newyear"), applied to every user. GET
 is public (no auth) so the Login screen can pick it up before anyone signs
 in; POST is Super Admin only. Cached briefly like branches.py/
 transaction_types.py's small-collection reads, since this is checked on
@@ -15,7 +15,7 @@ from app.cache import TTLCache
 
 router = APIRouter(prefix="/theme", tags=["theme"])
 
-VALID_THEMES = {"none", "christmas"}
+VALID_THEMES = {"none", "christmas", "newyear"}
 _theme_cache: TTLCache[str] = TTLCache(ttl_seconds=60)
 
 

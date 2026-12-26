@@ -17,6 +17,8 @@ from app.audit import _admin_display_names
 from app.group_keys import admin_brand_allowed, admin_scope_group, branch_in_scope
 from app.pagination import paginate
 
+_MANILA_OFFSET = datetime.timedelta(hours=8)
+
 router = APIRouter(prefix="/deleted-uploads", tags=["deleted-uploads"])
 
 # Copied from the original Uploaded_Images doc into the snapshot. Deliberately
@@ -101,7 +103,8 @@ def list_deleted_uploads(
                 return False
         if start_date or end_date:
             deleted_at = data.get("deleted_at")
-            deleted_date = deleted_at.date().isoformat() if deleted_at else ""
+            # Stored in UTC; the filter means the Philippine calendar day.
+            deleted_date = (deleted_at + _MANILA_OFFSET).date().isoformat() if deleted_at else ""
             if start_date and deleted_date < start_date:
                 return False
             if end_date and deleted_date > end_date:

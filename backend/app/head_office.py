@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFil
 from app.firebase import db, bucket
 from app.auth import get_current_user
 from app.audit import log_event
+from app.file_checks import HEAD_BYTES, document_content_type, safe_filename, use_daily_quota
 from app.department_config import CORPORATIONS, DEPARTMENT_CONFIG
 from app.limiter import limiter
 from app.pagination import paginate
@@ -103,7 +104,9 @@ async def create_head_office_upload(
     if len(contents) > MAX_FILE_SIZE:
         raise HTTPException(status_code=413, detail="File exceeds 50MB limit")
 
-    filename = file.filename or "upload"
+    filename = safe_filename(file.filename or "upload")
+    content_type = document_content_type(filename, contents[:HEAD_BYTES])
+    use_daily_quota(f"head_office_{current_user.get('sub', 'unknown')}")
     display_type = f"{transaction_type} - {sub_category}" if sub_category else transaction_type
     storage_path = f"head_office/{department}/{uuid.uuid4()}_{filename}"
 
@@ -113,7 +116,7 @@ async def create_head_office_upload(
             tmp.write(contents)
             tmp_path = tmp.name
         blob = bucket.blob(storage_path)
-        blob.upload_from_filename(tmp_path, content_type=file.content_type)
+        blob.upload_from_filename(tmp_path, content_type=content_type)
         blob.make_public()
         url = blob.public_url
     finally:

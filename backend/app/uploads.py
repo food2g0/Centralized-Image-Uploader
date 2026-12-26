@@ -13,13 +13,23 @@ import zipfile
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from firebase_admin import firestore
 from firebase_admin.firestore import FieldFilter
 
 from app.firebase import db, bucket, get_signing_credentials
 from app.auth import get_current_user
 from app.audit import log_event
+from app.file_checks import (
+    HEAD_BYTES,
+    IMAGE_CONTENT_TYPES,
+    IMAGE_EXTENSIONS,
+    PHOTO_ERROR,
+    detect_image,
+    extension,
+    safe_filename,
+    use_daily_quota,
+)
 from app.group_keys import (
     admin_brand_allowed,
     admin_scope_group,
@@ -31,6 +41,7 @@ from app.group_keys import (
 )
 from app.limiter import limiter
 from app.pagination import paginate
+from app.previews import PREVIEW_CONTENT_TYPE, get_preview
 from app.transaction_types import _visible_names
 
 router = APIRouter(prefix="/uploads", tags=["uploads"])
@@ -82,6 +93,11 @@ def _authorize_record_access(current_user: dict, data: dict) -> None:
 
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB, matches the desktop app's limit
 SIGNED_URL_EXPIRATION_MINUTES = 15
+# Browser tabs opened before the size check existed don't send `size`, and
+# refusing them would stop those branches from uploading. Flip to True once
+# everyone has had a few days to reload the page - until then a modified
+# client can still skip the size limit by leaving `size` out.
+REQUIRE_UPLOAD_SIZE = False
 
 # Bulk zip-download guardrails - this pulls full file bytes into Cloud Run
 # memory (unlike everything else in this file, which only touches Firestore
@@ -314,14 +330,27 @@ def request_signed_upload_url(
     local private key to sign with)."""
     branch = (payload.get("branch") or "").strip()
     corporation = (payload.get("corporation") or "").strip()
-    filename = (payload.get("filename") or "upload").strip()
+    filename = safe_filename(payload.get("filename") or "upload")
     content_type = payload.get("content_type") or "application/octet-stream"
+    size = payload.get("size")
     date = (payload.get("date") or "").strip()
 
     if not branch or not date:
         raise HTTPException(status_code=400, detail="branch and date are required")
+    if not _DATE_RE.match(date):
+        raise HTTPException(status_code=400, detail="date must be YYYY-MM-DD")
+    if extension(filename) not in IMAGE_EXTENSIONS or content_type not in IMAGE_CONTENT_TYPES:
+        raise HTTPException(status_code=400, detail=PHOTO_ERROR)
+    if size is None:
+        if REQUIRE_UPLOAD_SIZE:
+            raise HTTPException(status_code=400, detail="Please refresh the page and try again")
+    elif not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+        raise HTTPException(status_code=400, detail="Invalid file size")
+    elif size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File exceeds 50MB limit")
 
     _check_branch_authorization(current_user, branch, corporation)
+    use_daily_quota(branch)
 
     # Full UUID (128 bits), not a truncated one - this path is stored as a
     # permanent public URL (see confirm_upload), so its only real
@@ -339,6 +368,9 @@ def request_signed_upload_url(
         expiration=datetime.timedelta(minutes=SIGNED_URL_EXPIRATION_MINUTES),
         method="PUT",
         content_type=content_type,
+        # Signed, so Storage itself refuses a file of any other size. Browsers
+        # always send this header themselves.
+        headers={"Content-Length": str(size)} if size else None,
         credentials=get_signing_credentials(),
     )
 
@@ -371,6 +403,9 @@ def confirm_upload(
     risk_level = (payload.get("risk_level") or "").strip().lower()
     customer_transaction_type = (payload.get("customer_transaction_type") or "").strip()
     filename = payload.get("filename") or "upload"
+    # Shared by every photo sent in one submission, so the lotes typed for that
+    # submission are counted once (see reports._lotes_per_row).
+    upload_batch_id = str(payload.get("upload_batch_id") or "").strip()
 
     if not storage_path or not branch or not transaction_type or not date or not uploaded_by:
         raise HTTPException(status_code=400, detail="Missing required fields")
@@ -378,6 +413,8 @@ def confirm_upload(
         raise HTTPException(status_code=400, detail="risk_level must be 'low', 'medium' or 'high'")
     if palawan_reference and not palawan_reference.isdigit():
         raise HTTPException(status_code=400, detail="Lotes must contain numbers only")
+    if upload_batch_id and not _BATCH_ID_RE.match(upload_batch_id):
+        raise HTTPException(status_code=400, detail="Invalid upload_batch_id")
 
     _check_branch_authorization(current_user, branch, corporation)
 
@@ -418,6 +455,19 @@ def confirm_upload(
         blob.delete()
         raise HTTPException(status_code=413, detail="File exceeds 50MB limit")
 
+    # The name and content type are only claims; the first bytes are the proof.
+    image_type = detect_image(blob.download_as_bytes(start=0, end=HEAD_BYTES - 1)) if blob.size else None
+    if not image_type:
+        # Only ever clean up a file that was just sent, never an older one a
+        # caller points this endpoint at.
+        age = datetime.datetime.now(datetime.timezone.utc) - blob.time_created
+        if age < datetime.timedelta(hours=1):
+            blob.delete()
+        raise HTTPException(status_code=400, detail=PHOTO_ERROR)
+    if blob.content_type != image_type:
+        blob.content_type = image_type
+        blob.patch()
+
     blob.make_public()
     url = blob.public_url
 
@@ -435,6 +485,8 @@ def confirm_upload(
     }
     if palawan_reference:
         doc_data["palawan_reference"] = palawan_reference
+    if upload_batch_id:
+        doc_data["upload_batch_id"] = upload_batch_id
     if customer_first_name or customer_last_name:
         doc_data["customer_first_name"] = customer_first_name
         doc_data["customer_middle_name"] = customer_middle_name
@@ -468,7 +520,38 @@ def confirm_upload(
     return {"doc_id": doc_ref.id, **doc_data}
 
 
+@router.get("/{doc_id}/preview")
+@limiter.limit("1200/minute")
+def get_upload_preview(request: Request, doc_id: str, current_user: dict = Depends(get_current_user)):
+    """A small copy of the photo for the grid view, so browsing doesn't
+    download ten full-size photos per page. Same access rules as the zip
+    download. The limit is above the default because one grid page makes ten
+    of these requests, and users can share an IP."""
+    _user_type_allowed_for_record_actions(current_user, allow_liaison_compliance=True)
+    snap = db.collection("Uploaded_Images").document(doc_id).get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Upload not found")
+    data = snap.to_dict() or {}
+    if not _record_in_scope(current_user, data):
+        raise HTTPException(status_code=403, detail="This record is outside your group or brand scope")
+
+    content = get_preview(doc_id, data.get("storage_path"))
+    if content is None:
+        raise HTTPException(status_code=404, detail="No preview for this upload")
+    return Response(
+        content,
+        media_type=PREVIEW_CONTENT_TYPE,
+        headers={
+            # A record's photo never changes, so the browser can keep its copy.
+            # "private" keeps shared caches from storing it.
+            "Cache-Control": "private, max-age=604800, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_BATCH_ID_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 
 @router.patch("/{doc_id}")
@@ -512,7 +595,7 @@ def update_upload(doc_id: str, payload: dict, current_user: dict = Depends(get_c
     ref.update(updates)
 
     log_event(actor=current_user.get("sub", "unknown"), action="upload_updated",
-              details={"doc_id": doc_id, "changes": changes})
+              details={"doc_id": doc_id, "branch": data.get("branch"), "changes": changes})
 
     return {
         "success": True,
@@ -522,7 +605,24 @@ def update_upload(doc_id: str, payload: dict, current_user: dict = Depends(get_c
     }
 
 
-COMPLIANCE_TAGS = ["Graylisted", "Human Trafficking", "Terrorism"]
+COMPLIANCE_TAGS = [
+    "Graylisted",
+    "Blacklisted",
+    "BSP Circular Letter",
+    "Child Pornography",
+    "Entity with Notice",
+    "Human Trafficking",
+    "Limit on Amount",
+    "Limit on Transaction Count",
+    "Scammer",
+    "SEC Advisory",
+    "SEC Alert",
+    "Sexual Exploitation",
+    "Terrorism",
+    "Flagged Entities",
+    "Whitelisted",
+    "Politically Exposed Person",
+]
 
 
 @router.patch("/{doc_id}/compliance-tags")
@@ -550,7 +650,7 @@ def update_compliance_tags(doc_id: str, payload: dict, current_user: dict = Depe
 
     ref.update({"compliance_tags": tags})
     log_event(actor=current_user.get("sub", "unknown"), action="compliance_tags_updated",
-              details={"doc_id": doc_id, "tags": tags})
+              details={"doc_id": doc_id, "branch": data.get("branch"), "filename": data.get("filename"), "tags": tags})
     return {"success": True, "doc_id": doc_id, "compliance_tags": tags}
 
 

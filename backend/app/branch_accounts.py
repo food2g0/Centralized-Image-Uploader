@@ -43,7 +43,6 @@ class BranchAccount(BaseModel):
 
 
 class BranchAccountCreateRequest(BaseModel):
-    username: str
     password: str
     branch: str
     corporations: str
@@ -103,13 +102,28 @@ def list_branch_accounts(current_user: dict = Depends(require_admin)):
     return out
 
 
+def _next_branch_username() -> str:
+    """Mirrors the Tkinter desktop app's add_user.py get_next_username() so
+    both account-creation paths stay on the same usr-NNNNN series instead of
+    silently diverging - see the usr-001/usr-002 incident this was added to
+    fix, where the web form let an admin type any username they wanted."""
+    max_id = 0
+    for doc in db.collection("Users_db").stream():
+        uname = (doc.to_dict() or {}).get("username", "")
+        if uname.startswith("usr-"):
+            try:
+                max_id = max(max_id, int(uname.split("-")[1]))
+            except (ValueError, IndexError):
+                continue
+    return f"usr-{max_id + 1:05d}"
+
+
 @router.post("", response_model=BranchAccount)
 def create_branch_account(payload: BranchAccountCreateRequest, current_user: dict = Depends(require_admin)):
-    username = payload.username.strip()
     branch = payload.branch.strip()
     corporation = payload.corporations.strip()
-    if not username or not branch or not corporation:
-        raise HTTPException(status_code=400, detail="Username, branch and corporation are required")
+    if not branch or not corporation:
+        raise HTTPException(status_code=400, detail="Branch and corporation are required")
     if not payload.password:
         raise HTTPException(status_code=400, detail="Password is required")
 
@@ -117,9 +131,7 @@ def create_branch_account(payload: BranchAccountCreateRequest, current_user: dic
     if not branch_in_scope(branch, corporation, scope_group):
         raise HTTPException(status_code=403, detail="That branch/corporation is outside your group")
 
-    existing = list(db.collection("Users_db").where("username", "==", username).stream())
-    if existing:
-        raise HTTPException(status_code=409, detail=f"Username '{username}' already exists")
+    username = _next_branch_username()
 
     doc_data = {
         "username": username,
@@ -197,7 +209,12 @@ def update_branch_account(
     ref.update(updates)
 
     log_event(actor=current_user.get("sub", "unknown"), action="branch_account_updated",
-              details={"doc_id": doc_id, "changes": {k: v for k, v in updates.items() if k != "password"}})
+              details={
+                  "doc_id": doc_id,
+                  "username": updates.get("username", data.get("username")),
+                  "branch": updates.get("branch", data.get("branch")),
+                  "changes": {k: v for k, v in updates.items() if k != "password"},
+              })
 
     merged = {**data, **updates}
     return BranchAccount(

@@ -125,6 +125,8 @@ def update_type(type_id: str, payload: dict, current_user: dict = Depends(requir
         updates["active"] = bool(payload["active"])
     if "hidden_groups" in payload and payload["hidden_groups"] is not None:
         updates["hidden_groups"] = list(payload["hidden_groups"])
+    if "order" in payload and payload["order"] is not None:
+        updates["order"] = int(payload["order"])
 
     if not updates:
         raise HTTPException(status_code=400, detail="Nothing to update")
@@ -132,7 +134,7 @@ def update_type(type_id: str, payload: dict, current_user: dict = Depends(requir
     ref.update(updates)
     _types_cache.invalidate()
     log_event(actor=current_user.get("sub", "unknown"), action="transaction_type_updated",
-              details={"id": type_id, "changes": updates})
+              details={"id": type_id, "name": updates.get("name", snap.to_dict().get("name")), "changes": updates})
     return {"id": type_id, **{**snap.to_dict(), **updates}}
 
 

@@ -149,7 +149,11 @@ def update_admin(doc_id: str, payload: AdminUpdateRequest, current_user: dict = 
     log_event(
         actor=current_user.get("sub", "unknown"),
         action="admin_account_updated",
-        details={"doc_id": doc_id, "changes": {k: v for k, v in updates.items() if k != "password"}},
+        details={
+            "doc_id": doc_id,
+            "username": updates.get("username", snap.to_dict().get("username")),
+            "changes": {k: v for k, v in updates.items() if k != "password"},
+        },
         brand=updates.get("brand", snap.to_dict().get("brand")),
     )
 
