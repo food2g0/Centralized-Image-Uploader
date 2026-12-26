@@ -3,7 +3,7 @@
 
 [Setup]
 AppName=RMS
-AppVersion=2.0.0
+AppVersion=2.0.1
 AppId={{16840CC5-6EFE-469E-AE8F-5F247F75899B}}
 DefaultDirName=C:\Record Management System
 DisableDirPage=yes
