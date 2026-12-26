@@ -5,7 +5,16 @@ import { Dialog } from "./Dialog";
 import { DownloadIcon } from "./icons";
 import { Button, Card, inputClass } from "./ui";
 
-export function DailyReportCard({ branch, brand }: { branch: string; brand: Brand }) {
+// `compact` drops the card and label so it can sit in a page header.
+export function DailyReportCard({
+  branch,
+  brand,
+  compact = false,
+}: {
+  branch: string;
+  brand: Brand;
+  compact?: boolean;
+}) {
   const [date, setDate] = useState(manilaTodayIso);
   const [downloading, setDownloading] = useState(false);
   const [dialog, setDialog] = useState<{ kind: "success" | "error"; title: string; message: string } | null>(
@@ -26,6 +35,32 @@ export function DailyReportCard({ branch, brand }: { branch: string; brand: Bran
     } finally {
       setDownloading(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <div className="flex w-full sm:w-auto">
+        {dialog && (
+          <Dialog kind={dialog.kind} title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />
+        )}
+        <input
+          type="date"
+          aria-label="Daily report date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className={`${inputClass} h-11 dense:h-9 min-w-0 flex-1 sm:w-40 sm:flex-none bg-white rounded-r-none focus:relative focus:z-10`}
+        />
+        <Button
+          variant="outline"
+          onClick={handleDownload}
+          disabled={downloading || !branch || !date}
+          icon={<DownloadIcon className="w-4 h-4" />}
+          className="h-11 dense:h-9 -ml-px rounded-l-none border-slate-300 text-slate-700"
+        >
+          {downloading ? "Generating..." : "Daily report"}
+        </Button>
+      </div>
+    );
   }
 
   return (

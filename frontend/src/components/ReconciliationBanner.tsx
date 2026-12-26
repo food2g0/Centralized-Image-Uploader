@@ -11,7 +11,18 @@ import { AlertIcon, CheckIcon } from "./icons";
 // date (e.g. the upload form, which can be backdated) should pass it
 // explicitly - otherwise this always checks today regardless of what date
 // is actually being worked on.
-export function ReconciliationBanner({ branch, brand, date }: { branch: string; brand: Brand; date?: string }) {
+// `wide` puts the mismatch details beside the title instead of under it.
+export function ReconciliationBanner({
+  branch,
+  brand,
+  date,
+  wide = false,
+}: {
+  branch: string;
+  brand: Brand;
+  date?: string;
+  wide?: boolean;
+}) {
   const [status, setStatus] = useState<ReconciliationStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const checkDate = date || manilaTodayIso();
@@ -74,14 +85,24 @@ export function ReconciliationBanner({ branch, brand, date }: { branch: string; 
 
   const mismatches = status.items.filter((i) => !i.match);
   return (
-    <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-      <div className="flex items-center gap-2.5 mb-1.5">
+    <div
+      className={`bg-red-50 border border-red-200 rounded-xl px-4 py-3 ${
+        wide ? "sm:flex items-center justify-between gap-6" : ""
+      }`}
+    >
+      <div className={`flex items-center gap-2.5 ${wide ? "mb-1.5 sm:mb-0" : "mb-1.5"}`}>
         <AlertIcon className="w-5 h-5 text-red-600 shrink-0" />
         <span className="text-sm font-semibold text-red-700">
           {mismatches.length} Lotes mismatch{mismatches.length > 1 ? "es" : ""} vs ORS for {dateLabel}
         </span>
       </div>
-      <ul className="text-xs text-red-600 space-y-0.5 ml-8 list-disc">
+      <ul
+        className={
+          wide
+            ? "text-sm text-red-700 ml-7.5 sm:ml-0 sm:text-right"
+            : "text-xs text-red-600 space-y-0.5 ml-8 list-disc"
+        }
+      >
         {mismatches.map((m) => (
           <li key={m.type}>
             {m.type}: RMS sum {m.rms_sum} vs ORS {m.ors_count}

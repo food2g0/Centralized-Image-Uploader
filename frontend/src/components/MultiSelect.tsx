@@ -37,7 +37,7 @@ export function MultiSelect({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm min-w-[12rem] bg-white flex items-center justify-between gap-2 transition-colors hover:border-slate-400"
+        className="w-full border border-slate-300 rounded-xl px-3 py-1.5 dense:py-[7px] text-sm min-w-[12rem] bg-white flex items-center justify-between gap-2 transition-colors hover:border-slate-400"
       >
         <span className="truncate">{label}</span>
         <svg

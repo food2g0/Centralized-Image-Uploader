@@ -2,8 +2,15 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { ShieldIcon, StackIcon, UsersIcon } from "../components/icons";
+import { Parol, SnowSpecks } from "../components/Parol";
 import { PasswordInput } from "../components/PasswordInput";
 import { inputClass } from "../components/ui";
+import { useSiteTheme } from "../lib/useSiteTheme";
+
+const GREETING = { none: "Welcome back", christmas: "Merry Christmas", newyear: "Happy New Year" };
+
+// Room above the form on phones and tablets for the seasonal decoration.
+const FORM_TOP = { none: "items-center pt-12", christmas: "items-start pt-48", newyear: "items-center pt-12" };
 
 export function Login() {
   const [username, setUsername] = useState("");
@@ -13,6 +20,7 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const theme = useSiteTheme();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,9 +37,18 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="omni-palette min-h-screen flex bg-slate-50">
       {/* Brand panel - hidden on small screens */}
-      <div className="hidden lg:flex lg:w-[44%] relative bg-[#001427] text-white flex-col justify-between p-12 overflow-hidden">
+      <div className="hidden lg:flex lg:w-[44%] relative bg-ground text-white flex-col justify-between p-12 overflow-hidden">
+        {theme === "christmas" && (
+          <>
+            <SnowSpecks />
+            <div className="absolute top-0 right-[3%] min-[1201px]:right-[9%] flex flex-col items-center pointer-events-none">
+              <span className="w-[1.5px] bg-slate-400 h-[13vh] min-[1201px]:h-[7vh]" />
+              <Parol className="h-[21vh] min-[1201px]:h-[36vh]" />
+            </div>
+          </>
+        )}
         <div className="relative flex items-center gap-3">
           <img src="/rms-logo.png" alt="RMS" className="w-11 h-11 rounded-xl shadow-lg" />
           <div>
@@ -68,11 +85,19 @@ export function Login() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-slate-500">&copy; {new Date().getFullYear()} Paolo Somido</p>
+        <p className="relative text-xs text-slate-400">&copy; {new Date().getFullYear()} Paolo Somido</p>
       </div>
 
       {/* Form panel */}
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <div
+        className={`relative flex-1 flex justify-center px-4 pb-12 lg:items-center lg:pt-12 ${FORM_TOP[theme]}`}
+      >
+        {theme === "christmas" && (
+          <div className="lg:hidden absolute top-0 inset-x-0 flex flex-col items-center pointer-events-none">
+            <span className="w-[1.5px] bg-slate-400 h-3.5" />
+            <Parol className="h-[150px]" />
+          </div>
+        )}
         <div className="w-full max-w-sm">
           <div className="flex flex-col items-center mb-8 lg:hidden">
             <img src="/rms-logo.png" alt="RMS" className="w-14 h-14 rounded-2xl mb-3 shadow-lg" />
@@ -80,7 +105,7 @@ export function Login() {
           </div>
 
           <div className="mb-6">
-            <h2 className="text-2xl font-semibold text-slate-900">Welcome back</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">{GREETING[theme]}</h2>
             <p className="text-sm text-slate-500 mt-1">Sign in to continue to your dashboard</p>
           </div>
 

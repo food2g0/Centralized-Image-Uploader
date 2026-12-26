@@ -1,25 +1,6 @@
 import { useEffect, useState } from "react";
+import { fileKey, formatFileSize, isAccepted, isImageFile } from "../lib/files";
 import { DocumentsIcon, ImageIcon, XIcon } from "./icons";
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function fileKey(f: File, i: number): string {
-  return `${f.name}-${f.size}-${f.lastModified}-${i}`;
-}
-
-// Some Windows machines don't have .jfif (and other less-common image
-// extensions) mapped to an image/* MIME type in the OS registry, so
-// file.type comes back "" for them even though they're real images -
-// falls back to the extension so they still get an actual thumbnail
-// instead of the generic document icon.
-const IMAGE_EXTENSION_RE = /\.(jfif|heic|heif|bmp|tif|tiff|jpg|jpeg|png|gif|webp|avif)$/i;
-
-function isImageFile(f: File): boolean {
-  return f.type.startsWith("image/") || IMAGE_EXTENSION_RE.test(f.name);
-}
 
 // Shared by every upload form (branch, head office) - a real drag-and-drop
 // zone (the old version in each page advertised "or drag and drop" but had
@@ -43,6 +24,7 @@ export function FileDropZone({
 }) {
   const [dragging, setDragging] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
+  const [rejected, setRejected] = useState<string[]>([]);
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
 
@@ -73,11 +55,14 @@ export function FileDropZone({
     const incoming = Array.from(list);
     const valid: File[] = [];
     const oversized: string[] = [];
+    const wrongType: string[] = [];
     incoming.forEach((f) => {
-      if (maxFileSize && f.size > maxFileSize) oversized.push(f.name);
+      if (accept && !isAccepted(f, accept)) wrongType.push(f.name);
+      else if (maxFileSize && f.size > maxFileSize) oversized.push(f.name);
       else valid.push(f);
     });
     setSkipped(oversized);
+    setRejected(wrongType);
     if (valid.length > 0) onChange([...files, ...valid]);
   }
 
@@ -141,6 +126,10 @@ export function FileDropZone({
           className="hidden"
         />
       </label>
+
+      {rejected.length > 0 && (
+        <p className="text-xs text-amber-600 mt-1.5">Skipped (file type not allowed): {rejected.join(", ")}</p>
+      )}
 
       {skipped.length > 0 && (
         <p className="text-xs text-amber-600 mt-1.5">Skipped (too large): {skipped.join(", ")}</p>

@@ -1,49 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getSiteTheme, type SiteThemeName } from "../lib/api";
+import { applySiteTheme } from "../lib/useSiteTheme";
 
-// Mounted once at the app root (see App.tsx), regardless of route/login
-// state, so the seasonal look applies on the Login screen too. Checks the
-// Super Admin-controlled site theme once on load and toggles a class on
-// <html> that index.css's ".christmas" rules key off of - this component
-// itself adds the decorative corner graphics (static, not animated - a
-// moving silhouette read as distracting/odd in an earlier pass).
+// Mounted once at the app root (see App.tsx). Checks the Super Admin-controlled
+// site theme once on load and sets a class on <html>. Only the Login page
+// decorates itself for it (see useSiteTheme); dashboards stay clean on purpose.
 export function SiteTheme() {
-  const [theme, setTheme] = useState<SiteThemeName>("none");
-
   useEffect(() => {
+    // Local dev only: /login?theme=newyear previews a theme without saving it,
+    // because the saved setting is shared with the live site.
+    const preview = import.meta.env.DEV && new URLSearchParams(window.location.search).get("theme");
+    if (preview) {
+      applySiteTheme(preview as SiteThemeName);
+      return;
+    }
     getSiteTheme()
-      .then(setTheme)
+      .then(applySiteTheme)
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("christmas", theme === "christmas");
-  }, [theme]);
-
-  if (theme !== "christmas") return null;
-  return (
-    <>
-      <SantaHat className="xmas-hat xmas-hat-tl" />
-      <span className="xmas-tree-icon" aria-hidden="true">
-        🎄
-      </span>
-    </>
-  );
-}
-
-// A simple, flat Santa hat silhouette (brim + curling cone + pom-pom) -
-// hand-drawn shapes read fine at this small, corner-decoration size.
-function SantaHat({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 90" className={className} aria-hidden="true">
-      <path
-        d="M10,64 Q8,18 56,3 Q92,14 88,46 Q86,59 71,64 Q40,53 10,64 Z"
-        fill="#c0392b"
-        stroke="#9c2b1f"
-        strokeWidth="1.5"
-      />
-      <ellipse cx="44" cy="68" rx="40" ry="13" fill="#ffffff" />
-      <circle cx="87" cy="45" r="10" fill="#ffffff" />
-    </svg>
-  );
+  return null;
 }

@@ -9,7 +9,7 @@ import { Dialog, ConfirmDialog } from "../components/Dialog";
 import { PasswordInput } from "../components/PasswordInput";
 import { Sidebar, type SidebarNavItem } from "../components/Sidebar";
 import { AboutUsButton } from "../components/AboutUsButton";
-import { SiteThemeToggle } from "../components/SiteThemeToggle";
+import { SiteThemePicker } from "../components/SiteThemePicker";
 import { ActivityIcon, AuditIcon, BuildingIcon, PlusIcon, SearchIcon, TagIcon, UsersIcon } from "../components/icons";
 import {
   Badge,
@@ -25,6 +25,7 @@ import {
 } from "../components/ui";
 import {
   AUDIT_ACTIONS,
+  formatAuditDetails,
   GROUPS,
   hiddenGroupKey,
   listAdmins,
@@ -69,13 +70,13 @@ export function SuperAdminDashboard() {
   ];
 
   return (
-    <div className="h-screen bg-slate-50 flex overflow-hidden">
+    <div className="min-h-dvh md:h-dvh md:overflow-hidden bg-slate-50 flex flex-col md:flex-row">
       <Sidebar
         roleLabel="Super Admin"
         subtitle={<>{user?.username}</>}
         footerExtra={
           <>
-            <SiteThemeToggle />
+            <SiteThemePicker />
             <AboutUsButton />
           </>
         }
@@ -85,7 +86,7 @@ export function SuperAdminDashboard() {
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8 md:overflow-y-auto">
         <div className="max-w-5xl mx-auto space-y-5">
           {tab === "accounts" && <AccountsTab />}
           {tab === "types" && <TransactionTypesTab />}
@@ -278,66 +279,68 @@ function AccountsTab() {
       <Card>
         {error && <p className="text-sm text-red-600">{error}</p>}
         {(admins || !error) && (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-slate-500 border-b border-slate-200">
-                <th className="py-2 font-semibold">Full Name</th>
-                <th className="py-2 font-semibold">Username</th>
-                <th className="py-2 font-semibold">Group</th>
-                <th className="py-2 font-semibold">Brand</th>
-                <th className="py-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {!admins && <TableSkeleton columns={5} />}
-              {admins?.map((a) => (
-                <tr key={a.doc_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
-                  <td className="py-2.5 text-slate-900 font-medium">
-                    {a.display_name ?? <span className="text-amber-600">No name set</span>}
-                  </td>
-                  <td className="py-2.5 text-slate-600">{a.username}</td>
-                  <td className="py-2.5 text-slate-600">
-                    {a.role === "supervisor" ? (
-                      <span className="text-indigo-600 font-medium">All groups</span>
-                    ) : (
-                      a.group ?? "—"
-                    )}
-                  </td>
-                  <td className="py-2.5">
-                    {a.role === "supervisor" ? (
-                      <Badge tone="indigo">Both (Supervisor)</Badge>
-                    ) : (
-                      <Badge tone="red">{a.brand}</Badge>
-                    )}
-                  </td>
-                  <td className="py-2.5 text-right space-x-3">
-                    <button
-                      onClick={() => {
-                        setEditing(a);
-                        setFormOpen(true);
-                      }}
-                      className="text-xs font-semibold text-slate-600 hover:underline"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => setDeleting(a)}
-                      className="text-xs font-semibold text-red-500 hover:underline"
-                    >
-                      Delete
-                    </button>
-                  </td>
+          <div className="table-fit">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-slate-500 border-b border-slate-200">
+                  <th className="py-2 font-semibold">Full Name</th>
+                  <th className="py-2 font-semibold">Username</th>
+                  <th className="py-2 font-semibold">Group</th>
+                  <th className="py-2 font-semibold">Brand</th>
+                  <th className="py-2"></th>
                 </tr>
-              ))}
-              {admins?.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="py-4 text-center text-slate-400">
-                    No admin accounts yet
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {!admins && <TableSkeleton columns={5} />}
+                {admins?.map((a) => (
+                  <tr key={a.doc_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
+                    <td data-label="Full Name" className="py-2.5 text-slate-900 font-medium">
+                      {a.display_name ?? <span className="text-amber-600">No name set</span>}
+                    </td>
+                    <td data-label="Username" className="py-2.5 text-slate-600">{a.username}</td>
+                    <td data-label="Group" className="py-2.5 text-slate-600">
+                      {a.role === "supervisor" ? (
+                        <span className="text-indigo-600 font-medium">All groups</span>
+                      ) : (
+                        a.group ?? "—"
+                      )}
+                    </td>
+                    <td data-label="Brand" className="py-2.5">
+                      {a.role === "supervisor" ? (
+                        <Badge tone="indigo">Both (Supervisor)</Badge>
+                      ) : (
+                        <Badge tone="red">{a.brand}</Badge>
+                      )}
+                    </td>
+                    <td className="py-2.5 text-right space-x-3">
+                      <button
+                        onClick={() => {
+                          setEditing(a);
+                          setFormOpen(true);
+                        }}
+                        className="text-xs font-semibold text-slate-600 hover:underline"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => setDeleting(a)}
+                        className="text-xs font-semibold text-red-500 hover:underline"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {admins?.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-4 text-center text-slate-400">
+                      No admin accounts yet
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>
@@ -598,45 +601,47 @@ function TransactionTypesTab() {
       <Card>
         {error && <p className="text-sm text-red-600">{error}</p>}
         {(types || !error) && (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-slate-500 border-b border-slate-200">
-                <th className="py-2 font-semibold">Name</th>
-                <th className="py-2 text-center font-semibold">Lotes Required</th>
-                <th className="py-2 text-center font-semibold">Active</th>
-                <th className="py-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {!types && <TableSkeleton columns={4} />}
-              {types?.map((t) => (
-                <tr key={t.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
-                  <td className="py-2.5 text-slate-900 font-medium">{t.name}</td>
-                  <td className="py-2.5 text-center">
-                    <Toggle checked={t.lotes_required} onChange={() => toggleLotes(t)} />
-                  </td>
-                  <td className="py-2.5 text-center">
-                    <Toggle checked={t.active} onChange={() => toggleActive(t)} />
-                  </td>
-                  <td className="py-2.5 text-right">
-                    <button
-                      onClick={() => setVisibilityFor(t)}
-                      className="text-xs font-semibold text-slate-600 hover:underline"
-                    >
-                      Edit Visibility
-                    </button>
-                  </td>
+          <div className="table-fit">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-slate-500 border-b border-slate-200">
+                  <th className="py-2 font-semibold">Name</th>
+                  <th className="py-2 text-center font-semibold">Lotes Required</th>
+                  <th className="py-2 text-center font-semibold">Active</th>
+                  <th className="py-2"></th>
                 </tr>
-              ))}
-              {types?.length === 0 && (
-                <tr>
-                  <td colSpan={4} className="py-4 text-center text-slate-400">
-                    No transaction types yet
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {!types && <TableSkeleton columns={4} />}
+                {types?.map((t) => (
+                  <tr key={t.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
+                    <td data-label="Name" className="py-2.5 text-slate-900 font-medium">{t.name}</td>
+                    <td data-label="Lotes Required" className="py-2.5 text-center">
+                      <Toggle checked={t.lotes_required} onChange={() => toggleLotes(t)} />
+                    </td>
+                    <td data-label="Active" className="py-2.5 text-center">
+                      <Toggle checked={t.active} onChange={() => toggleActive(t)} />
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <button
+                        onClick={() => setVisibilityFor(t)}
+                        className="text-xs font-semibold text-slate-600 hover:underline"
+                      >
+                        Edit Visibility
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {types?.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="py-4 text-center text-slate-400">
+                      No transaction types yet
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>
@@ -817,39 +822,41 @@ function BranchesTab() {
         {error && <p className="text-sm text-red-600">{error}</p>}
         {(branches || !error) && (
           <>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
-                  <th className="py-2 font-semibold">Branch</th>
-                  <th className="py-2 font-semibold">Corporations</th>
-                  <th className="py-2"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {!branches && <TableSkeleton columns={3} />}
-                {branches && filtered.slice(0, 200).map((b) => (
-                  <tr key={b.branch} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
-                    <td className="py-2.5 text-slate-900 font-medium">
-                      {b.branch}
-                      {!b.registered && (
-                        <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                          Not Registered
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-slate-600">{b.corporations.join(", ") || "—"}</td>
-                    <td className="py-2.5 text-right">
-                      <button
-                        onClick={() => setVisibilityFor(b)}
-                        className="text-xs font-semibold text-slate-600 hover:underline"
-                      >
-                        Edit Visibility
-                      </button>
-                    </td>
+            <div className="table-fit">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-slate-500 border-b border-slate-200">
+                    <th className="py-2 font-semibold">Branch</th>
+                    <th className="py-2 font-semibold">Corporations</th>
+                    <th className="py-2"></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {!branches && <TableSkeleton columns={3} />}
+                  {branches && filtered.slice(0, 200).map((b) => (
+                    <tr key={b.branch} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
+                      <td data-label="Branch" className="py-2.5 text-slate-900 font-medium">
+                        {b.branch}
+                        {!b.registered && (
+                          <span className="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                            Not Registered
+                          </span>
+                        )}
+                      </td>
+                      <td data-label="Corporations" className="py-2.5 text-slate-600">{b.corporations.join(", ") || "—"}</td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          onClick={() => setVisibilityFor(b)}
+                          className="text-xs font-semibold text-slate-600 hover:underline"
+                        >
+                          Edit Visibility
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {branches && filtered.length === 0 && (
               <EmptyState icon={<BuildingIcon className="w-5 h-5 text-slate-400" />} title="No branches found" />
             )}
@@ -939,45 +946,45 @@ function AuditTab() {
         {error && <p className="text-sm text-red-600">{error}</p>}
         {(data || !error) && (
           <>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
-                  <th className="py-2 font-semibold">Time</th>
-                  <th className="py-2 font-semibold">Actor</th>
-                  <th className="py-2 font-semibold">Action</th>
-                  <th className="py-2 font-semibold">Details</th>
-                  <th className="py-2 font-semibold">Brand</th>
-                </tr>
-              </thead>
-              <tbody>
-                {!data && <TableSkeleton columns={5} />}
-                {data?.items.map((e) => (
-                  <tr key={e.doc_id} className="border-b border-slate-100 last:border-0 align-top hover:bg-slate-50/60 transition-colors">
-                    <td className="py-2.5 text-slate-500 whitespace-nowrap">
-                      {formatManilaDateTime(e.timestamp)}
-                    </td>
-                    <td className="py-2.5 text-slate-900 font-medium whitespace-nowrap">
-                      {e.actor_display_name ?? e.actor}
-                      {e.actor_display_name && <div className="text-[11px] text-slate-400 font-normal">{e.actor}</div>}
-                    </td>
-                    <td className="py-2.5 text-slate-600 whitespace-nowrap">{e.action}</td>
-                    <td className="py-2.5 text-slate-500 max-w-xs break-words">
-                      {Object.entries(e.details || {})
-                        .map(([k, v]) => `${k}: ${v}`)
-                        .join(", ")}
-                    </td>
-                    <td className="py-2.5 text-slate-500">{e.brand ?? "—"}</td>
+            <div className="table-fit table-fit-wide">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-slate-500 border-b border-slate-200">
+                    <th className="py-2 font-semibold">Time</th>
+                    <th className="py-2 font-semibold">Actor</th>
+                    <th className="py-2 font-semibold">Action</th>
+                    <th className="py-2 font-semibold">Details</th>
+                    <th className="py-2 font-semibold">Brand</th>
                   </tr>
-                ))}
-                {data?.items.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="py-4 text-center text-slate-400">
-                      No audit entries found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {!data && <TableSkeleton columns={5} />}
+                  {data?.items.map((e) => (
+                    <tr key={e.doc_id} className="border-b border-slate-100 last:border-0 align-top hover:bg-slate-50/60 transition-colors">
+                      <td data-label="Time" className="py-2.5 text-slate-500 whitespace-nowrap">
+                        {formatManilaDateTime(e.timestamp)}
+                      </td>
+                      <td data-label="Actor" className="py-2.5 text-slate-900 font-medium whitespace-nowrap">
+                        {e.actor_display_name ?? e.actor}
+                        {e.actor_display_name && <div className="text-[11px] text-slate-400 font-normal">{e.actor}</div>}
+                      </td>
+                      <td data-label="Action" className="py-2.5 text-slate-600 whitespace-nowrap">{e.action}</td>
+                      <td data-label="Details" className="py-2.5 text-slate-500 max-w-xs break-words">
+                        {formatAuditDetails(e.details)}
+                      </td>
+                      <td data-label="Brand" className="py-2.5 text-slate-500">{e.brand ?? "—"}</td>
+                    </tr>
+                  ))}
+                  {data?.items.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-4 text-center text-slate-400">
+                        No audit entries found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
             {data && (
               <CursorPagination

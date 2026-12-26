@@ -40,7 +40,7 @@ export function SearchableSelect({
           setOpen((o) => !o);
           setQuery("");
         }}
-        className="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm min-w-[12rem] bg-white flex items-center justify-between gap-2 transition-colors hover:border-slate-400"
+        className="w-full border border-slate-300 rounded-xl px-3 py-1.5 dense:py-[7px] text-sm min-w-[12rem] bg-white flex items-center justify-between gap-2 transition-colors hover:border-slate-400"
       >
         <span className="truncate">{value || placeholder}</span>
         <svg
@@ -83,7 +83,7 @@ export function SearchableSelect({
               >
                 <span className="truncate">{o}</span>
                 {tagged?.has(o) && (
-                  <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                  <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-pill bg-amber-100 text-amber-700">
                     {tagLabel}
                   </span>
                 )}

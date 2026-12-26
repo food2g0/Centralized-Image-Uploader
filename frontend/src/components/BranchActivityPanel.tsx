@@ -98,7 +98,7 @@ export function BranchActivityPanel({ brand }: { brand?: Brand }) {
           </div>
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
             <Skeleton className="h-3 mb-4" style={{ width: 160 }} />
-            <table className="w-full text-sm">
+            <table className="w-full text-sm dense:[&_tbody_td]:py-1.5">
               <thead>
                 <tr className="text-left text-slate-500 border-b border-slate-200">
                   <th className="py-2">Branch</th>
@@ -164,42 +164,44 @@ export function BranchActivityPanel({ brand }: { brand?: Brand }) {
             <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
               {showAll ? `All Branches (${visibleBranches.length})` : `${missingLabel} (${visibleBranches.length})`}
             </h3>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
-                  <th className="py-2">Branch</th>
-                  <th className="py-2">Corporation</th>
-                  <th className="py-2">Last Upload</th>
-                  <th className="py-2 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagedBranches.map((b) => {
-                  const sev = severity(b);
-                  return (
-                    <tr key={b.branch} className="border-b border-slate-100 last:border-0">
-                      <td className="py-2 text-slate-900 font-medium">{b.branch}</td>
-                      <td className="py-2 text-slate-600">{b.corporations.join(", ") || "—"}</td>
-                      <td className="py-2 text-slate-600">
-                        {b.last_upload ? formatManilaDate(b.last_upload) : "—"}
-                      </td>
-                      <td className="py-2 text-right">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${sev.className}`}>
-                          {sev.label}
-                        </span>
+            <div className="table-fit">
+              <table className="w-full text-sm dense:[&_tbody_td]:py-1.5">
+                <thead>
+                  <tr className="text-left text-slate-500 border-b border-slate-200">
+                    <th className="py-2">Branch</th>
+                    <th className="py-2">Corporation</th>
+                    <th className="py-2">Last Upload</th>
+                    <th className="py-2 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pagedBranches.map((b) => {
+                    const sev = severity(b);
+                    return (
+                      <tr key={b.branch} className="border-b border-slate-100 last:border-0">
+                        <td data-label="Branch" className="py-2 text-slate-900 font-medium">{b.branch}</td>
+                        <td data-label="Corporation" className="py-2 text-slate-600">{b.corporations.join(", ") || "—"}</td>
+                        <td data-label="Last Upload" className="py-2 text-slate-600">
+                          {b.last_upload ? formatManilaDate(b.last_upload) : "—"}
+                        </td>
+                        <td data-label="Status" className="py-2 text-right">
+                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-pill ${sev.className}`}>
+                            {sev.label}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {visibleBranches.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-slate-400">
+                        {showAll ? "No branches found." : "No missing branches — everything's up to date."}
                       </td>
                     </tr>
-                  );
-                })}
-                {visibleBranches.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="py-6 text-center text-slate-400">
-                      {showAll ? "No branches found." : "No missing branches — everything's up to date."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
             {visibleBranches.length > 0 && totalPages > 1 && (
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">

@@ -75,7 +75,7 @@ export async function getCurrentUser(): Promise<LoginResponse> {
 
 // --- Site theme (seasonal, Super Admin-controlled) ---
 
-export type SiteThemeName = "none" | "christmas";
+export type SiteThemeName = "none" | "christmas" | "newyear";
 
 export async function getSiteTheme(): Promise<SiteThemeName> {
   const { data } = await api.get<{ theme: SiteThemeName }>("/theme");
@@ -155,7 +155,6 @@ export async function listScopedCorporations(): Promise<string[]> {
 }
 
 export async function createBranchAccount(payload: {
-  username: string;
   password: string;
   branch: string;
   corporations: string;
@@ -206,26 +205,95 @@ export async function getAuditLog(params: {
 }
 
 // Known action types logged by the backend (see grep across app/*.py for
-// log_event(action=...) calls) - used to populate the Audit Trail filter.
+// log_event(action=...) calls, plus the one-off migration scripts in
+// backend/ that also write to Audit_Log) - used to populate the Audit
+// Trail filter. Keep this in sync whenever a new log_event call is added -
+// an unlisted action still shows up fine under "All Events" (the table
+// renders the raw action string either way), it just can't be filtered to
+// on its own, which is how most of the entries below went unnoticed for a
+// while (2026-12-18 audit-trail-completeness pass).
 export const AUDIT_ACTIONS: { value: string; label: string }[] = [
   { value: "login", label: "Login" },
   { value: "logout", label: "Logout" },
+
+  // Uploads
   { value: "upload_created", label: "Upload Created" },
-  { value: "upload_filename_updated", label: "Upload Renamed" },
+  { value: "upload_updated", label: "Upload Updated" },
   { value: "upload_deleted", label: "Upload Deleted" },
+  { value: "uploads_bulk_downloaded", label: "Uploads Bulk Downloaded" },
+  { value: "compliance_tags_updated", label: "Compliance Tags Updated" },
   { value: "daily_report_downloaded", label: "Daily Report Downloaded" },
-  { value: "memo_created", label: "Memo Created" },
-  { value: "memo_deleted", label: "Memo Deleted" },
+  { value: "cash_management_upload_created", label: "Cash Management Upload Created" },
+  { value: "cash_management_upload_deleted", label: "Cash Management Upload Deleted" },
+  { value: "head_office_upload_created", label: "Head Office Upload Created" },
+
+  // Delete-request pipeline (branch requests -> admin reviews -> supervisor decides)
+  { value: "upload_delete_requested", label: "Delete Requested" },
+  { value: "upload_delete_reviewed", label: "Delete Reviewed" },
+  { value: "upload_delete_approved", label: "Delete Approved" },
+  { value: "upload_delete_rejected", label: "Delete Rejected" },
+
+  // Accounts
   { value: "admin_account_created", label: "Admin Account Created" },
   { value: "admin_account_updated", label: "Admin Account Updated" },
   { value: "admin_account_deleted", label: "Admin Account Deleted" },
+  { value: "branch_account_created", label: "Branch Account Created" },
+  { value: "branch_account_updated", label: "Branch Account Updated" },
+  { value: "branch_account_deleted", label: "Branch Account Deleted" },
+
+  // Memos
+  { value: "memo_created", label: "Memo Created" },
+  { value: "memo_deleted", label: "Memo Deleted" },
+
+  // Transaction types
   { value: "transaction_type_created", label: "Transaction Type Created" },
   { value: "transaction_type_updated", label: "Transaction Type Updated" },
   { value: "transaction_type_deactivated", label: "Transaction Type Deactivated" },
   { value: "transaction_types_unhide_all", label: "Transaction Types Unhide All" },
+
+  // Branches
+  { value: "branch_closed_updated", label: "Branch Closed/Reopened" },
+  { value: "branch_registered_updated", label: "Branch Registration Updated" },
   { value: "branch_visibility_updated", label: "Branch Visibility Updated" },
   { value: "branches_unhide_all", label: "Branches Unhide All" },
+  { value: "branch_duplicate_merged", label: "Duplicate Branch Merged" },
+  { value: "bsp_settings_updated", label: "BSP Settings Updated" },
+
+  // System
+  { value: "site_theme_updated", label: "Site Theme Updated" },
+  { value: "tkinter_login_disabled", label: "Desktop App Login Disabled" },
 ];
+
+// Formats an Audit Trail `details` object into a readable one-line string.
+// Several log_event calls nest an {old, new} pair (e.g. upload_updated's
+// changes.filename) or a plain {field: value} map (e.g. changes on an
+// account update) inside details - rendering those with a raw template
+// literal produces "[object Object]" instead of the actual values, which is
+// what made this column read as unhelpful. This recurses one extra level
+// so nested values show their real contents instead.
+export function formatAuditValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (Array.isArray(value)) {
+    return value.length ? value.map(formatAuditValue).join(", ") : "(none)";
+  }
+  if (typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    if ("old" in obj && "new" in obj) {
+      return `${formatAuditValue(obj.old)} → ${formatAuditValue(obj.new)}`;
+    }
+    const entries = Object.entries(obj);
+    if (entries.length === 0) return "(none)";
+    return entries.map(([k, v]) => `${k}: ${formatAuditValue(v)}`).join(", ");
+  }
+  return String(value);
+}
+
+export function formatAuditDetails(details: Record<string, unknown> | null | undefined): string {
+  if (!details) return "";
+  return Object.entries(details)
+    .map(([k, v]) => `${k}: ${formatAuditValue(v)}`)
+    .join(", ");
+}
 
 // --- Transaction Types ---
 
@@ -387,8 +455,32 @@ export const RISK_LEVEL_OPTIONS: { value: RiskLevel; label: string; tone: "green
 
 // Liaison-Compliance-only watchlist tags for KYC customers - separate from
 // the branch's own risk_level tag (see uploads.py's update_compliance_tags).
-export const COMPLIANCE_TAG_OPTIONS = ["Graylisted", "Human Trafficking", "Terrorism"] as const;
+export const COMPLIANCE_TAG_OPTIONS = [
+  "Graylisted",
+  "Blacklisted",
+  "BSP Circular Letter",
+  "Child Pornography",
+  "Entity with Notice",
+  "Human Trafficking",
+  "Limit on Amount",
+  "Limit on Transaction Count",
+  "Scammer",
+  "SEC Advisory",
+  "SEC Alert",
+  "Sexual Exploitation",
+  "Terrorism",
+  "Flagged Entities",
+  "Whitelisted",
+  "Politically Exposed Person",
+] as const;
 export type ComplianceTag = (typeof COMPLIANCE_TAG_OPTIONS)[number];
+
+// Whitelisted is a clearance marker, not a risk flag - rendering it in the
+// same alarming red as every other watchlist tag would read as a
+// contradiction right next to "Blacklisted" on the same card.
+export function complianceTagClass(tag: ComplianceTag): string {
+  return tag === "Whitelisted" ? "bg-emerald-600 text-white" : "bg-red-600 text-white";
+}
 
 export interface UploadRecord {
   doc_id: string;
@@ -499,6 +591,8 @@ export async function createUpload(payload: {
   customer_last_name?: string;
   risk_level?: RiskLevel;
   customer_transaction_type?: string;
+  /** Same value for every photo in one submission, so its lotes count once. */
+  upload_batch_id: string;
 }): Promise<UploadRecord> {
   // File bytes go straight to Firebase Storage via a short-lived signed
   // URL instead of being proxied through Cloud Run - cheaper and much
@@ -515,6 +609,7 @@ export async function createUpload(payload: {
       corporation: payload.corporation,
       filename: payload.file.name,
       content_type: contentType,
+      size: payload.file.size,
       date: payload.date,
     }
   );
@@ -538,6 +633,7 @@ export async function createUpload(payload: {
     customer_last_name: payload.customer_last_name,
     risk_level: payload.risk_level,
     customer_transaction_type: payload.customer_transaction_type,
+    upload_batch_id: payload.upload_batch_id,
   });
   return data;
 }
@@ -562,6 +658,11 @@ export async function checkDuplicateCustomer(params: {
     params,
   });
   return data.matches;
+}
+
+// For <img src>: a small copy of the photo (the cookie goes along, same origin).
+export function uploadPreviewUrl(docId: string): string {
+  return api.getUri({ url: `/uploads/${encodeURIComponent(docId)}/preview` });
 }
 
 export async function downloadUploadsZip(docIds: string[], onProgress?: (percent: number | null) => void): Promise<void> {

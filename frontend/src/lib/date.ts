@@ -9,6 +9,11 @@ export function manilaTodayIso(): string {
   return manila.toISOString().slice(0, 10);
 }
 
+// The Manila calendar day (YYYY-MM-DD) of a server timestamp.
+export function manilaDateIso(value: string): string {
+  return new Date(new Date(value).getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 // Server timestamps (upload/audit/request times) are stored in UTC and
 // rendered with `new Date(...).toLocaleString()` almost everywhere - that
 // formats in the VIEWER's own browser/OS timezone, not Manila's. An admin

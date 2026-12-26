@@ -27,6 +27,22 @@ export function StackIcon({ className = "w-4 h-4 shrink-0" }: IconProps) {
   );
 }
 
+export function ListIcon({ className = "w-4 h-4" }: IconProps) {
+  return base(<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />, className);
+}
+
+export function GridIcon({ className = "w-4 h-4" }: IconProps) {
+  return base(
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+    </>,
+    className
+  );
+}
+
 export function UploadCloudIcon({ className = "w-4 h-4" }: IconProps) {
   return base(
     <>

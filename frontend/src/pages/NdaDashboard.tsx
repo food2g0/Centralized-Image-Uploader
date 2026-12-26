@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
+import { DOCUMENT_ACCEPT } from "../lib/files";
 import { useTabParam } from "../lib/useTabParam";
 import { useCursorPagination } from "../lib/cursorPagination";
 import { AboutUsButton } from "../components/AboutUsButton";
@@ -51,7 +52,7 @@ export function NdaDashboard() {
   ];
 
   return (
-    <div className="h-screen bg-slate-50 flex overflow-hidden">
+    <div className="min-h-dvh md:h-dvh md:overflow-hidden bg-slate-50 flex flex-col md:flex-row">
       <Sidebar
         roleLabel="Cash Management"
         subtitle={<>{user?.username}</>}
@@ -62,8 +63,8 @@ export function NdaDashboard() {
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
-        <div className="max-w-3xl mx-auto space-y-5">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8 md:overflow-y-auto">
+        <div className={`${tab === "uploads" ? "max-w-5xl" : "max-w-3xl"} mx-auto space-y-5`}>
           {tab === "upload" && <UploadTab />}
           {tab === "uploads" && <MyUploadsTab />}
         </div>
@@ -221,7 +222,7 @@ function UploadTab() {
         </Field>
 
         <Field label="Files">
-          <FileDropZone files={files} onChange={setFiles} maxFileSize={MAX_FILE_SIZE} />
+          <FileDropZone files={files} onChange={setFiles} maxFileSize={MAX_FILE_SIZE} accept={DOCUMENT_ACCEPT} />
         </Field>
 
         {progress && (
@@ -377,47 +378,49 @@ function MyUploadsTab() {
         {error && <p className="text-sm text-red-600">{error}</p>}
         {(data || !error) && (
           <>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
-                  <th className="py-2 font-semibold">Date</th>
-                  <th className="py-2 font-semibold">Corporation</th>
-                  <th className="py-2 font-semibold">Transaction Type</th>
-                  <th className="py-2 font-semibold">Uploaded By</th>
-                  <th className="py-2 font-semibold">File</th>
-                  <th className="py-2 font-semibold"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {!data && <TableSkeleton columns={6} />}
-                {data?.items.map((u: CashManagementUpload) => (
-                  <tr key={u.doc_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
-                    <td className="py-2.5 text-slate-900">{u.upload_date}</td>
-                    <td className="py-2.5 text-slate-600">{u.corporation}</td>
-                    <td className="py-2.5 text-slate-600">{u.transaction_type}</td>
-                    <td className="py-2.5 text-slate-600">{u.uploaded_by}</td>
-                    <td className="py-2.5">
-                      <a
-                        href={u.file_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-red-600 hover:underline font-medium"
-                      >
-                        {u.file_name}
-                      </a>
-                    </td>
-                    <td className="py-2.5 text-right">
-                      <button
-                        onClick={() => setDeleting(u)}
-                        className="text-xs font-semibold text-red-500 hover:underline"
-                      >
-                        Delete
-                      </button>
-                    </td>
+            <div className="table-fit table-fit-wide">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-slate-500 border-b border-slate-200">
+                    <th className="py-2 font-semibold">Date</th>
+                    <th className="py-2 font-semibold">Corporation</th>
+                    <th className="py-2 font-semibold">Transaction Type</th>
+                    <th className="py-2 font-semibold">Uploaded By</th>
+                    <th className="py-2 font-semibold">File</th>
+                    <th className="py-2 font-semibold"></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {!data && <TableSkeleton columns={6} />}
+                  {data?.items.map((u: CashManagementUpload) => (
+                    <tr key={u.doc_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
+                      <td data-label="Date" className="py-2.5 text-slate-900">{u.upload_date}</td>
+                      <td data-label="Corporation" className="py-2.5 text-slate-600">{u.corporation}</td>
+                      <td data-label="Transaction Type" className="py-2.5 text-slate-600">{u.transaction_type}</td>
+                      <td data-label="Uploaded By" className="py-2.5 text-slate-600">{u.uploaded_by}</td>
+                      <td data-label="File" className="py-2.5">
+                        <a
+                          href={u.file_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-red-600 hover:underline font-medium"
+                        >
+                          {u.file_name}
+                        </a>
+                      </td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          onClick={() => setDeleting(u)}
+                          className="text-xs font-semibold text-red-500 hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {data?.items.length === 0 && (
               <EmptyState icon={<DocumentsIcon className="w-5 h-5 text-slate-400" />} title="No uploads found" />
             )}

@@ -8,7 +8,10 @@ import { Button, Modal } from "./ui";
 // request already uses. Opening the confirmation dialog is also the point
 // where the SSO token actually gets minted (not on page load), since it's
 // only valid for 60 seconds.
-export function ItTicketDeskButton() {
+const DEFAULT_CLASS =
+  "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300 transition-colors disabled:opacity-50";
+
+export function ItTicketDeskButton({ className = DEFAULT_CLASS }: { className?: string }) {
   const [state, setState] = useState<"idle" | "loading" | { url: string; label: string } | "error">("idle");
 
   async function startConfirm() {
@@ -31,10 +34,10 @@ export function ItTicketDeskButton() {
       <button
         onClick={startConfirm}
         disabled={state === "loading"}
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 hover:text-red-300 transition-colors disabled:opacity-50"
+        className={className}
       >
-        <LifeBuoyIcon className="w-4 h-4" />
-        IT Ticket Desk
+        <LifeBuoyIcon className="w-4 h-4 shrink-0" />
+        <span data-label>IT Ticket Desk</span>
       </button>
 
       {typeof state === "object" && (

@@ -16,7 +16,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "text-xs px-3 py-1.5 gap-1.5 rounded-lg",
-  md: "text-sm px-4 py-2.5 gap-2 rounded-xl",
+  md: "text-sm px-4 py-2.5 dense:py-2 gap-2 rounded-xl",
 };
 
 export function Button({
@@ -90,7 +90,7 @@ export function Card({
   return (
     <div
       className={`bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_12px_-4px_rgba(15,23,42,0.06)] ${
-        padded ? "p-6" : ""
+        padded ? "p-6 dense:p-5" : ""
       } ${className}`}
     >
       {children}
@@ -177,7 +177,7 @@ const BADGE_TONE_CLASSES: Record<BadgeTone, string> = {
 
 export function Badge({ tone = "slate", children }: { tone?: BadgeTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full ${BADGE_TONE_CLASSES[tone]}`}>
+    <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-pill ${BADGE_TONE_CLASSES[tone]}`}>
       {children}
     </span>
   );
@@ -219,7 +219,7 @@ export function Field({
 }
 
 export const inputClass =
-  "w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500";
+  "w-full border border-slate-300 rounded-xl px-3 py-2.5 dense:py-[7px] dense:[&:is(input,select)]:h-9 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500";
 
 // --- Pagination ---
 
@@ -420,7 +420,7 @@ export function StatCardsSkeleton({ count = 3 }: { count?: number }) {
 export function AppShellSkeleton() {
   return (
     <div className="min-h-screen flex bg-slate-50">
-      <aside className="w-64 shrink-0 bg-[#001427] flex flex-col">
+      <aside className="hidden md:flex w-56 xl:w-64 shrink-0 bg-[#001427] flex-col">
         <div className="px-5 py-5 border-b border-white/10">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-white/10 animate-pulse shrink-0" />
@@ -436,7 +436,7 @@ export function AppShellSkeleton() {
           ))}
         </nav>
       </aside>
-      <main className="flex-1 min-w-0 p-6 lg:p-8">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 xl:p-8">
         <div className="max-w-5xl mx-auto space-y-5">
           <Skeleton className="h-6" style={{ width: 180 }} />
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-3">

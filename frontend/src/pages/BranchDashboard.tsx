@@ -1,33 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import axios from "axios";
+import { PHOTO_ACCEPT } from "../lib/files";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useTabParam } from "../lib/useTabParam";
 import { manilaTodayIso } from "../lib/date";
 import { useCursorPagination } from "../lib/cursorPagination";
 import { ActionMenu } from "../components/ActionMenu";
-import { BrandToggle } from "../components/BrandToggle";
+import { BranchSidebar, type BranchNavItem } from "../components/branch/BranchSidebar";
+import { Labeled, PAGE_X, PageTop, controlClass, dayLabel } from "../components/branch/pageParts";
+import { PhotoPicker } from "../components/branch/PhotoPicker";
 import { DailyReportCard } from "../components/DailyReportCard";
 import { Dialog } from "../components/Dialog";
-import { FileDropZone } from "../components/FileDropZone";
-import { AboutUsButton } from "../components/AboutUsButton";
-import { ItTicketDeskButton } from "../components/ItTicketDeskButton";
 import { MemosPanel } from "../components/MemosPanel";
 import { ReconciliationBanner } from "../components/ReconciliationBanner";
 import { RiskBadge } from "../components/RiskBadge";
 import { Spinner } from "../components/Spinner";
-import { Sidebar, type SidebarNavItem } from "../components/Sidebar";
-import {
-  Button,
-  Card,
-  CursorPagination,
-  Field,
-  Modal,
-  PageHeader,
-  Badge,
-  EmptyState,
-  TableSkeleton,
-  inputClass,
-} from "../components/ui";
+import { Button, CursorPagination, Field, Modal, Badge, EmptyState, TableSkeleton, inputClass } from "../components/ui";
 import { DocumentsIcon, MemoIcon, UploadCloudIcon } from "../components/icons";
 import {
   checkDuplicateCustomer,
@@ -52,9 +41,9 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024;
 type Tab = "upload" | "uploads" | "memos";
 
 const RISK_SELECTED_CLASSES: Record<RiskLevel, string> = {
-  low: "border-green-500 bg-green-50 text-green-700",
-  medium: "border-amber-500 bg-amber-50 text-amber-700",
-  high: "border-red-500 bg-red-50 text-red-700",
+  low: "bg-green-700 text-white",
+  medium: "bg-amber-700 text-white",
+  high: "bg-red-600 text-white",
 };
 
 export function BranchDashboard() {
@@ -63,6 +52,11 @@ export function BranchDashboard() {
   const [tab, setTab] = useTabParam<Tab>("upload");
   const [brand, setBrand] = useState<Brand>("Brand A");
   const [unreadMemos, setUnreadMemos] = useState(0);
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("branch-ui");
+    return () => document.documentElement.classList.remove("branch-ui");
+  }, []);
 
   useEffect(() => {
     getUnreadMemoCount(brand).then(setUnreadMemos).catch(() => {});
@@ -82,45 +76,29 @@ export function BranchDashboard() {
     }
   }
 
-  const navItems: SidebarNavItem<Tab>[] = [
+  const navItems: BranchNavItem<Tab>[] = [
     { key: "upload", label: "Upload", icon: <UploadCloudIcon /> },
     { key: "uploads", label: "My Uploads", icon: <DocumentsIcon /> },
-    { key: "memos", label: `Memos${unreadMemos > 0 ? ` (${unreadMemos})` : ""}`, icon: <MemoIcon /> },
+    { key: "memos", label: "Memos", icon: <MemoIcon />, count: unreadMemos },
   ];
 
   return (
-    <div className="h-screen bg-slate-50 flex overflow-hidden">
-      <Sidebar
-        roleLabel="Branch"
-        subtitle={
-          <>
-            {user?.branch} &middot; {user?.corporations}
-          </>
-        }
-        footerExtra={
-          <>
-            <ItTicketDeskButton />
-            <AboutUsButton />
-          </>
-        }
-        extra={
-          <div className="px-5 py-4 border-b border-white/10">
-            <p className="text-[11px] font-medium text-slate-500 mb-2">Brand</p>
-            <BrandToggle brand={brand} onChange={setBrand} vertical />
-          </div>
-        }
+    <div className="min-h-dvh md:h-dvh md:overflow-hidden flex flex-col md:flex-row bg-slate-50 text-slate-900">
+      <BranchSidebar
+        title={user?.branch ?? ""}
+        subtitle={String(user?.corporations ?? "")}
+        brand={brand}
+        onBrandChange={setBrand}
         items={navItems}
         active={tab}
         onChange={handleTabChange}
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 min-w-0 p-6 lg:p-8 overflow-y-auto">
-        <div className={`${tab === "uploads" ? "max-w-6xl" : "max-w-3xl"} mx-auto space-y-5`}>
-          {tab === "upload" && <UploadTab brand={brand} />}
-          {tab === "uploads" && <MyUploadsTab brand={brand} />}
-          {tab === "memos" && <MemosTab brand={brand} />}
-        </div>
+      <main className="flex-1 min-w-0 flex flex-col md:overflow-y-auto">
+        {tab === "upload" && <UploadTab brand={brand} />}
+        {tab === "uploads" && <MyUploadsTab brand={brand} />}
+        {tab === "memos" && <MemosTab brand={brand} />}
       </main>
     </div>
   );
@@ -133,6 +111,9 @@ function UploadTab({ brand }: { brand: Brand }) {
   const [transactionType, setTransactionType] = useState("");
   const [customerTransactionType, setCustomerTransactionType] = useState("");
   const [lotes, setLotes] = useState("");
+  // Set when an upload fails partway, so retrying the same photos stays part
+  // of the same submission and its lotes are not counted twice.
+  const failedBatch = useRef<{ id: string; files: File[] } | null>(null);
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -279,6 +260,9 @@ function UploadTab({ brand }: { brand: Brand }) {
       return;
     }
 
+    const isRetry = failedBatch.current?.files.some((f) => files.includes(f));
+    const batchId = isRetry && failedBatch.current ? failedBatch.current.id : crypto.randomUUID();
+
     setProgress({ done: 0, total: files.length });
     try {
       for (let i = 0; i < files.length; i++) {
@@ -296,6 +280,7 @@ function UploadTab({ brand }: { brand: Brand }) {
           customer_last_name: requiresCustomerName ? lastName.trim() || undefined : undefined,
           risk_level: requiresCustomerName ? riskLevel || undefined : undefined,
           customer_transaction_type: requiresCustomerName ? customerTransactionType || undefined : undefined,
+          upload_batch_id: batchId,
         });
         setProgress({ done: i + 1, total: files.length });
       }
@@ -304,6 +289,7 @@ function UploadTab({ brand }: { brand: Brand }) {
         title: "Upload Successful",
         message: `Uploaded ${files.length} file(s) to ${brand} successfully.`,
       });
+      failedBatch.current = null;
       setFiles([]);
       setLotes("");
       setFirstName("");
@@ -312,233 +298,235 @@ function UploadTab({ brand }: { brand: Brand }) {
       setRiskLevel("");
       setDuplicateMatches([]);
       setDuplicateAcknowledged(false);
-    } catch {
+    } catch (err) {
+      const reason = axios.isAxiosError(err) ? err.response?.data?.detail : undefined;
+      failedBatch.current = { id: batchId, files };
       setDialog({
         kind: "error",
         title: "Upload Failed",
-        message: "Upload failed partway through. Please check and retry any missing files.",
+        message:
+          typeof reason === "string"
+            ? reason
+            : "Upload failed partway through. Please check and retry any missing files.",
       });
     } finally {
       setProgress(null);
     }
   }
 
+  const photoCount = `${files.length} ${files.length === 1 ? "photo" : "photos"}`;
+
   return (
-    <div className="space-y-5">
-      <ReconciliationBanner branch={user?.branch ?? ""} brand={brand} date={date} />
+    <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
+      {dialog && (
+        <Dialog kind={dialog.kind} title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />
+      )}
 
-      <Card className="p-0 overflow-hidden">
-      <form onSubmit={handleSubmit} className="p-6 space-y-5">
-        {dialog && (
-          <Dialog
-            kind={dialog.kind}
-            title={dialog.title}
-            message={dialog.message}
-            onClose={() => setDialog(null)}
-          />
-        )}
+      <PageTop title="Upload transaction" />
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-              <UploadCloudIcon />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Upload Transaction Image</h2>
-              <p className="text-xs text-slate-400">Attach one or more files for this transaction</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {typesLoading && <Spinner size={14} className="text-slate-400" />}
-            <Badge tone="red">{brand}</Badge>
-          </div>
-        </div>
+      <div className={`${PAGE_X} mb-4 empty:hidden`}>
+        <ReconciliationBanner branch={user?.branch ?? ""} brand={brand} date={date} wide />
+      </div>
 
-        {loadError && <p className="text-sm text-red-600">{loadError}</p>}
-
-        <Field label="Transaction Type">
-          <select
-            value={transactionType}
-            onChange={(e) => setTransactionType(e.target.value)}
-            disabled={typesLoading}
-            className={`${inputClass} disabled:opacity-50`}
-          >
-            {types.map((t) => (
-              <option key={t.name} value={t.name}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        {requiresLotes && (
-          <Field label="Lotes">
-            <input
-              type="text"
-              inputMode="numeric"
-              value={lotes}
-              onChange={(e) => setLotes(e.target.value.replace(/\D/g, ""))}
-              placeholder="Enter lotes"
-              className={inputClass}
-            />
-          </Field>
-        )}
-
-        {requiresCustomerName && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Field label="First Name" hint={<span className="text-red-500">*</span>} className="flex-1">
-                <input
-                  type="text"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  placeholder="First name"
-                  required
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Middle Name" className="flex-1">
-                <input
-                  type="text"
-                  value={middleName}
-                  onChange={(e) => setMiddleName(e.target.value)}
-                  placeholder="Middle name (optional)"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Last Name" hint={<span className="text-red-500">*</span>} className="flex-1">
-                <input
-                  type="text"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Last name"
-                  required
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-            {duplicateChecking && (
-              <p className="text-xs text-slate-400 mt-1.5 flex items-center gap-1.5">
-                <Spinner size={12} />
-                Checking for an existing record...
+      <div className={`${PAGE_X} flex-1 flex flex-col`}>
+        <div className="flex-1 bg-white border border-slate-200 rounded-2xl lg:grid lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[372px_minmax(0,1fr)]">
+          <div className="p-5 lg:p-7 grid gap-4.5 content-start border-b lg:border-b-0 lg:border-r border-slate-200">
+            {loadError && (
+              <p role="alert" className="text-sm text-red-600">
+                {loadError}
               </p>
             )}
-            {!duplicateChecking && duplicateMatches.length > 0 && (
-              <div className="mt-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-3">
-                <p className="text-sm font-semibold text-amber-800">
-                  This customer already has a record for "{transactionType}" at this branch
-                </p>
-                <div className="space-y-2">
-                  {duplicateMatches.map((m) => (
-                    <div key={m.doc_id} className="flex items-center gap-3 bg-white rounded-lg border border-amber-200/80 p-2">
-                      <a href={m.image_url} target="_blank" rel="noreferrer" className="shrink-0">
-                        <img
-                          src={m.image_url}
-                          alt={m.filename}
-                          className="w-14 h-14 rounded-md object-cover border border-slate-200"
-                        />
-                      </a>
-                      <div className="min-w-0 text-xs text-slate-600">
-                        <p className="font-medium text-slate-900 truncate flex items-center gap-1.5">
-                          {m.customer_name || m.filename}
-                          {m.risk_level && <RiskBadge level={m.risk_level} />}
-                        </p>
-                        <p className="truncate">{m.filename}</p>
-                        <p>
-                          Uploaded by <span className="font-medium">{m.uploaded_by}</span> on {m.date}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <label className="flex items-center gap-2 text-sm text-amber-800 select-none cursor-pointer pt-1 border-t border-amber-200">
-                  <input
-                    type="checkbox"
-                    checked={duplicateAcknowledged}
-                    onChange={(e) => setDuplicateAcknowledged(e.target.checked)}
-                    className="w-4 h-4 accent-amber-600 mt-1"
-                  />
-                  <span className="pt-1">I've reviewed this and still want to upload</span>
-                </label>
-              </div>
+
+            <Labeled label="Transaction type">
+              <select
+                value={transactionType}
+                onChange={(e) => setTransactionType(e.target.value)}
+                disabled={typesLoading}
+                className={controlClass}
+              >
+                {types.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </Labeled>
+
+            {requiresLotes && (
+              <Labeled label="Lotes">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={lotes}
+                  onChange={(e) => setLotes(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Enter lotes"
+                  className={controlClass}
+                />
+              </Labeled>
             )}
+
+            {requiresCustomerName && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <Labeled label="First name">
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      required
+                      className={controlClass}
+                    />
+                  </Labeled>
+                  <Labeled label="Last name">
+                    <input
+                      type="text"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      required
+                      className={controlClass}
+                    />
+                  </Labeled>
+                </div>
+                {duplicateChecking && (
+                  <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                    <Spinner size={12} />
+                    Checking for an existing record...
+                  </div>
+                )}
+                {!duplicateChecking && duplicateMatches.length > 0 && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-3">
+                    <p className="text-sm font-semibold text-amber-800">
+                      This customer already has a record for "{transactionType}" at this branch
+                    </p>
+                    <div className="space-y-2">
+                      {duplicateMatches.map((m) => (
+                        <div key={m.doc_id} className="flex items-center gap-3 bg-white rounded-lg border border-amber-200/80 p-2">
+                          <a href={m.image_url} target="_blank" rel="noreferrer" className="shrink-0">
+                            <img
+                              src={m.image_url}
+                              alt={m.filename}
+                              className="w-14 h-14 rounded-md object-cover border border-slate-200"
+                            />
+                          </a>
+                          <div className="min-w-0 text-xs text-slate-600">
+                            <p className="font-medium text-slate-900 truncate flex items-center gap-1.5">
+                              {m.customer_name || m.filename}
+                              {m.risk_level && <RiskBadge level={m.risk_level} />}
+                            </p>
+                            <p className="truncate">{m.filename}</p>
+                            <p>
+                              Uploaded by <span className="font-medium">{m.uploaded_by}</span> on {m.date}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <label className="flex items-center gap-2 text-sm text-amber-800 select-none cursor-pointer pt-1 border-t border-amber-200">
+                      <input
+                        type="checkbox"
+                        checked={duplicateAcknowledged}
+                        onChange={(e) => setDuplicateAcknowledged(e.target.checked)}
+                        className="w-4 h-4 accent-amber-600 mt-1"
+                      />
+                      <span className="pt-1">I've reviewed this and still want to upload</span>
+                    </label>
+                  </div>
+                )}
+                <Labeled label="Middle name (optional)">
+                  <input
+                    type="text"
+                    value={middleName}
+                    onChange={(e) => setMiddleName(e.target.value)}
+                    className={controlClass}
+                  />
+                </Labeled>
+                <Labeled label="Customer's transaction">
+                  <select
+                    value={customerTransactionType}
+                    onChange={(e) => setCustomerTransactionType(e.target.value)}
+                    disabled={typesLoading}
+                    className={controlClass}
+                  >
+                    {customerTransactionTypeOptions.map((t) => (
+                      <option key={t.name} value={t.name}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </Labeled>
+                <div>
+                  <span id="risk-label" className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    Risk level
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby="risk-label"
+                    className="grid grid-cols-3 divide-x divide-slate-300 border border-slate-300 rounded-lg overflow-hidden"
+                  >
+                    {RISK_LEVEL_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={riskLevel === opt.value}
+                        onClick={() => setRiskLevel(opt.value)}
+                        className={`h-[42px] text-sm font-medium transition-colors focus-visible:-outline-offset-2 ${
+                          riskLevel === opt.value ? RISK_SELECTED_CLASSES[opt.value] : "text-slate-600 hover:bg-slate-100"
+                        }`}
+                      >
+                        {opt.label.replace(" Risk", "")}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            <Labeled label="Date">
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={controlClass} />
+            </Labeled>
+
+            <Labeled label="Your name">
+              <input
+                type="text"
+                value={uploadedBy}
+                onChange={(e) => setUploadedBy(e.target.value)}
+                placeholder="Enter your name"
+                className={controlClass}
+              />
+            </Labeled>
           </div>
-        )}
 
-        {requiresCustomerName && (
-          <Field label="Transaction Type of Customer" hint={<span className="text-red-500">*</span>}>
-            <select
-              value={customerTransactionType}
-              onChange={(e) => setCustomerTransactionType(e.target.value)}
-              disabled={typesLoading}
-              className={`${inputClass} disabled:opacity-50`}
-            >
-              {customerTransactionTypeOptions.map((t) => (
-                <option key={t.name} value={t.name}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-
-        {requiresCustomerName && (
-          <Field label="Risk Level" hint={<span className="text-red-500">*</span>}>
-            <div className="flex gap-2">
-              {RISK_LEVEL_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setRiskLevel(opt.value)}
-                  className={`flex-1 text-sm font-semibold rounded-xl py-2.5 border-2 transition-colors ${
-                    riskLevel === opt.value
-                      ? RISK_SELECTED_CLASSES[opt.value]
-                      : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </Field>
-        )}
-
-        <Field label="Date">
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
-        </Field>
-
-        <Field label="Your Name">
-          <input
-            type="text"
-            value={uploadedBy}
-            onChange={(e) => setUploadedBy(e.target.value)}
-            placeholder="Enter your name"
-            className={inputClass}
-          />
-        </Field>
-
-        <Field label="Files">
-          <FileDropZone
+          <PhotoPicker
             files={files}
             onChange={setFiles}
             maxFileSize={MAX_FILE_SIZE}
-            accept="image/*,.jfif,.heic,.heif,.bmp,.tif,.tiff,.jpg,.jpeg,.png,.gif,.webp,.avif"
+            accept={PHOTO_ACCEPT}
+            disabled={!!progress}
           />
-        </Field>
+        </div>
+      </div>
 
-        {progress && (
-          <div className="flex items-center gap-2 text-sm text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2.5">
-            <Spinner size={16} className="text-red-500" />
-            Uploading {progress.done}/{progress.total}...
-          </div>
-        )}
-
-        <Button type="submit" disabled={!!progress} icon={<UploadCloudIcon className="w-4 h-4" />}>
-          {progress ? "Uploading..." : `Upload to ${brand}`}
+      <div
+        className={`${PAGE_X} sticky bottom-0 z-10 mt-6 py-3 bg-slate-100 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-5`}
+      >
+        <p className="text-sm min-w-0 truncate" aria-live="polite">
+          {progress
+            ? `Uploading, ${progress.done} of ${progress.total} done`
+            : files.length > 0
+              ? `${transactionType}, ${brand}`
+              : "Add at least one photo to upload"}
+        </p>
+        <Button
+          type="submit"
+          variant="danger"
+          loading={!!progress}
+          disabled={files.length === 0}
+          className="h-11 w-full sm:w-auto sm:min-w-58"
+        >
+          {progress ? "Uploading..." : files.length > 0 ? `Upload ${photoCount} to ${brand}` : `Upload to ${brand}`}
         </Button>
-      </form>
-      </Card>
-    </div>
+      </div>
+    </form>
   );
 }
 
@@ -648,7 +636,7 @@ function MyUploadsTab({ brand }: { brand: Brand }) {
   }, [user?.branch, brand, transactionType, startDate, endDate, riskFilter, cursor]);
 
   return (
-    <div className="space-y-5">
+    <div className="pb-8">
       {dialog && (
         <Dialog kind={dialog.kind} title={dialog.title} message={dialog.message} onClose={() => setDialog(null)} />
       )}
@@ -690,160 +678,216 @@ function MyUploadsTab({ brand }: { brand: Brand }) {
         </Modal>
       )}
 
-      <PageHeader title="My Uploads" description="View and filter transaction images you've submitted" />
+      <PageTop title="My Uploads" actions={<DailyReportCard branch={user?.branch ?? ""} brand={brand} compact />} />
 
-      <DailyReportCard branch={user?.branch ?? ""} brand={brand} />
-
-      <Card className="flex flex-wrap gap-3 items-end">
-        <Field label="Transaction Type">
-          <select
-            value={transactionType}
-            onChange={(e) => setTransactionType(e.target.value)}
-            className={`${inputClass} py-1.5`}
-          >
-            <option value="All">All</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="From">
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className={`${inputClass} py-1.5`}
-          />
-        </Field>
-        <Field label="To">
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className={`${inputClass} py-1.5`}
-          />
-        </Field>
-        <Field label="KYC Risk">
-          <select
-            value={riskFilter}
-            onChange={(e) => setRiskFilter(e.target.value as RiskLevel | "")}
-            className={`${inputClass} py-1.5`}
-          >
-            <option value="">All</option>
-            {RISK_LEVEL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </Card>
-
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide">My Uploads</h2>
-          <div className="flex items-center gap-2">
-            {loading && <Spinner size={14} className="text-slate-400" />}
-            <Badge tone="red">{brand}</Badge>
-          </div>
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {(data || !error) && (
-          <>
-            {/* Lets the table scroll horizontally within the card on narrow
-                viewports instead of blowing out the whole page layout
-                (sidebar included) - this table has enough columns that it
-                doesn't fit a typical laptop width once every column has
-                real content. */}
-            <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-slate-500 border-b border-slate-200">
-                  <th className="py-2 pr-4 font-semibold">Date</th>
-                  <th className="py-2 pr-4 font-semibold">Type</th>
-                  <th className="py-2 pr-4 font-semibold">Uploaded By</th>
-                  <th className="py-2 pr-4 font-semibold">File Name</th>
-                  <th className="py-2 pr-4 font-semibold">Customer</th>
-                  <th className="py-2 pr-4 font-semibold">Status</th>
-                  <th className="py-2 font-semibold"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {!data && <TableSkeleton columns={7} />}
-                {data?.items.map((u: UploadRecord) => {
-                  const request = latestRequestByUpload.get(u.doc_id);
-                  const isPending = request?.status === "pending" || request?.status === "reviewed";
-                  return (
-                    <tr key={u.doc_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors">
-                      <td className="py-2.5 pr-4 text-slate-900">{u.date}</td>
-                      <td className="py-2.5 pr-4 text-slate-600">
-                        {u.transaction_type}
-                        {u.customer_transaction_type && (
-                          <div className="text-[11px] text-slate-400">for {u.customer_transaction_type}</div>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-4 text-slate-600">{u.uploaded_by}</td>
-                      <td className="py-2.5 pr-4 text-slate-600 max-w-[22rem] truncate" title={u.filename}>
-                        {u.filename}
-                      </td>
-                      <td className="py-2.5 pr-4 text-slate-600 max-w-[14rem] truncate">
-                        {u.customer_name ? (
-                          <span className="inline-flex items-center gap-1.5" title={u.customer_name}>
-                            <span className="truncate">{u.customer_name}</span>
-                            {u.risk_level && <RiskBadge level={u.risk_level} />}
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">—</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-4">
-                        {request?.status === "pending" && <Badge tone="amber">Review</Badge>}
-                        {request?.status === "reviewed" && <Badge tone="blue">Approve</Badge>}
-                        {request?.status === "rejected" && (
-                          <span title={request.decision_note || undefined}>
-                            <Badge tone="red">Rejected</Badge>
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <ActionMenu
-                          items={[
-                            { label: "View File", onClick: () => window.open(u.image_url, "_blank", "noreferrer") },
-                            ...(!isPending
-                              ? [{ label: "Request Delete", onClick: () => openRequestDelete(u), tone: "danger" as const }]
-                              : []),
-                          ]}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            </div>
-            {data?.items.length === 0 && (
-              <EmptyState icon={<DocumentsIcon className="w-5 h-5 text-slate-400" />} title="No uploads found" />
-            )}
-
-            {data && (
-              <CursorPagination
-                page={pageNumber}
-                canPrev={canPrev}
-                hasMore={data.has_more}
-                loading={loading}
-                onPrev={prev}
-                onNext={() => next(data.next_cursor)}
+      <div className={PAGE_X}>
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-3 px-5 py-4 border-b border-slate-200">
+            <Labeled label="Transaction type" className="sm:w-44 xl:w-58">
+              <select
+                value={transactionType}
+                onChange={(e) => setTransactionType(e.target.value)}
+                className={controlClass}
+              >
+                <option value="All">All types</option>
+                {types.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </Labeled>
+            <Labeled label="KYC risk" className="sm:w-32 xl:w-40 sm:order-last">
+              <select
+                value={riskFilter}
+                onChange={(e) => setRiskFilter(e.target.value as RiskLevel | "")}
+                className={controlClass}
+              >
+                <option value="">All</option>
+                {RISK_LEVEL_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </Labeled>
+            <Labeled label="From" className="sm:w-36 xl:w-40">
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className={controlClass}
               />
-            )}
-          </>
-        )}
-      </Card>
+            </Labeled>
+            <Labeled label="To" className="sm:w-36 xl:w-40">
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className={controlClass}
+              />
+            </Labeled>
+            {loading && <Spinner size={16} className="text-slate-500 mb-3.5 order-last" />}
+          </div>
+
+          {error && (
+            <p role="alert" className="px-5 py-4 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+          {(data || !error) && (
+            <>
+              {/* Columns without room move under the file name (or the type, on
+                  phones), so this should not need sideways scrolling.
+                  overflow-y-hidden is deliberate: with only overflow-x set,
+                  browsers make overflow-y "auto" too and can show a stray
+                  vertical scrollbar. The 3-dot menu is portaled to
+                  document.body (see Dropdown.tsx), so nothing gets clipped. */}
+              <div className="@container relative overflow-x-auto overflow-y-hidden">
+                <table className="w-full text-sm [&_td]:px-3 [&_th]:px-3 [&_tr>:first-child]:pl-5 [&_tr>:last-child]:pr-5 [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+                  <thead>
+                    <tr className="text-left text-[13px] bg-slate-100">
+                      <th className="py-3.5 font-semibold">Type</th>
+                      <th className="hidden @min-[560px]:table-cell py-3.5 font-semibold">
+                        <span className="block min-w-40">File name</span>
+                      </th>
+                      <th className="hidden @min-[1010px]:table-cell py-3.5 font-semibold">Customer</th>
+                      <th className="hidden @min-[1010px]:table-cell py-3.5 font-semibold">Uploaded by</th>
+                      <th className="py-3.5 font-semibold">Status</th>
+                      <th className="py-3.5">
+                        <span className="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {!data && <TableSkeleton columns={6} />}
+                    {data?.items.map((u: UploadRecord, i) => {
+                      const request = latestRequestByUpload.get(u.doc_id);
+                      const isPending = request?.status === "pending" || request?.status === "reviewed";
+                      const customer = u.customer_name && (
+                        <span className="flex items-center gap-2 min-w-0" title={u.customer_name}>
+                          <span className="truncate max-w-44">{u.customer_name}</span>
+                          {u.risk_level && <RiskBadge level={u.risk_level} />}
+                        </span>
+                      );
+                      const folded = (
+                        <>
+                          {customer}
+                          <span className="block truncate mt-0.5 text-xs text-slate-500">{u.uploaded_by}</span>
+                        </>
+                      );
+                      // Records arrive newest upload first, so a backdated one
+                      // can sit between two of another day. Start a new day row
+                      // whenever the date changes rather than reordering them.
+                      const newDay = i === 0 || data.items[i - 1].date !== u.date;
+                      return (
+                        <Fragment key={u.doc_id}>
+                          {newDay && (
+                            <tr className="bg-slate-50 border-t border-slate-200">
+                              <th colSpan={6} scope="colgroup" className="py-2 text-left text-[13px] font-semibold">
+                                {dayLabel(u.date)}
+                              </th>
+                            </tr>
+                          )}
+                          <tr className="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+                            <td className="py-3 max-w-0 w-full @min-[560px]:max-w-none @min-[560px]:w-auto">
+                              <span className="block truncate">{u.transaction_type}</span>
+                              {u.customer_transaction_type && (
+                                <span className="block truncate text-xs text-slate-500">
+                                  for {u.customer_transaction_type}
+                                </span>
+                              )}
+                              <div className="@min-[560px]:hidden">
+                                <span className="block truncate text-slate-600">{u.filename}</span>
+                                {folded}
+                              </div>
+                            </td>
+                            <td className="hidden @min-[560px]:table-cell py-3 w-full max-w-0">
+                              <span className="block truncate text-slate-600" title={u.filename}>
+                                {u.filename}
+                              </span>
+                              <div className="@min-[1010px]:hidden">{folded}</div>
+                            </td>
+                            <td className="hidden @min-[1010px]:table-cell py-3">{customer}</td>
+                            <td className="hidden @min-[1010px]:table-cell py-3">
+                              <span className="block truncate max-w-40" title={u.uploaded_by}>
+                                {u.uploaded_by}
+                              </span>
+                            </td>
+                            <td className="py-3">
+                              {request?.status === "pending" && <Badge tone="amber">Review</Badge>}
+                              {request?.status === "reviewed" && <Badge tone="slate">Approve</Badge>}
+                              {request?.status === "rejected" && (
+                                <span title={request.decision_note || undefined}>
+                                  <Badge tone="red">Rejected</Badge>
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-2 text-right">
+                              <ActionMenu
+                                items={[
+                                  {
+                                    label: "View file",
+                                    onClick: () => window.open(u.image_url, "_blank", "noreferrer"),
+                                  },
+                                  ...(!isPending
+                                    ? [
+                                        {
+                                          label: "Request delete",
+                                          onClick: () => openRequestDelete(u),
+                                          tone: "danger" as const,
+                                        },
+                                      ]
+                                    : []),
+                                ]}
+                              />
+                            </td>
+                          </tr>
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {data?.items.length === 0 && (
+                <EmptyState
+                  icon={<DocumentsIcon className="w-5 h-5 text-slate-500" />}
+                  title="No uploads found"
+                  description={
+                    transactionType !== "All" || startDate || endDate || riskFilter
+                      ? "Try a different type, date or risk."
+                      : undefined
+                  }
+                />
+              )}
+
+              {data && (
+                <div className="px-5 pb-3.5 empty:hidden [&>div]:mt-0 border-t border-slate-200 [&>div]:border-0">
+                  <CursorPagination
+                    page={pageNumber}
+                    canPrev={canPrev}
+                    hasMore={data.has_more}
+                    loading={loading}
+                    onPrev={prev}
+                    onNext={() => next(data.next_cursor)}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
 function MemosTab({ brand }: { brand: Brand }) {
-  return <MemosPanel canManage={false} brand={brand} />;
+  return (
+    <div className="pb-8">
+      <PageTop title="Memos" />
+      <div className={PAGE_X}>
+        <MemosPanel canManage={false} brand={brand} plain />
+      </div>
+    </div>
+  );
 }

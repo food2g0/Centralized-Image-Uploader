@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Laptops at 125-150% display scaling leave very little height. */
+@custom-variant short (@media (max-height: 700px));
+
+/* Tighter controls and rows for the admin and Head Office pages (they toggle
+   .dense-ui on <html>). Phones and touch screens keep the larger targets. */
+@custom-variant dense {
+  @media (min-width: 48rem) and (pointer: fine) {
+    html.dense-ui & {
+      @slot;
+    }
+  }
+}
+
 /* Strict 2-color brand: every "red-*" and dark "slate-900/950" utility in
    the app resolves through these - swap the value here, not per component. */
 @theme {
@@ -17,6 +30,69 @@
 
   --color-slate-900: #001427;
   --color-slate-950: #001427;
+
+  --color-ground: #001c2f;
+
+  /* Status badges: pills, except on the squarer branch-ui pages. */
+  --radius-pill: 9999px;
+}
+
+/* OmniPawn palette, for the login page (.omni-palette on its root) and the
+   branch, admin and Head Office pages (each toggles .branch-ui on <html> while it's open,
+   so portaled menus and dialogs pick it up too). Every other dashboard keeps
+   the palette above. Red is the only accent. */
+html.branch-ui,
+.omni-palette {
+  --color-red-50: #fdf0f1;
+  --color-red-100: #fadfe2;
+  --color-red-200: #f3b9bf;
+  --color-red-300: #f18289;
+  --color-red-400: #e84a5c;
+  --color-red-500: #cd0626;
+  --color-red-600: #cd0626;
+  --color-red-700: #9c1329;
+  --color-red-800: #7f0f21;
+
+  --color-slate-50: #f4f7f9;
+  --color-slate-100: #eaf0f3;
+  --color-slate-200: #d8e2e7;
+  --color-slate-300: #b9cad3;
+  --color-slate-400: #8aa5b3;
+  --color-slate-500: #4f6b7a;
+  --color-slate-600: #3b5868;
+  --color-slate-700: #1e475e;
+  --color-slate-900: #002e48;
+  --color-slate-950: #001c2f;
+}
+
+/* Crisp corners: 3px on small parts, 4px on controls, 6px on panels. */
+html.branch-ui {
+  --radius-pill: 3px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+}
+
+html.branch-ui button:not(:disabled) {
+  cursor: pointer;
+}
+
+html.branch-ui :focus-visible {
+  outline: 2px solid var(--color-red-600);
+  outline-offset: 2px;
+}
+
+html.branch-ui aside :focus-visible {
+  outline-color: #ffffff;
+}
+
+html.branch-ui button[aria-label="Actions"] {
+  color: var(--color-slate-700);
+}
+
+html.branch-ui button[aria-label="Actions"] circle {
+  stroke: currentColor;
 }
 
 body {
@@ -24,54 +100,27 @@ body {
   font-family: "Poppins", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
-/* ---------------------------------------------------------------------
-   Christmas seasonal theme - Super Admin toggle (see SiteTheme.tsx and
-   backend/app/site_theme.py). The red/dark brand stays as-is; this adds a
-   candy-stripe accent on the sidebar, a small wordmark icon, a static
-   Santa's-sleigh corner graphic, a couple of Santa hats tucked into
-   corners, and a tree icon - app-wide (including the Login screen, since
-   SiteTheme is mounted outside the router). Everything here is static,
-   not animated - a moving silhouette read as distracting in an earlier pass.
-   --------------------------------------------------------------------- */
-html.christmas aside {
-  border-top: 5px solid transparent;
-  border-image: repeating-linear-gradient(
-      135deg,
-      #bf0603 0 8px,
-      #ffffff 8px 16px,
-      #1b7f3b 16px 24px,
-      #ffffff 24px 32px
-    )
-    1;
+/* Plain data tables: when their card is too narrow for columns, each row
+   becomes a short labelled list instead of scrolling sideways. Labels come
+   from data-label on the cells. .table-fit-wide folds earlier. */
+.table-fit {
+  container-type: inline-size;
 }
 
-html.christmas aside h1::after {
-  content: " \1F384";
+@container (max-width: 38rem) {
+  .table-fit:not(.table-fit-wide) thead { display: none; }
+  .table-fit:not(.table-fit-wide) :is(tbody, tr, td) { display: block; }
+  .table-fit:not(.table-fit-wide) tr { padding-block: 0.625rem; }
+  .table-fit:not(.table-fit-wide) td { position: relative; max-width: none; padding: 0.1875rem 0; text-align: left; overflow-wrap: anywhere; }
+  .table-fit:not(.table-fit-wide) td[data-label] { min-height: 1.625rem; padding-left: 8.5rem; }
+  .table-fit:not(.table-fit-wide) td[data-label]::before { content: attr(data-label); position: absolute; left: 0; font-weight: 400; color: var(--color-slate-500); }
 }
 
-.xmas-hat {
-  position: fixed;
-  width: 56px;
-  height: auto;
-  pointer-events: none;
-  z-index: 60;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+@container (max-width: 45rem) {
+  .table-fit-wide thead { display: none; }
+  .table-fit-wide :is(tbody, tr, td) { display: block; }
+  .table-fit-wide tr { padding-block: 0.625rem; }
+  .table-fit-wide td { position: relative; max-width: none; padding: 0.1875rem 0; text-align: left; overflow-wrap: anywhere; }
+  .table-fit-wide td[data-label] { min-height: 1.625rem; padding-left: 8.5rem; }
+  .table-fit-wide td[data-label]::before { content: attr(data-label); position: absolute; left: 0; font-weight: 400; color: var(--color-slate-500); }
 }
-
-.xmas-hat-tl {
-  top: -10px;
-  left: 6px;
-  transform: rotate(-18deg);
-}
-
-.xmas-tree-icon {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  font-size: 40px;
-  line-height: 1;
-  pointer-events: none;
-  z-index: 60;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
-}
-

@@ -27,8 +27,8 @@ export function Sidebar<T extends string>({
   footerExtra?: ReactNode;
 }) {
   return (
-    <aside className="w-64 shrink-0 bg-[#001427] text-white flex flex-col">
-      <div className="px-5 py-5 border-b border-white/10">
+    <aside className="w-full md:w-56 xl:w-64 shrink-0 bg-[#001427] text-white flex flex-col md:overflow-y-auto">
+      <div className="px-5 py-5 short:py-3 border-b border-white/10">
         <div className="flex items-center gap-2.5">
           <img src="/rms-logo.png" alt="" className="w-9 h-9 rounded-lg shrink-0 shadow-sm" />
           <div className="min-w-0">
@@ -36,19 +36,19 @@ export function Sidebar<T extends string>({
             {roleLabel && <p className="text-[11px] text-red-400 font-medium">{roleLabel}</p>}
           </div>
         </div>
-        <p className="text-xs text-slate-400 mt-3 truncate">{subtitle}</p>
+        <p className="text-xs text-slate-400 mt-3 short:mt-1.5 truncate">{subtitle}</p>
       </div>
 
       {extra}
 
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="md:flex-1 px-3 py-4 short:py-2 grid grid-cols-2 md:grid-cols-1 content-start gap-1">
         {items.map((item) => {
           const isActive = active === item.key;
           return (
             <button
               key={item.key}
               onClick={() => onChange(item.key)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 short:py-2 rounded-xl text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                   : "text-slate-400 hover:bg-white/5 hover:text-white"
@@ -62,7 +62,7 @@ export function Sidebar<T extends string>({
         })}
       </nav>
 
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="px-3 py-4 short:py-2 border-t border-white/10">
         {footerExtra && (
           <>
             {footerExtra}
